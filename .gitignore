@@ -1,0 +1,13 @@
+# Build output
+build/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Local config with real addresses or passwords
+config/*.local.conf
+
+# Database files (contain real data)
+*.db
