@@ -3,20 +3,7 @@
 #include "../../config/server_config.h"
 #include <unistd.h>     // close
 
-// Should be moved to net/
-void readTextTCP(int inSocket, char *text, int maxLength) {
-  char ch = 0;
-  int pos = 0;
 
-  read(inSocket, &ch, 1);
-
-  while (ch != 0) {
-    if (pos < maxLength)
-      text[pos++] = ch;
-    read(inSocket, &ch, 1);
-  }
-  text[pos] = 0; // insert null termination
-}
 
 int main() {
     std::cout << "Starting" << std::endl;
