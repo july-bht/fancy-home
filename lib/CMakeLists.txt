@@ -1,13 +1,16 @@
-cmake_minimum_required(VERSION 3.15...4.11)
+# GPIO-wrapper (bygges kun hvor libgpiod er installeret, dvs. på Pi'en)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GPIOD IMPORTED_TARGET libgpiod)
 
-project(lib VERSION 1.0
-               DESCRIPTION "Project 3 - Lib"
-               LANGUAGES CXX)
+if(GPIOD_FOUND)
+    add_library(gpio src/gpio.cpp)
+    target_include_directories(gpio PUBLIC inc)
+    target_link_libraries(gpio PUBLIC PkgConfig::GPIOD)
 
-
-set(CMAKE_CXX_FLAGS "-Wall")
-set(CMAKE_CXX_STANDARD 11)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/build/bin")
-
-add_subdirectory(src)
+    # libgpiod v1 og v2 har forskellige API'er
+    if(GPIOD_VERSION VERSION_GREATER_EQUAL 2)
+        target_compile_definitions(gpio PUBLIC GPIOD_V2)
+    endif()
+else()
+    message(STATUS "libgpiod not found - devices will not be built")
+endif()
