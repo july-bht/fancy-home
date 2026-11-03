@@ -49,5 +49,3 @@ Eksempler paa beskeder
   }
 }
 ```
-
-Ved at bygge kommandoen direkte ind i JSON-objektet som en noegle frem for at have et praefiks foran filen, undgaar I at skulle lave manuel streng-filtrering, foer jeres C++ parser tager over.
