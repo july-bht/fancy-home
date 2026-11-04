@@ -30,3 +30,17 @@
 | Ændre en eller flere præferencer | `PUT` | `/api/preferences/:input` | Gemt |  | Knappen findes ikke i hjemmet |
 =======
 | Ændre en eller flere præferencer | `PUT` | `/api/preferences/:input` | Gemt |  | Knappen findes ikke i hjemmet |
+
+**405** gælder alle adresser med en forkert metode. **500** gælder alle kald, hvis serveren fejler.
+
+**Statuskoder**
+
+| Kode | Navn | Betyder |
+| --- | --- | --- |
+| **`200`** | OK | Alt gik godt |
+| **`400`** | Bad Request | Sendt indhold er forkert |
+| **`401`** | Unauthorized | Ikke logget ind, eller tokenet er ugyldigt |
+| **`404`** | Not Found | Requestet indhold findes ikke |
+| **`405`** | Method Not Allowed | Adressen findes, men ikke med den metode |
+| **`500`** | Internal Server Error | Serveren fejlede.  |
+>>>>>>> Stashed changes
