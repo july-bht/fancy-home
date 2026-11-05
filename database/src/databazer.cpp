@@ -31,7 +31,7 @@ void Database::init() {
     // ADMINS
     sql = "CREATE TABLE IF NOT EXISTS ADMINS" R"( (
             user_id INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
-            username TEXT NOT NULL,
+            username TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
             home_id INT NOT NULL,
             FOREIGN KEY (home_id) REFERENCES HOMES(home_id)
