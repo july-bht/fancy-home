@@ -63,15 +63,15 @@ void Database::init() {
 ); )";
     execute_SQL(sql); // execute create table devices
 
-    // MEASUREMENTS(logs)
-    sql = "CREATE TABLE IF NOT EXISTS MEASUREMENTS" R"( (
-            measurement_id INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+    // READINGS(logs)
+    sql = "CREATE TABLE IF NOT EXISTS READINGS" R"( (
+            reading_id INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
             device_id INT NOT NULL,
             value REAL,
             timestamp TEXT,
             FOREIGN KEY (device_id) REFERENCES DEVICES(device_id)
 ); )";
-    execute_SQL(sql); // execute create measurements
+    execute_SQL(sql); // execute create readings
 
     // PREFERENCES
     sql = "CREATE TABLE IF NOT EXISTS PREFERENCES" R"( (
@@ -121,7 +121,7 @@ void Database::addDevice(std::string type, int hubID, std::string device_name) {
 void Database::appendMeasurement(int device_id, std::string value, std::string timestamp) {
     // insert sql formatted
     // insert or replace will either make a new one or if there already exists an entry for that existing device ID it will replace the data in it
-    sql = "INSERT OR REPLACE INTO MEASUREMENTS (device_id, value, timestamp) VALUES ("
+    sql = "INSERT OR REPLACE INTO READINGS (device_id, value, timestamp) VALUES ("
         + std::to_string(device_id) + ", "
         + value + ", '"
         + timestamp + "');";
