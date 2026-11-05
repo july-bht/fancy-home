@@ -4,6 +4,10 @@ Sist edit av Emil Østberg, 05/11/2026 kl 13:53
 oppdater readme til dansk.
 skriv mer
 
+ER Diagram:
+![img.png](img.png)
+Er diagram link drawio:
+https://drive.google.com/file/d/1Wm8qawO5Pti0dQdplzySi37-kmVbvGKg/view?usp=sharing
 
 Hej alle lesere af denne readme
 Nu kan calle init som i main funktionen og den vil lave alle tablesene koblet sammen korrekt. 
