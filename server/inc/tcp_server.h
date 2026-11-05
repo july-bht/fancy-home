@@ -1,6 +1,6 @@
 // lytter efter hubs
-#ifndef CONFIG_H
-#define CONFIG_H
+#ifndef TCP_SERVER_H
+#define TCP_SERVER_H
 
 class TcpServer {
 
