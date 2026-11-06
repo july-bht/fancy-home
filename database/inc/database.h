@@ -15,9 +15,12 @@ private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
     int homes = 2;
     int exit = 0;
     char* messaggeError;
-    std::string sql = ""; //placeholder for sql commands
+    std::string sql = ""; //placeholder for sql
+
+
 
 public:
+    // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
     void execute_SQL(std::string sqlcommand);
     void init();
@@ -28,18 +31,21 @@ public:
     // regular add/append/update functions
     // all functions including timestamp may be changed so its auto added, left currently for manual control :P
     void addHome(std::string homename);
-    void addAdmin(std::string username, std::string password, int homeID);
-    void addHub(std::string hub_ip, std::string hub_name, int homeID);
-    void addDevice(std::string type, int hubID, std::string device_name);
-    void appendMeasurement(int device_id, std::string value, std::string timestamp); // maybe change value type to float or int or something...
+    void addAdmin(std::string username, std::string password, int home_id);
+    void addHub(std::string hub_ip, std::string hub_name, int home_id);
+    void addDevice(std::string type, int hub_id, std::string device_name);
+    void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
     void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference
     void updatePreference(int pref_id, std::string input_id, std::string output_id, std::string timestamp); // update EXISTING preference
 
-    // TODO: get functions
+    // div helper functions:
+    std::string getTimestampNow();
+    // TODO: getting functions
+    //
     // get measurements by home
     // get preferences by device by home
 
-    // edit hubs? edit homes? etc..
+
 
 
 
