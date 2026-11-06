@@ -2,7 +2,6 @@
 add_executable(server
     src/main.cpp
     src/tcp_server.cpp
-    src/hub_session.cpp
     src/http_api.cpp      # New in API-2
 )
 
