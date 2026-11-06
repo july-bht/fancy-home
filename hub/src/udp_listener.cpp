@@ -9,15 +9,14 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 
-#define PORT 8080
-#define MAXLINE 1024
+#define PORT 8008
+#define MAX 1024
 
-// Driver code
-int main()
+void udpserver()
 {
     int sockfd;
-    char buffer[MAXLINE];
-    const char *hello = "Hello from server";
+    char buffer[MAX];
+
     struct sockaddr_in servaddr, cliaddr;
 
     // Creating socket file descriptor
@@ -36,6 +35,7 @@ int main()
     servaddr.sin_port = htons(PORT);
 
     // Bind the socket with the server address
+    printf("Binding...\n");
     if (bind(sockfd, (const struct sockaddr *)&servaddr,
              sizeof(servaddr)) < 0)
     {
@@ -48,15 +48,27 @@ int main()
 
     len = sizeof(cliaddr); // len is value/result
 
-    n = recvfrom(sockfd, (char *)buffer, MAXLINE,
-                 MSG_WAITALL, (struct sockaddr *)&cliaddr,
-                 &len);
-    buffer[n] = '\0';
-    printf("Client : %s\n", buffer);
-    sendto(sockfd, (const char *)hello, strlen(hello),
-           MSG_CONFIRM, (const struct sockaddr *)&cliaddr,
-           len);
-    std::cout << "Hello message sent." << std::endl;
+    // Listen
+    printf("Listening...\n");
+    while (1)
+    {
 
-    return 0;
+        n = recvfrom(sockfd, (char *)buffer, MAX,
+                     MSG_WAITALL, (struct sockaddr *)&cliaddr,
+                     &len);
+
+        // add null terminator to buffer
+        buffer[n] = '\0';
+
+        // Print message from client
+        printf("Recieved message from Client : %s\n", buffer);
+
+        // check preferences
+
+        // send to output device with ID and value
+        /* sendto(sockfd, (const char *)#, strlen(hello),
+               MSG_CONFIRM, (const struct sockaddr *)&cliaddr,
+               len); */
+        printf("Message sent\n");
+    }
 }
