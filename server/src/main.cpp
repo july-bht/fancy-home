@@ -1,9 +1,12 @@
+#include <csignal>  // std::signal, SIGPIPE
 #include <iostream>
-#include "../inc/tcp_server.h"
+#include <thread>   // std::thread
+#include <unistd.h> // close
+
 #include "../../config/server_config.h"
-#include <unistd.h>     // close
-
-
+#include "../../config/web_server_config.h"
+#include "../inc/http_api.h"
+#include "../inc/tcp_server.h"
 
 int main() {
     std::cout << "Starting" << std::endl;
@@ -17,6 +20,9 @@ int main() {
         return 1;
     }
     std::cout << "Server started successfully" << std::endl;
+
+      std::thread(runHttpServer, config::HTTP_PORT).detach();
+
 
     // Accept connections from hubs in a loop
     while (true){
