@@ -2,21 +2,57 @@
 
 #include "../inc/http_api.h"
 
-#include <nlohmann/json.hpp>
 #include <restinio/all.hpp>
+#include <nlohmann/json.hpp>
 
 #include <iostream>
 #include <set>
 #include <string>
 #include <vector>
 
-#include "../../config/web_server_config.h"
+#include "../../config/web_server_config.h" 
 #include "../inc/api_data.h"
 #include "../inc/api_error.h"
 #include "../inc/token_storage.h"
 
-// The router decides which function answers which address
-using router_t = restinio::router::express_router_t<>;
+// RESTinio types used a lot, so we give them shorter names
+using json = nlohmann::json;
+using router_t = restinio::router::express_router_t<>; // The router decides which function answers which address
+using request_t = restinio::request_handle_t;
+using status_t = restinio::request_handling_status_t;
+using params_t = restinio::router::route_params_t;
+
+// Sends a JSON body with the given status code
+static status_t sendJson(const request_t &req, restinio::http_status_line_t status,
+                         const json &body) {
+  return req->create_response(status)
+      .append_header(restinio::http_field::content_type, "application/json")
+      .set_body(body.dump())
+      .done();
+}
+
+// Sends an error in the shared format {"error": "..."} (API-1.2)
+static status_t sendError(const request_t &req, restinio::http_status_line_t status,
+                          const std::string &message) {
+  return req->create_response(status)
+      .append_header(restinio::http_field::content_type, "application/json")
+      .set_body(errorJson(message))
+      .done();
+}
+
+// Returns the token from "Authorization: Bearer <token>" ("" if there is none)
+static std::string tokenFromRequest(const request_t &req) {
+  const std::string header = req->header().get_field_or("Authorization", "");
+  const std::string prefix = "Bearer ";
+  return header.rfind(prefix, 0) == 0 ? header.substr(prefix.size()) : "";
+}
+
+// Finds the home for the request's token.
+// Returns -1 if the header is missing or the token is unknown (API-3.2).
+static int homeFromRequest(const request_t &req) {
+  const std::string token = tokenFromRequest(req);
+  return token.empty() ? -1 : findHome(token);
+}
 
 // Sends one file from the web folder with the right Content-Type (API-2.2).
 // Answers 404 if the file does not exist.
@@ -38,55 +74,6 @@ sendWebFile(const restinio::request_handle_t &req, const std::string &fileName,
         .append_header(restinio::http_field::content_type, "application/json")
         .set_body(errorJson("File not found: " + fileName))
         .done();
-  }
-}
-
-// Builds the router: which function answers which request
-static std::unique_ptr<router_t> createRouter() {
-  auto router = std::make_unique<router_t>();
-
-  // API-2.2: the web page and its two files
-  router->http_get("/", [](auto req, auto) {
-    return sendWebFile(req, "index.html", "text/html; charset=utf-8");
-  });
-  router->http_get("/style.css", [](auto req, auto) {
-    return sendWebFile(req, "style.css", "text/css; charset=utf-8");
-  });
-  router->http_get("/app.js", [](auto req, auto) {
-    return sendWebFile(req, "app.js", "text/javascript; charset=utf-8");
-  });
-
-  // API-3, API-4 and API-5 add their /api/... routes here later
-
-  // API-2.3: every other address -> 404 in the shared error format (API-1.2)
-  router->non_matched_request_handler([](auto req) {
-    return req->create_response(restinio::status_not_found())
-        .append_header(restinio::http_field::content_type, "application/json")
-        .set_body(errorJson("Not found"))
-        .done();
-  });
-
-  return router;
-}
-
-void runHttpServer(int port) {
-  // Settings for RESTinio: timers, no logging, and our router
-  using traits_t = restinio::traits_t<restinio::asio_timer_manager_t,
-                                      restinio::null_logger_t, router_t>;
-
-  try {
-    std::cout << "HTTP server listening on port " << port << std::endl;
-
-    // Runs until the program stops. Blocks this thread.
-    restinio::run(restinio::on_this_thread<traits_t>()
-                      .address("0.0.0.0") // All network interfaces, so other
-                                          // computers can connect
-                      .port(port)
-                      .request_handler(createRouter()));
-  } catch (const std::exception &e) {
-    // E.g. the port is already in use. Must not crash the hub part of the
-    // server.
-    std::cerr << "HTTP server stopped: " << e.what() << std::endl;
   }
 }
 
@@ -143,4 +130,58 @@ static status_t handleLogout(const request_t &req, params_t) {
   }
   removeToken(tokenFromRequest(req));
   return sendJson(req, restinio::status_ok(), {{"status", "logged out"}});
+}
+//===========================
+
+// Builds the router: which function answers which request
+static std::unique_ptr<router_t> createRouter() {
+  auto router = std::make_unique<router_t>();
+
+  // API-2.2: the web page and its two files
+  router->http_get("/", [](auto req, auto) {
+    return sendWebFile(req, "index.html", "text/html; charset=utf-8");
+  });
+  router->http_get("/style.css", [](auto req, auto) {
+    return sendWebFile(req, "style.css", "text/css; charset=utf-8");
+  });
+  router->http_get("/app.js", [](auto req, auto) {
+    return sendWebFile(req, "app.js", "text/javascript; charset=utf-8");
+  });
+
+  // API-3: login and logout
+  router->http_post("/api/login", handleLogin);
+  router->http_post("/api/logout", handleLogout);
+
+  // API-4 and API-5 add their /api/... routes here later
+
+  // API-2.3: every other address -> 404 in the shared error format (API-1.2)
+  router->non_matched_request_handler([](auto req) {
+    return req->create_response(restinio::status_not_found())
+        .append_header(restinio::http_field::content_type, "application/json")
+        .set_body(errorJson("Not found"))
+        .done();
+  });
+
+  return router;
+}
+
+void runHttpServer(int port) {
+  // Settings for RESTinio: timers, no logging, and our router
+  using traits_t = restinio::traits_t<restinio::asio_timer_manager_t,
+                                      restinio::null_logger_t, router_t>;
+
+  try {
+    std::cout << "HTTP server listening on port " << port << std::endl;
+
+    // Runs until the program stops. Blocks this thread.
+    restinio::run(restinio::on_this_thread<traits_t>()
+                      .address("0.0.0.0") // All network interfaces, so other
+                                          // computers can connect
+                      .port(port)
+                      .request_handler(createRouter()));
+  } catch (const std::exception &e) {
+    // E.g. the port is already in use. Must not crash the hub part of the
+    // server.
+    std::cerr << "HTTP server stopped: " << e.what() << std::endl;
+  }
 }

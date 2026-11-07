@@ -12,13 +12,22 @@ static std::unordered_map<std::string, int> tokens;
 // using unordered_map instead of map because we don't need to sort the tokens,
 // and unordered_map has better average performance for lookups.
 
-// Create a unique random token
+// Create a unique random token: 16 random bytes (128 bits) as 32 hex characters.
+// Every bit comes from the operating system's random source, so tokens
+// cannot be guessed.
 std::string createToken(int homeId) {
-  // Generate a non-deterministic random number
   std::random_device rand; // Uses the operating system's random source
+  const char *hex = "0123456789abcdef";
 
-  // Generate a unique token by combining the non-deterministic random number with a pseudo-random number
-  std::string token = std::to_string(rand()) + std::to_string(random());
+  std::string token;
+  do {
+    token.clear();
+    for (int i = 0; i < 16; ++i) {
+      const unsigned byte = rand() & 0xFF; // One random byte
+      token += hex[byte >> 4];             // High 4 bits
+      token += hex[byte & 0x0F];           // Low 4 bits
+    }
+  } while (tokens.count(token) != 0); // Practically never repeats, but be sure
 
   // Store the token and its associated home ID in the hash map
   tokens[token] = homeId;
@@ -39,4 +48,7 @@ int findHome(const std::string &token) {
     return it->second; // Return the associated home ID if found
 }
 
-// TODO: implement removeToken function to delete a token from the hash map when a user logs out or the token expires.
+// Remove a token from the hash map when a user logs out (API-3.3)
+void removeToken(const std::string &token) {
+    tokens.erase(token); // O(1) average; does nothing if the token is unknown
+}

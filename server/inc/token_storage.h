@@ -13,6 +13,7 @@ std::string createToken(int homeId);
 // Every request: finds the home for a token. -1 means "not logged in" (401)
 int findHome(const std::string &token);
 
-//TODO: implement removeToken function (API-3.3)
+// Logout: forgets the token, so it no longer works (API-3.3)
+void removeToken(const std::string &token);
 
 #endif // TOKEN_STORAGE_H
