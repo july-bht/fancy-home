@@ -2,8 +2,8 @@
 
 #include "../inc/http_api.h"
 
-#include <restinio/all.hpp>
 #include <nlohmann/json.hpp>
+#include <restinio/all.hpp>
 
 #include <iostream>
 #include <set>
@@ -13,17 +13,16 @@
 #include "../../config/web_server_config.h"
 #include "../inc/api_data.h"
 #include "../inc/api_error.h"
-#include "../inc/token_store.h"
+#include "../inc/token_storage.h"
 
 // The router decides which function answers which address
 using router_t = restinio::router::express_router_t<>;
 
 // Sends one file from the web folder with the right Content-Type (API-2.2).
 // Answers 404 if the file does not exist.
-static restinio::request_handling_status_t sendWebFile(
-    const restinio::request_handle_t &req,
-    const std::string &fileName,
-    const char *contentType) {
+static restinio::request_handling_status_t
+sendWebFile(const restinio::request_handle_t &req, const std::string &fileName,
+            const char *contentType) {
   // Open the file FIRST. sendfile() throws if the file cannot be opened.
   // (A request can only get one response, so we must know the file exists
   // before we start building the 200 response.)
@@ -72,42 +71,42 @@ static std::unique_ptr<router_t> createRouter() {
 
 void runHttpServer(int port) {
   // Settings for RESTinio: timers, no logging, and our router
-  using traits_t = restinio::traits_t<
-      restinio::asio_timer_manager_t,
-      restinio::null_logger_t,
-      router_t>;
+  using traits_t = restinio::traits_t<restinio::asio_timer_manager_t,
+                                      restinio::null_logger_t, router_t>;
 
   try {
     std::cout << "HTTP server listening on port " << port << std::endl;
 
     // Runs until the program stops. Blocks this thread.
-    restinio::run(
-        restinio::on_this_thread<traits_t>()
-            .address("0.0.0.0")  // All network interfaces, so other computers can connect
-            .port(port)
-            .request_handler(createRouter()));
+    restinio::run(restinio::on_this_thread<traits_t>()
+                      .address("0.0.0.0") // All network interfaces, so other
+                                          // computers can connect
+                      .port(port)
+                      .request_handler(createRouter()));
   } catch (const std::exception &e) {
-    // E.g. the port is already in use. Must not crash the hub part of the server.
+    // E.g. the port is already in use. Must not crash the hub part of the
+    // server.
     std::cerr << "HTTP server stopped: " << e.what() << std::endl;
   }
 }
 
-
-//API-3
-// ========== LOGIN =====================
+// API-3
+//  ========== LOGIN =====================
 
 // POST /api/login with {"username": "...", "password": "..."} (API-3.1)
 static status_t handleLogin(const request_t &req, params_t) {
   json body; // The JSON body of the request
   try {
     body = json::parse(req->body());
-  } // Throws if the body is not valid JSON 
+  } // Throws if the body is not valid JSON
   catch (const json::parse_error &) {
     return sendError(req, restinio::status_bad_request(), "Body must be JSON");
   }
-   // Both fields must be there, and they must be text
-  for (const char *field : {"username", "password"}) { // iterates over the two field names
-    if (!body.is_object() || !body.contains(field) || !body[field].is_string()) {
+  // Both fields must be there, and they must be text
+  for (const char *field :
+       {"username", "password"}) { // iterates over the two field names
+    if (!body.is_object() || !body.contains(field) ||
+        !body[field].is_string()) {
       // If any field is missing or not a string, return an error
       return sendError(req, restinio::status_bad_request(),
                        std::string("Missing field: ") + field);
@@ -115,12 +114,16 @@ static status_t handleLogin(const request_t &req, params_t) {
   }
 
   // Varables for the username and password
-  const int homeId = checkLogin(body["username"], body["password"]); // uses checkLogin() from api_data.cpp to check the login (database simulation)
+  const int homeId =
+      checkLogin(body["username"],
+                 body["password"]); // uses checkLogin() from api_data.cpp to
+                                    // check the login (database simulation)
 
   // If the login is wrong, return 401 Unauthorized
   if (homeId < 0) {
     // Do not say whether the username or the password was wrong(security)
-    return sendError(req, restinio::status_unauthorized(), "Wrong username or password");
+    return sendError(req, restinio::status_unauthorized(),
+                     "Wrong username or password");
   }
 
   // The token, and the home, so the web page can show its name (WEB-1.1)
@@ -132,8 +135,8 @@ static status_t handleLogin(const request_t &req, params_t) {
 }
 //===========================
 
-  //============== LOGOUT ==============
-  // POST /api/logout (API-3.3)
+//============== LOGOUT ==============
+// POST /api/logout (API-3.3)
 static status_t handleLogout(const request_t &req, params_t) {
   if (homeFromRequest(req) < 0) {
     return sendError(req, restinio::status_unauthorized(), "Not logged in");
