@@ -231,3 +231,21 @@ Så kan hjemmesiden se forskel på "knappen findes ikke" (404) og "et af lysene 
 - [ ] Ingen enhed står to gange i `outputs` (ellers 400)
 
 **Svartid:** Serveren svarer, så snart koblingen er gemt i databasen. Den venter **ikke** på hubben. Så kan svaret komme inden for 100 ms (NFR-1, API-5.3). Er hubben ikke forbundet, får den koblingen, næste gang den forbinder (DB-4.2).
+
+## HTTP-bibliotek
+
+Serveren bruger **RESTinio** (version 0.6) til HTTP.
+
+Hvorfor:
+- Vi kender det fra KNP lektion 10.
+- Det er C++ og kun header-filer, så det passer til CON-3 (mindst 90 % C/C++).
+- Det har en router, så hver adresse får sin egen funktion.
+
+Fravalgt:
+- Egen HTTP-kode med sockets: for meget arbejde, og let at lave fejl.
+- cpp-httplib: ksn også bruges men vi har ikke lært det.
+
+
+## Tokens
+
+- tokens kun ligger i hukommelsen, så alle logges ud, når serveren genstarter.
