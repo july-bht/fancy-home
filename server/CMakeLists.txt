@@ -4,7 +4,7 @@ add_executable(server
     src/tcp_server.cpp
 
     src/http_api.cpp      # API-2 to API-5: the router and all handlers
-    src/token_store.cpp   # API-3.2: token -> home
+    src/token_storage.cpp   # API-3.2: token -> home
     src/api_data.cpp      # Temporary test data, later the database
 )
 
