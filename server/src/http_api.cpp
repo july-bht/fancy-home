@@ -3,12 +3,17 @@
 #include "../inc/http_api.h"
 
 #include <restinio/all.hpp>
+#include <nlohmann/json.hpp>
 
 #include <iostream>
+#include <set>
 #include <string>
+#include <vector>
 
 #include "../../config/web_server_config.h"
+#include "../inc/api_data.h"
 #include "../inc/api_error.h"
+#include "../inc/token_store.h"
 
 // The router decides which function answers which address
 using router_t = restinio::router::express_router_t<>;
@@ -85,4 +90,54 @@ void runHttpServer(int port) {
     // E.g. the port is already in use. Must not crash the hub part of the server.
     std::cerr << "HTTP server stopped: " << e.what() << std::endl;
   }
+}
+
+
+//API-3
+// ========== LOGIN =====================
+
+// POST /api/login with {"username": "...", "password": "..."} (API-3.1)
+static status_t handleLogin(const request_t &req, params_t) {
+  json body; // The JSON body of the request
+  try {
+    body = json::parse(req->body());
+  } // Throws if the body is not valid JSON 
+  catch (const json::parse_error &) {
+    return sendError(req, restinio::status_bad_request(), "Body must be JSON");
+  }
+   // Both fields must be there, and they must be text
+  for (const char *field : {"username", "password"}) { // iterates over the two field names
+    if (!body.is_object() || !body.contains(field) || !body[field].is_string()) {
+      // If any field is missing or not a string, return an error
+      return sendError(req, restinio::status_bad_request(),
+                       std::string("Missing field: ") + field);
+    }
+  }
+
+  // Varables for the username and password
+  const int homeId = checkLogin(body["username"], body["password"]); // uses checkLogin() from api_data.cpp to check the login (database simulation)
+
+  // If the login is wrong, return 401 Unauthorized
+  if (homeId < 0) {
+    // Do not say whether the username or the password was wrong(security)
+    return sendError(req, restinio::status_unauthorized(), "Wrong username or password");
+  }
+
+  // The token, and the home, so the web page can show its name (WEB-1.1)
+  json answer = {
+      {"token", createToken(homeId)},
+      {"home", {{"id", homeId}, {"name", homeName(homeId)}}},
+  };
+  return sendJson(req, restinio::status_ok(), answer);
+}
+//===========================
+
+  //============== LOGOUT ==============
+  // POST /api/logout (API-3.3)
+static status_t handleLogout(const request_t &req, params_t) {
+  if (homeFromRequest(req) < 0) {
+    return sendError(req, restinio::status_unauthorized(), "Not logged in");
+  }
+  removeToken(tokenFromRequest(req));
+  return sendJson(req, restinio::status_ok(), {{"status", "logged out"}});
 }

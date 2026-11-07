@@ -99,7 +99,8 @@ std::vector<Reading> readingsForHome(int homeId, const std::string &from,
 }
 
 // LOGIN
-int checkLogin(const std::string &username, const std::string &password) {
+// Checks the username and password in the database. Returns the home ID if OK, -1 if not.
+int checkLogin(const std::string &username, const std::string &password) { 
   auto it = admins.find(username);
   if (it == admins.end() || it->second.password != password) {
     return -1;
