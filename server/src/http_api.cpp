@@ -15,7 +15,7 @@
 #include "../inc/api_error.h"
 #include "../inc/token_storage.h"
 
-// RESTinio types used a lot, so we give them shorter names
+// RESTinio types used a lot, so they are given shorter names
 using json = nlohmann::json;
 using router_t = restinio::router::express_router_t<>; // The router decides which function answers which address
 using request_t = restinio::request_handle_t;
@@ -23,17 +23,15 @@ using status_t = restinio::request_handling_status_t;
 using params_t = restinio::router::route_params_t;
 
 // Sends a JSON body with the given status code
-static status_t sendJson(const request_t &req, restinio::http_status_line_t status,
-                         const json &body) {
+static status_t sendJson(const request_t &req, restinio::http_status_line_t status, const json &body) {
   return req->create_response(status)
-      .append_header(restinio::http_field::content_type, "application/json")
-      .set_body(body.dump())
-      .done();
+      .append_header(restinio::http_field::content_type, "application/json") 
+      .set_body(body.dump()) // message body
+      .done(); // send the response
 }
 
 // Sends an error in the shared format {"error": "..."} (API-1.2)
-static status_t sendError(const request_t &req, restinio::http_status_line_t status,
-                          const std::string &message) {
+static status_t sendError(const request_t &req, restinio::http_status_line_t status, const std::string &message) {
   return req->create_response(status)
       .append_header(restinio::http_field::content_type, "application/json")
       .set_body(errorJson(message))
@@ -42,9 +40,9 @@ static status_t sendError(const request_t &req, restinio::http_status_line_t sta
 
 // Returns the token from "Authorization: Bearer <token>" ("" if there is none)
 static std::string tokenFromRequest(const request_t &req) {
-  const std::string header = req->header().get_field_or("Authorization", "");
-  const std::string prefix = "Bearer ";
-  return header.rfind(prefix, 0) == 0 ? header.substr(prefix.size()) : "";
+  const std::string header = req->header().get_field_or("Authorization", ""); // Get the Authorization header, or "" if it is missing
+  const std::string prefix = "Bearer "; // The prefix for the Authorization header
+  return header.rfind(prefix, 0) == 0 ? header.substr(prefix.size()) : ""; // If the header starts with "Bearer ", return the rest of the string. Otherwise, return "".
 }
 
 // Finds the home for the request's token.
@@ -56,9 +54,10 @@ static int homeFromRequest(const request_t &req) {
 
 // Sends one file from the web folder with the right Content-Type (API-2.2).
 // Answers 404 if the file does not exist.
-static restinio::request_handling_status_t
-sendWebFile(const restinio::request_handle_t &req, const std::string &fileName,
-            const char *contentType) {
+static restinio::request_handling_status_t // Returns the status of the response
+
+// sends the file with the given content type, or 404 if the file does not exist
+sendWebFile(const restinio::request_handle_t &req, const std::string &fileName, const char *contentType) {
   // Open the file FIRST. sendfile() throws if the file cannot be opened.
   // (A request can only get one response, so we must know the file exists
   // before we start building the 200 response.)
