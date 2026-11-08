@@ -8,67 +8,76 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include "udp_listener.h"
 
 #define PORT 8008
 #define MAX 1024
 
-void udpserver()
+bool UdpListener::start()
 {
-    int sockfd;
-    char buffer[MAX];
-
-    struct sockaddr_in servaddr, cliaddr;
-
-    // Creating socket file descriptor
-    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
+    if (running_)
     {
-        perror("socket creation failed");
-        exit(EXIT_FAILURE);
+        return false;
     }
 
-    memset(&servaddr, 0, sizeof(servaddr));
-    memset(&cliaddr, 0, sizeof(cliaddr));
+    // Create socket and bind it here.
+    // Store the descriptor in socket_fd_.
+    // Return false if socket() or bind() fails.
 
-    // Filling server information
-    servaddr.sin_family = AF_INET; // IPv4
-    servaddr.sin_addr.s_addr = INADDR_ANY;
-    servaddr.sin_port = htons(PORT);
+    running_ = true;
+    worker_ = std::thread(&UdpListener::run, this);
+    return true;
+}
 
-    // Bind the socket with the server address
-    printf("Binding...\n");
-    if (bind(sockfd, (const struct sockaddr *)&servaddr,
-             sizeof(servaddr)) < 0)
+void UdpListener::run()
+{
+    while (running_)
     {
-        perror("bind failed");
-        exit(EXIT_FAILURE);
+        char buffer[MAX];
+        sockaddr_in client_address{};
+        socklen_t address_length = sizeof(client_address);
+
+        const int received = recvfrom(
+            socket_fd_,
+            buffer,
+            sizeof(buffer) - 1,
+            0,
+            reinterpret_cast<sockaddr *>(&client_address),
+            &address_length);
+
+        if (received < 0)
+        {
+            if (running_)
+            {
+                perror("recvfrom failed");
+            }
+            break;
+        }
+
+        buffer[received] = '\0';
+
+        std::cout << "Received message from client: "
+                  << buffer << '\n';
+    }
+}
+
+void UdpListener::stop()
+{
+    running_ = false;
+
+    if (socket_fd_ >= 0)
+    {
+        close(socket_fd_);
+        socket_fd_ = -1;
     }
 
-    socklen_t len;
-    int n;
-
-    len = sizeof(cliaddr); // len is value/result
-
-    // Listen
-    printf("Listening...\n");
-    while (1)
+    if (worker_.joinable())
     {
-
-        n = recvfrom(sockfd, (char *)buffer, MAX,
-                     MSG_WAITALL, (struct sockaddr *)&cliaddr,
-                     &len);
-
-        // add null terminator to buffer
-        buffer[n] = '\0';
-
-        // Print message from client
-        printf("Recieved message from Client : %s\n", buffer);
-
-        // check preferences
-
-        // send to output device with ID and value
-        /* sendto(sockfd, (const char *)#, strlen(hello),
-               MSG_CONFIRM, (const struct sockaddr *)&cliaddr,
-               len); */
-        printf("Message sent\n");
+        worker_.join();
     }
+}
+
+UdpListener::~UdpListener()
+{
+    stop();
 }
