@@ -20,9 +20,8 @@ bool UdpListener::start()
         return false;
     }
 
-    // Create socket and bind it here.
-    // Store the descriptor in socket_fd_.
-    // Return false if socket() or bind() fails.
+    // Create and bind the socket before starting the worker so the thread
+    // always starts with a valid socket descriptor.
 
     running_ = true;
     worker_ = std::thread(&UdpListener::run, this);
@@ -31,6 +30,7 @@ bool UdpListener::start()
 
 void UdpListener::run()
 {
+    // recvfrom() blocks here until a UDP datagram arrives or the listener stops.
     while (running_)
     {
         char buffer[MAX];
@@ -54,6 +54,7 @@ void UdpListener::run()
             break;
         }
 
+        // Reserve one byte for the string terminator.
         buffer[received] = '\0';
 
         std::cout << "Received message from client: "
@@ -65,6 +66,7 @@ void UdpListener::stop()
 {
     running_ = false;
 
+    // Closing the socket releases a worker blocked inside recvfrom().
     if (socket_fd_ >= 0)
     {
         close(socket_fd_);
