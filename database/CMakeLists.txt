@@ -7,8 +7,9 @@ set(CMAKE_CXX_STANDARD 14)
 find_package(SQLite3 REQUIRED)
 
 # 2. Define the executable
-add_executable(Database_Testing src/databazer.cpp
-        inc/Database.h)
+add_executable(Database_Testing database_test.cpp src/database.cpp
+        inc/database.h
+        database_test.cpp)
 
 # link stuff
 target_include_directories(Database_Testing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/inc)

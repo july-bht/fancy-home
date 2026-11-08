@@ -1,7 +1,8 @@
 //
 // Created by djswaxy on 03.11.2026.
 //
-
+#include <string>
+#include <sqlite3.h>
 #ifndef DATABASE_TESTING_DATABASE_H
 #define DATABASE_TESTING_DATABASE_H
 
@@ -22,8 +23,8 @@ private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
 public:
     // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
-    void execute_SQL(std::string sqlcommand);
-    void init();
+    bool execute_SQL(std::string sqlcommand);
+    bool init();
     void close();
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
 
@@ -36,7 +37,7 @@ public:
     void addDevice(std::string type, int hub_id, std::string device_name);
     void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
     void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference
-    void updatePreference(int pref_id, std::string input_id, std::string output_id, std::string timestamp); // update EXISTING preference
+    void updatePreference(int pref_id, int input_id, int, std::string timestamp); // update EXISTING preference
 
     // div helper functions:
     std::string getTimestampNow();

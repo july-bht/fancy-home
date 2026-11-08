@@ -26,7 +26,7 @@ dens plads fordi Table't vil auto give den et id
 SQL tabeller starter med 1 for første rekke satt ind!
 
 ER Diagram:
-![img_1.png](img_1.png)
+TODO: sett ind ER diagram her
 ER diagram notion (mermaid):
 https://app.notion.com/p/DB-1-1-Som-udvikler-vil-jeg-have-et-ER-diagram-over-tabellerne-s-alle-ved-hvordan-data-h-nger-sa-40c72f40d80981b49855fa4e79ede068
 ER diagram link drawio:
