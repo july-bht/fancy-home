@@ -36,7 +36,7 @@ bool Database::init() {
     // init SQL commands DO NOT TOUCH WITHOUT EXPLICIT PERMISSION!!!!
     // ADMINS
     sql = "CREATE TABLE IF NOT EXISTS ADMINS" R"( (
-            user_id INTEGER PRIMARY KEY,
+            admin_id INTEGER PRIMARY KEY,
             username TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
             home_id INT NOT NULL,
