@@ -11,15 +11,12 @@
 #include "udp_listener.h"
 
 #define PORT 8008
-#define MAX 1024
+#define ID_SIZE 16 
+#define VALUE_SIZE 2
+#define PACKET_SIZE (ID_SIZE + VALUE_SIZE) // in bytes
 
 bool UdpListener::start()
 {
-    if (running_)
-    {
-        return false;
-    }
-
     // Create and bind the socket before starting the worker so the thread
     // always starts with a valid socket descriptor.
 
@@ -33,7 +30,8 @@ void UdpListener::run()
     // recvfrom() blocks here until a UDP datagram arrives or the listener stops.
     while (running_)
     {
-        char buffer[MAX];
+        // Receive one extra byte so oversized datagrams can be rejected.
+        unsigned char buffer[PACKET_SIZE + 1];
         sockaddr_in client_address{};
         socklen_t address_length = sizeof(client_address);
 
@@ -54,11 +52,24 @@ void UdpListener::run()
             break;
         }
 
-        // Reserve one byte for the string terminator.
-        buffer[received] = '\0';
+        if (received != PACKET_SIZE)
+        {
+            std::cerr << "Ignoring UDP packet of unexpected size: "
+                      << received << " bytes\n";
+            continue;
+        }
 
-        std::cout << "Received message from client: "
-                  << buffer << '\n';
+        // The protocol uses the first 16 bytes for the device ID.
+        const std::string device_id(
+            reinterpret_cast<const char *>(buffer), ID_SIZE);
+
+        // The value is a two-byte unsigned integer in network byte order.
+        uint16_t network_value;
+        memcpy(&network_value, buffer + ID_SIZE, VALUE_SIZE);
+        const uint16_t value = ntohs(network_value);
+
+        std::cout << "Received message from client: ID=" << device_id
+                  << ", value=" << value << '\n';
     }
 }
 
