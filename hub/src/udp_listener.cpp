@@ -11,14 +11,36 @@
 #include "udp_listener.h"
 
 #define PORT 8008
-#define ID_SIZE 16 
+#define ID_SIZE 16
 #define VALUE_SIZE 2
 #define PACKET_SIZE (ID_SIZE + VALUE_SIZE) // in bytes
 
 bool UdpListener::start()
 {
-    // Create and bind the socket before starting the worker so the thread
-    // always starts with a valid socket descriptor.
+    // Create a UDP socket.
+    socket_fd_ = socket(AF_INET, SOCK_DGRAM, 0);
+    if (socket_fd_ < 0)
+    {
+        perror("socket failed");
+        return false;
+    }
+    
+    // Bind the socket to the specified port on all available interfaces.
+    sockaddr_in server_address{};
+    server_address.sin_family = AF_INET;
+    server_address.sin_addr.s_addr = htonl(INADDR_ANY);
+    server_address.sin_port = htons(PORT);
+
+    if (bind(
+            socket_fd_,
+            reinterpret_cast<sockaddr *>(&server_address),
+            sizeof(server_address)) < 0)
+    {
+        perror("bind failed");
+        close(socket_fd_);
+        socket_fd_ = -1;
+        return false;
+    }
 
     running_ = true;
     worker_ = std::thread(&UdpListener::run, this);
