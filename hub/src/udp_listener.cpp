@@ -1,18 +1,17 @@
 // Server side implementation of UDP client-server model
+#include "udp_listener.h"
+#include "device.h"
 #include <bits/stdc++.h>
-#include <stdlib.h>
 #include <unistd.h>
-#include <string.h>
 #include <iostream>
-#include <sys/types.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include "udp_listener.h"
+#include <fcntl.h>
 
 #define PORT 8008
 #define ID_SIZE 16
-#define VALUE_SIZE 2
+#define VALUE_SIZE 4
 #define PACKET_SIZE (ID_SIZE + VALUE_SIZE) // in bytes
 
 bool UdpListener::start()
@@ -24,7 +23,7 @@ bool UdpListener::start()
         perror("socket failed");
         return false;
     }
-    
+
     // Bind the socket to the specified port on all available interfaces.
     sockaddr_in server_address{};
     server_address.sin_family = AF_INET;
@@ -81,17 +80,12 @@ void UdpListener::run()
             continue;
         }
 
-        // The protocol uses the first 16 bytes for the device ID.
+        // The protocol uses the first 4 bytes for the device ID.
         const std::string device_id(
-            reinterpret_cast<const char *>(buffer), ID_SIZE);
+            reinterpret_cast<const char *>(buffer), 4);
 
-        // The value is a two-byte unsigned integer in network byte order.
-        uint16_t network_value;
-        memcpy(&network_value, buffer + ID_SIZE, VALUE_SIZE);
-        const uint16_t value = ntohs(network_value);
-
-        std::cout << "Received message from client: ID=" << device_id
-                  << ", value=" << value << '\n';
+        // Check ID preferences
+        if (device_id == )
     }
 }
 
