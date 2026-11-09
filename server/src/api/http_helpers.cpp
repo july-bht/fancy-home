@@ -5,8 +5,6 @@
 #include "../../inc/api/api_error.h"
 #include "../../inc/api/token_storage.h"
 
-using namespace restinio; // for request_t, status_t, etc.
-
 // Sends a JSON body with the given status code
 status_t sendJson(const request_t &req, restinio::http_status_line_t status, const json &body) {
   return req->create_response(status)
