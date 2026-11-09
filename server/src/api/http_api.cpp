@@ -1,6 +1,6 @@
 // The HTTP part of the server, built with RESTinio (KNP lesson 10).
 
-#include "../inc/http_api.h"
+#include "../../inc/api/http_api.h"
 
 #include <restinio/all.hpp>
 
@@ -8,7 +8,7 @@
 #include <string>
 
 #include "../../config/web_server_config.h"
-#include "../inc/api_error.h"
+#include "../../inc/api_error.h"
 
 // The router decides which function answers which address
 using router_t = restinio::router::express_router_t<>;
