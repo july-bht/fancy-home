@@ -1,0 +1,56 @@
+//
+// Created by djswaxy on 03.11.2026.
+//
+#include <string>
+#include <sqlite3.h>
+#ifndef DATABASE_TESTING_DATABASE_H
+#define DATABASE_TESTING_DATABASE_H
+
+
+class Database {
+
+private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
+    std::string DatabasePath = "../Test/";
+    std::string DatabaseName = "TestingDatabase"; // CHANGE IF YOU WANT TO CHANGE THE NAME OF THE DATABASE
+    sqlite3* DB;
+    int homes = 2;
+    int exit = 0;
+    char* messaggeError;
+    std::string sql = ""; //placeholder for sql
+
+
+
+public:
+    // needs to be public for main functions to access
+    // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
+    bool execute_SQL(std::string sqlcommand);
+    bool init();
+    void close();
+    // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
+
+
+    // regular add/append/update functions
+    // all functions including timestamp may be changed so its auto added, left currently for manual control :P
+    void addHome(std::string homename);
+    void addAdmin(std::string username, std::string password, int home_id);
+    void addHub(std::string hub_ip, std::string hub_name, int home_id);
+    void addDevice(std::string type, int hub_id, std::string device_name);
+    void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
+    void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference
+    void updatePreference(int pref_id, int input_id, int, std::string timestamp); // update EXISTING preference
+
+    // div helper functions:
+    std::string getTimestampNow();
+    // TODO: getting functions
+    //
+    // get measurements by home
+    // get preferences by device by home
+
+
+
+
+
+
+};
+
+#endif //DATABASE_TESTING_DATABASE_H
