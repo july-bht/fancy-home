@@ -1,0 +1,49 @@
+{
+    "login-view": {
+        "title": "Administrator login",
+        "description": "Indtast dine loginoplysninger for at få adgang til systemet.",
+        "username": "Brugernavn",
+        "password": "Kodeord"
+    },
+    "overview-view": {
+        "title": "Oversigt",
+        "description": "Velkommen til administrationspanelet. Her kan du få et overblik over dit hjems enheder og målinger.",
+        "devices": {
+            "title": "Enheder",
+            "description": "Her kan du se alle dine tilsluttede enheder og deres status.",
+        },
+        "measurements": {
+            "title": "Målinger",
+            "description": "Her kan du se de seneste målinger fra dine enheder."        }
+    },
+    "preferences-view": {
+        "title": "Indstillinger",
+        "description": "Her kan du ændre dine præferencer for dine input og output enheder.",
+        "guide": "Følg vejledningen nedenfor for at konfigurere dine enheder. Vælg først en input enhed, og derefter vælg hvilke output enheder der skal styres af den valgte input enhed.",
+        "input-devices": {
+            "title": "Input enheder",
+            "description": "Vælg hvilke input enheder der skal styre hvilke output enheder.",
+        },
+        "output-devices": {
+            "title": "Output enheder",
+            "description": "Vælg hvilke output enheder der skal styres af hvilke input enheder.",
+        }
+    },
+    "buttons": {
+        "login": "Login",
+        "logout": "Log ud",
+        "save": "Gem ændringer"
+    },
+    "success-message": {
+        "login-success": "Login succesfuldt. Du bliver nu omdirigeret til oversigten.",
+        "logout-success": "Du er nu logget ud.",
+        "save-success": "Dine ændringer er blevet gemt."
+    },
+    "error-message": {
+        "login-error": "Ugyldigt brugernavn eller kodeord. Prøv igen.",
+        "fetch-error": "Der opstod en fejl under hentning af data. Prøv venligst igen senere.",
+        "save-error": "Der opstod en fejl under gemning af ændringer. Prøv venligst igen senere.",
+        "measurements-error": "Der opstod en fejl under hentning af målinger. Prøv venligst igen senere.",
+        "devices-error": "Der opstod en fejl under hentning af enheder. Prøv venligst igen senere."
+    }
+}
