@@ -21,7 +21,7 @@ std::map<std::string, Admin> admins = {
 };
 
 std::map<int, std::string> homes = {
-    {1, "Julies lejlighed"},
+    {1, "Bobs lejlighed"},
     {2, "Sommerhuset"},
     {3, "Testhjem"},
 };
@@ -71,7 +71,8 @@ std::vector<Device> devicesForHome(int homeId) { return devices[homeId]; }
 
 // PREFERENCES
 std::vector<Preference> preferencesForHome(int homeId) {
-  std::vector<Preference> result;
+  std::vector<Preference> result; // The result vector that will be returned
+  
   for (const auto &[input, outputs] : preferences[homeId]) {
     result.push_back({input, outputs});
   }
