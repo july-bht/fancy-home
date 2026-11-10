@@ -8,9 +8,8 @@ find_package(SQLite3 REQUIRED)
 
 # 2. Define the executable
 add_executable(Database_Testing database_test.cpp src/database.cpp
-        inc/database.h
-        database_test.cpp)
+        inc/database.h)
 
 # link stuff
 target_include_directories(Database_Testing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/inc)
-target_link_libraries(Database_Testing PRIVATE SQLite3::SQLite3) # need for sqlite
+target_link_libraries(Database_Testing PRIVATE SQLite::SQLite3) # need for sqlite

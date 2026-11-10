@@ -10,7 +10,7 @@
 class Database {
 
 private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
-    std::string DatabasePath = "../Test/";
+    std::string DatabasePath = "../";
     std::string DatabaseName = "TestingDatabase"; // CHANGE IF YOU WANT TO CHANGE THE NAME OF THE DATABASE
     sqlite3* DB;
     int homes = 2;
@@ -21,6 +21,23 @@ private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
 
 
 public:
+    struct hub {
+        int hub_id;
+        std::string hub_ip;
+        std::string hub_name;
+        int home_id;
+    };
+    struct preference {
+        int pref_id;
+        int input_id;
+        int output_id;
+        std::string timestamp;
+    };
+    struct device {
+        int device_id;
+        std::string device_name;
+        int hub_id;
+    };
     // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
     bool execute_SQL(std::string sqlcommand);
@@ -42,7 +59,7 @@ public:
     // div helper functions:
     std::string getTimestampNow();
     // TODO: getting functions
-    //
+    bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     // get measurements by home
     // get preferences by device by home
 

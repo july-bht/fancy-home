@@ -41,6 +41,17 @@ int main() {
 
         // [ GETTING FUNCTIONS TEST ] Overall status: Not started yet!
         // TODO write getting functions here!
+        // test get hub by id 1
+
+        std::cout << "=== GET TESTS FROM DATABASE === \n\n";
+        Database::hub h1 {};
+        if (db.fetchHubByID(1, h1)) {
+            std::cout << "hub ID: " <<  h1.hub_id << "\nHub ip adresss: " << h1.hub_ip << "\nHub name: " << h1.hub_name << "\nCorresponding home id: " << h1.home_id << std::endl;
+        }
+        else {
+            std::cout << "Hub 1 not found" << std::endl;
+        }
+
 
         std::cout << "All tests done" << std::endl;
         db.close();
