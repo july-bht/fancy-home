@@ -12,15 +12,10 @@
 // Maximum payload size for a message, defined as 1 KB (1024 bytes).
 constexpr uint32_t MAX_PAYLOAD_SIZE = 1024; // 1 KB 
 
-// Event structure to represent the event message format
-// This structure is used to validate the event messages received from the hub.
-// It contains the command type, device ID, and action associated with the event.
-// The device ID is a fixed-size character array of 16 bytes, and the action is a single byte (0 or 1).
-// The structure is designed to match the expected format of event messages, allowing for easy validation and processing of incoming events.
-// The Event structure is used in conjunction with the message checking functions to ensure that the received event messages conform to the expected format and contain valid data.
+// A checked event from a hub.
 struct Event {
-    CommandType command; // 1 byte for command type
-    char deviceId[16];   // 16 bytes for device ID
+    CommandType command; // INPUT_EVENT or OUTPUT_EVENT
+    std::string deviceId; 
     uint8_t action;      // 1 byte for action (0 or 1)
 };
 
