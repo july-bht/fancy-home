@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <variant>
 
-
 enum class CommandType : uint8_t {
     // Hub to server
     INPUT_EVENT = 1,
@@ -19,20 +18,12 @@ struct EventPayload {
     uint8_t action;
 };
 
-struct PreferencesPayload {
-    uint8_t auto_turn_off_s;
-    uint8_t light_brightness;
-};
-
-using Payload = std::variant<EventPayload, PreferencesPayload>;
-
-struct Message {
+// The fixed message-header that get sent
+struct MessageHeader {
     CommandType command;
-    Payload payload;
+    uint32_t payload_size;
 };
 
-void sendMessage(int outSocket, const Message& message);
-
-
+void sendMessage(int outSocket, const MessageHeader& message);
 
 #endif

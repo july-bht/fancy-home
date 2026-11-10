@@ -3,7 +3,7 @@
 #include <sys/socket.h>
 #include <string.h>
 
-void sendMessage(int outSocket, Message message) {
+void sendMessage(int outSocket, MessageHeader message) {
     
     char m[1000];
 

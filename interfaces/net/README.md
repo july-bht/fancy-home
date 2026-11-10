@@ -26,13 +26,10 @@ enum class CommandType : uint8_t {
     SET_PREFERENCES = 11
 };
 
-// Defining the variants of payloads
-using Payload = std::variant<EventPayload, PreferencesPayload>;
-
 // The fixed message-struct that get sent
-struct Message {
+struct MessageHeader {
     CommandType command;
-    Payload payload;
+    uint32_t payload_size;
 };
 ```
 
@@ -43,17 +40,7 @@ Naar der sendes en besked, benyttes en af de understoettede structs som `Payload
 Naar hubben registrerer et event (f.eks. fra en knap), sendes `Message` med `command` sat til `INPUT_EVENT`, og foelgende struct benyttes i payloaden:
 ```cpp
 struct EventPayload {
-    char device_id; // Identification of the device
+    char device_id[16]; // Identification of the device
     uint8_t action; // fx. 1 for press, 0 for release
-};
-```
-
-#### Fra server til hub - Praeferencer
-Naar serveren sender nye indstillinger til hubben, benyttes `SET_PREFERENCES`, efterfulgt af denne struct som payload:
-
-```cpp
-struct PreferencesPayload {
-    uint8_t auto_turn_off_s; // fx. 60 (seconds to automatic turn off)
-    uint8_t light_brightness; // fx. 85 (light brightness from 0 to 100%)
 };
 ```
