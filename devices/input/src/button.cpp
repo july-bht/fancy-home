@@ -4,17 +4,21 @@
 
 static constexpr std::chrono::milliseconds POLL_INTERVAL(1);
 
-Button::Button(const std::string& chipPath, unsigned int pin)
+Button::Button(const std::string &chipPath, unsigned int pin)
     : line(chipPath, pin, GpioLine::Direction::Input) {}
 
-bool Button::isOpen() const {
+bool Button::isOpen() const
+{
     return line.isOpen();
 }
 
-bool Button::waitForPress() {
-    while (true) {
+bool Button::waitForPress()
+{
+    while (true)
+    {
         int value = line.read();
-        if (value < 0) {
+        if (value < 0)
+        {
             return false;
         }
 
@@ -23,7 +27,8 @@ bool Button::waitForPress() {
         bool newPress = pressed && !wasPressed;
         wasPressed = pressed;
 
-        if (newPress) {
+        if (newPress)
+        {
             return true;
         }
         std::this_thread::sleep_for(POLL_INTERVAL);

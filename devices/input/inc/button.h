@@ -5,9 +5,10 @@
 #include "gpio.h"
 
 // Trykknap mellem en GPIO-pin og GND (bruger intern pull-up)
-class Button {
+class Button
+{
 public:
-    Button(const std::string& chipPath, unsigned int pin);
+    Button(const std::string &chipPath, unsigned int pin);
 
     bool isOpen() const;
 
