@@ -28,11 +28,13 @@ int main() {
         std::cout << "Test add devices" << std::endl;
         db.addDevice("Input", 1, "Knapp i stuen"); // will get device id = 1
         db.addDevice("Output", 1, "Lys i stuen"); // will get device id = 2
-        db.addDevice("Output", 2, "Lys i loftet"); // will get device id = 3
+        db.addDevice("Output", 1, "Lys i loftet"); // will get device id = 3
+        db.addDevice("Output", 2, "Altanlys"); // for hub 2
         // test add preference | STATUS: WORKS!
         std::cout << "Test add preferences" << std::endl;
         db.appendPreference(1, 2, db.getTimestampNow());
         db.appendPreference(1, 3, db.getTimestampNow());
+
         // test add reading(log) | STATUS: WORKS!
         std::cout << "Test add readings" << std::endl;
         db.appendReading(2, 1, db.getTimestampNow());
@@ -50,6 +52,16 @@ int main() {
         }
         else {
             std::cout << "Hub 1 not found" << std::endl;
+        }
+        // test get preference by hub
+        std::vector<Database::preference> p1;
+        if (db.fetchPreferencesByHub(1, p1)) { // should return 2 preferences
+            for (auto& pref : p1) {
+                std::cout << "\n\nPreference ID: " << pref.pref_id << "\nInput device ID: " << pref.input_id << "\nOutput device ID: " << pref.output_id << "\nLast Changed: " << pref.timestamp << std::endl;
+            }
+        }
+        else {
+            std::cout << "No preferences found" << std::endl;
         }
 
 

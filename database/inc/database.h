@@ -3,6 +3,7 @@
 //
 #include <string>
 #include <sqlite3.h>
+#include <vector>
 #ifndef DATABASE_TESTING_DATABASE_H
 #define DATABASE_TESTING_DATABASE_H
 
@@ -60,6 +61,7 @@ public:
     std::string getTimestampNow();
     // TODO: getting functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
+    bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
     // get measurements by home
     // get preferences by device by home
 
