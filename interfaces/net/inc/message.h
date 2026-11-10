@@ -14,7 +14,7 @@ enum class CommandType : uint8_t {
 };
 
 struct EventPayload {
-    char device_id;
+    char device_id[16];
     uint8_t action;
 };
 
@@ -27,6 +27,7 @@ struct MessageHeader {
 // The maximum size of the payload in bytes (safety limit to prevent sending too much data)
 static_assert(sizeof(MessageHeader) == 8, "MessageHeader must be 8 bytes");
 static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
+
 
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload);
 
