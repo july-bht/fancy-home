@@ -2,7 +2,7 @@
 #define MESSAGE_H
 
 #include <cstdint>
-#include <variant>
+#include <vector>
 
 enum class CommandType : uint8_t {
     // Hub to server
@@ -24,6 +24,10 @@ struct MessageHeader {
     uint32_t payload_size;
 };
 
-void sendMessage(int outSocket, const MessageHeader& message);
+// The maximum size of the payload in bytes (safety limit to prevent sending too much data)
+static_assert(sizeof(MessageHeader) == 8, "MessageHeader must be 8 bytes");
+static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
+
+void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload);
 
 #endif

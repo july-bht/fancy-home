@@ -1,14 +1,9 @@
 #include "../inc/message.h"
-#include <iostream>
 #include <sys/socket.h>
-#include <string.h>
 
-void sendMessage(int outSocket, MessageHeader message) {
-    
-    char m[1000];
 
-    sprintf(m, (char*)&message);
-
-    send(outSocket, m, strlen(m), 0);
+void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload) {
+    // Send the raw bytes of the header; it is binary data, not a C string.
+    send(outSocket, &message, sizeof(message), 0);
 
 }
