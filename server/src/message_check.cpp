@@ -18,7 +18,7 @@ Event checkEvent(const MessageHeader &header, const std::vector<char> &payload) 
   }
 
   // 2. check: The payload must have exactly the size of an EventPayload.
-  if (sizeof(EventPayload) != payload.capacity()) { // capacity() returns the size of the underlying array.
+  if (sizeof(EventPayload) != payload.size()) { // capacity() returns the size of the underlying array.
     throw std::invalid_argument("Wrong payload size " + std::to_string(payload.size()));
   }
 
@@ -43,5 +43,10 @@ Event checkEvent(const MessageHeader &header, const std::vector<char> &payload) 
   }
 
   // If all checks pass, return an Event object constructed with the command, device_id, and action.
-  return Event{header.command, event.device_id, event.action};
+  Event newEvent{};
+  newEvent.command = header.command;
+  std::memcpy(newEvent.deviceId, event.device_id, sizeof(newEvent.deviceId));
+  newEvent.action = event.action;
+
+  return newEvent;
 }
