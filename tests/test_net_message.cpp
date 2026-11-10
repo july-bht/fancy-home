@@ -12,14 +12,15 @@ void testEvent(const MessageHeader &head, const EventPayload &event) {
         Event full_event = checkEvent(head, buffer);
         std::cout << "Header: " << static_cast<int>(full_event.command) 
             << " Device ID: " << full_event.deviceId 
-            << " Action: " << static_cast<int>(full_event.action) << "\n";
+            << " Action: " << static_cast<int>(full_event.action) << "\n\n--------------------------------------------\n\n";
     } catch (const std::invalid_argument &e) {
-        std::cout << "Error: " << e.what() << "\n";
+        std::cout << "Error: " << e.what() 
+            << "\n\n--------------------------------------------\n\n";
     }
 }
 
 void testHeader(const MessageHeader &head) {
-    std::cout << "Check Message Header: " << (isHeaderValid(head) ? "Is Valid\n" : "Not Valid\n") << "\n";
+    std::cout << "Check Message Header: " << (isHeaderValid(head) ? "Is Valid\n" : "Not Valid\n");
 }
 
 int main() {
@@ -173,9 +174,10 @@ int main() {
         Event full_event = checkEvent(head, buffer);
         std::cout << "Header: " << static_cast<int>(full_event.command) 
             << " Device ID: " << full_event.deviceId 
-            << " Action: " << static_cast<int>(full_event.action) << "\n";
+            << " Action: " << static_cast<int>(full_event.action) << "\n\n--------------------------------------------\n\n";
     } catch (const std::invalid_argument &e) {
-        std::cout << "Error: " << e.what() << "\n";
+        std::cout << "Error: " << e.what() 
+            << "\n\n--------------------------------------------\n\n"; // FAILS: payload size is not equal to sizeof(EventPayload)   
     }
 
     return 0;
