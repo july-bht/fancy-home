@@ -24,7 +24,6 @@ private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
 public:
     struct hub {
         int hub_id;
-        std::string hub_ip;
         std::string hub_name;
         int home_id;
     };
@@ -36,8 +35,9 @@ public:
     };
     struct device {
         int device_id;
-        std::string device_name;
+        std::string type;
         int hub_id;
+        std::string device_name;
     };
     // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
@@ -51,7 +51,7 @@ public:
     // all functions including timestamp may be changed so its auto added, left currently for manual control :P
     void addHome(std::string homename);
     void addAdmin(std::string username, std::string password, int home_id);
-    void addHub(std::string hub_ip, std::string hub_name, int home_id);
+    void addHub(std::string hub_name, int home_id);
     void addDevice(std::string type, int hub_id, std::string device_name);
     void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
     void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference

@@ -19,6 +19,8 @@ Fungerer (hverfall nogelunde :P):
 
 #husk
 
+Slett Database for hver gang du builder, eftersom init koden vil runne igjen!
+
 For alle primary keys der skal auto incrementes og ikke røres af server/user skal 
 der kun stå INTEGER PRIMARY KEY og når der sakl insertes vil man IKKE inserte noget for de values på 
 dens plads fordi Table't vil auto give den et id
