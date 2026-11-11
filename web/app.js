@@ -8,9 +8,11 @@ console.log("The JavaScript file was loaded.");
 
 // Shows the login page and hides the overview (WEB-1.1)
 function showLogin() {
-    document.getElementById("login-view").hidden = false;
-    document.getElementById("overview-view").hidden = true;
+    document.getElementById("login-view").hidden = false; // false
+    document.getElementById("overview-view").hidden = true; // true
     document.getElementById("username").focus();
+    document.getElementById("menu").hidden = true; // true
+
 }
 
 // Shows the overview with the name of the home (WEB-1.2)
@@ -18,12 +20,22 @@ function showOverview(homeName) {
     document.getElementById("home-name").textContent = homeName;
     document.getElementById("login-view").hidden = true;
     document.getElementById("overview-view").hidden = false;
+    document.getElementById("menu").hidden = false;
+
 }
 
 // Shows a message under the login form (WEB-1.3). "" removes it.
 function showLoginError(message) {
     document.getElementById("login-error").textContent = message;
 }
+
+// Logs out in the browser: forgets the token and shows the login page
+function forgetLogin() {
+    sessionStorage.clear();
+    showLogin();
+}
+
+
 
 // ---------- Log in ----------
 
@@ -43,7 +55,7 @@ async function login(event) {
     try {
         // POST /api/login (API-3.1). fetch() is used directly here, not callApi(), 
         // because 401 means "wrong password" on this page, not "logged out".
-        const response = await fetch("/api/login", { 
+        const response = await fetch("/api/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username: username, password: passwordField.value })
@@ -78,6 +90,51 @@ async function login(event) {
     }
 }
 
+
+// ---------- API calls ----------
+
+// Sends a request to the API with the token (API-1.2, API-3.2).
+// Returns { ok, status, data }. data is the JSON from the server, or null.
+// On 401 the token is no longer valid (e.g. the server restarted), so we go back to login.
+async function callApi(method, url, body) {
+    const options = {
+        method: method,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + sessionStorage.getItem("token")
+        }
+    };
+    if (body !== undefined) {
+        options.body = JSON.stringify(body);
+    }
+
+    try {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => null);  // null if there is no JSON
+
+        if (response.status === 401) {
+            forgetLogin();
+        }
+        return { ok: response.ok, status: response.status, data: data };
+    } catch (error) {
+        // The server cannot be reached at all
+        return { ok: false, status: 0, data: { error: "Kan ikke få forbindelse til serveren" } };
+    }
+}
+
+// Tells the server to forget the token (API-3.3), then shows the login page.
+// The login is forgotten in the browser even if the server cannot be reached.
+async function logout() {
+    await callApi("POST", "/api/logout");
+    forgetLogin();
+}
+
+
+
+
+
+
+
 // ---------- Load the page ----------
 
 // When the page is loaded, set up the event listener for the login form
@@ -90,3 +147,6 @@ if (sessionStorage.getItem("token")) {
 } else {
     showLogin();
 }
+
+// Set up the event listener for the logout button
+document.getElementById("logout-button").addEventListener("click", logout);

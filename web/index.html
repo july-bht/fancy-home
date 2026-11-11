@@ -11,9 +11,23 @@
 </head>
 
 <body>
-  <h1>Fancy Home</h1>
+  <header class="bg-slate-500 p-4 flex justify-between items-center">
+    <h1>Fancy Home</h1>
+    <!-- WEB-4.1: the menu. Only shown when logged in. -->
+    <nav id="menu"hidden aria-label="Hovedmenu">
+   
+      <button type="button" id="logout-button" class="bg-slate-200">Log ud</button>
+
+      <!-- Opens the preferences in a modal (WEB-3). aria-label is read out, because the icon has no text. -->
+      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer">
+        instillinger
+      </button>
+
+    </nav>
+  </header>
+
   <!-- WEB-1.1: the login page. Shown when nobody is logged in. -->
-  <section id="login-view">
+  <section id="login-view" hidden>
     <h2>Log ind</h2>
 
     <form id="login-form">
@@ -24,7 +38,7 @@
       <!-- type="password" shows the password as dots -->
       <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-      <button id="login-button" type="submit">Log ind</button>
+      <button id="login-button" type="submit" class="bg-slate-200">Log ind</button>
     </form>
 
     <!-- WEB-1.3: the error message. role="alert" makes screen readers read it out. -->
@@ -39,6 +53,24 @@
     <!-- WEB-2 adds readings and devices here -->
 
   </section>
+
+  <!-- WEB-3: the preferences as a modal. <dialog> blocks the page behind it and closes with Esc. -->
+  <dialog id="preferences-dialog" aria-labelledby="preferences-title">
+    <div class="dialog-header">
+      <h2 id="preferences-title">Præferencer</h2>
+
+    </div>
+
+
+    <!-- app.js puts one form per button in here (WEB-3.1) -->
+    <div id="preference-list"></div>
+
+    <button type="button" id="close-preferences" aria-label="Annuller">Annuller</button>
+    <button type="button" id="save-preferences" aria-label="Gem">Gem</button>
+
+    <!-- Shown if the preferences cannot be loaded -->
+    <p id="preferences-error" class="error" role="alert"></p>
+  </dialog>
 
   <!-- JavaScript for functionality -->
   <script src="/app.js"></script>
