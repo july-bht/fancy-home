@@ -2,7 +2,9 @@
 add_executable(server
     src/main.cpp
     src/tcp_server.cpp
-    src/api/http_api.cpp      # New in API-2
+    src/api/http_api.cpp      # API-2: the router
+    src/api/http_helpers.cpp  # sendJson(), sendError() ...
+    src/api/web_files.cpp     # API-2.2: addWebFileRoutes()
 )
 
 # std::thread needs the thread library
