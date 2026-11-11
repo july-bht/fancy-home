@@ -6,7 +6,6 @@
 #include <unistd.h>     // close
 
 Device::Device(const std::string &hubIp, int hubPort, const std::string &idPrefix)
-    : hubIp(hubIp), hubPort(hubPort)
 {
     char id[16] = {};
     setDeviceID(getHardwareID(), idPrefix, id);
@@ -38,4 +37,11 @@ Device::~Device()
     {
         close(udpSocket);
     }
+}
+
+bool Device::sendToHub(const std::string &message)
+{
+    ssize_t sent = sendto(udpSocket, message.c_str(), message.size(), 0,
+                          reinterpret_cast<const sockaddr *>(&hubAddress), sizeof(hubAddress));
+    return sent >= 0;
 }
