@@ -20,6 +20,11 @@ function showOverview(homeName) {
     document.getElementById("overview-view").hidden = false;
 }
 
+// Shows a message under the login form (WEB-1.3). "" removes it.
+function showLoginError(message) {
+    document.getElementById("login-error").textContent = message;
+}
+
 // ---------- Log in ----------
 
 // Runs when the user presses "Log ind" or Enter in the form
