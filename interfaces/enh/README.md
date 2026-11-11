@@ -14,5 +14,5 @@ UDP-datagram fra enheder til hubben på `HUB_UDP_PORT` (8008).
 
 | Prefix | `value` |
 | --- | --- |
-| `BTN` | `1` = trykket |
+| `BUTT` | `1` = trykket |
 
