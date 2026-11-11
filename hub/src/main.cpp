@@ -1,6 +1,8 @@
 #include <iostream>
 
 int main() {
-    std::cout << "Starting" << std::endl;
+
+    std::cout << "Starting hub" << std::endl;
+    
     return 0;
 }
