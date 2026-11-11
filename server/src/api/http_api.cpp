@@ -26,7 +26,7 @@ static std::unique_ptr<router_t> createRouter() {
   router->non_matched_request_handler([](auto req) {
     return req->create_response(restinio::status_not_found())
         .append_header(restinio::http_field::content_type, "application/json")
-        .set_body(errorJson("Not found"))
+        .set_body(errorJson("Ikke fundet"))
         .done();
   });
   return router;

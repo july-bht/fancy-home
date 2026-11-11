@@ -11,6 +11,9 @@
 int main() {
     std::cout << "Starting" << std::endl;
 
+    // Do not die when sending to a client that has disappeared
+    std::signal(SIGPIPE, SIG_IGN);
+
     //TcpServer server = TcpServer(SERVER_PORT);
     TcpServer server(config::SERVER_PORT);
 

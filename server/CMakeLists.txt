@@ -8,7 +8,7 @@ add_executable(server
     src/api/web_files.cpp     # API-2.2: the web page's files
     src/api/login_api.cpp     # API-3: login and logout
     src/api/token_storage.cpp # API-3.2: token -> home
-    src/api_data.cpp      # Temporary test data, later the database
+    src/api/api_data.cpp      # Temporary test data, later the database
 )
 
 # std::thread needs the thread library
