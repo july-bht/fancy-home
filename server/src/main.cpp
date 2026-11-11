@@ -3,8 +3,6 @@
 #include "../../config/server_config.h"
 #include <unistd.h>     // close
 
-
-
 int main() {
     std::cout << "Starting" << std::endl;
 
