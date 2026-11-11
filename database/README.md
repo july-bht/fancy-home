@@ -1,3 +1,6 @@
+## LES DETTE FØRST!
+Hvis du ikke har lavet en database endnu så skal du køre executable med navn "AddFunctionsTest" så kan du etterfølgene
+køre executable med navn GetFetchOtherFunctionsTest! Der vil gi fejl om du prøver å runne AddFunctionsTest med en eksisterende database.
 #TODO
 Sist edit av Emil Østberg, 06/11/2026 kl 16:15
 Beste måde at åbne og se database på: https://sqlitebrowser.org
@@ -19,7 +22,6 @@ Fungerer (hverfall nogelunde :P):
 
 #husk
 
-Slett Database for hver gang du builder, eftersom init koden vil runne igjen!
 
 For alle primary keys der skal auto incrementes og ikke røres af server/user skal 
 der kun stå INTEGER PRIMARY KEY og når der sakl insertes vil man IKKE inserte noget for de values på 
