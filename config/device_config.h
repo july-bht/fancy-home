@@ -14,7 +14,6 @@ namespace config
     constexpr int OUTPUT_UDP_PORT = 4601;       // The output device listens for commands here
 
     // Messages (temporary, until the ENH interface is finished)
-    constexpr const char *MSG_BUTTON_PRESSED = "BUTTON_PRESSED";
     constexpr const char *MSG_LIGHT_ON = "LIGHT_ON";
     constexpr const char *MSG_LIGHT_OFF = "LIGHT_OFF";
 }

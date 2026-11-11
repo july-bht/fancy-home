@@ -4,6 +4,9 @@
 #include <iostream>
 #include <stdexcept>
 #include <thread>
+#include <cstdint>
+
+static constexpr uint32_t BUTTON_PRESSED_VALUE = 1;
 
 static constexpr std::chrono::milliseconds POLL_INTERVAL(10);
 
@@ -29,9 +32,9 @@ void ButtonDevice::run()
             throw std::runtime_error("Failed to read button");
         }
 
-        if (result > 0 && sendToHub(config::MSG_BUTTON_PRESSED))
+        if (result > 0 && sendToHub(BUTTON_PRESSED_VALUE))
         {
-            std::cout << "Button pressed, sent " << config::MSG_BUTTON_PRESSED << std::endl;
+            std::cout << "Button pressed, sent value " << BUTTON_PRESSED_VALUE << std::endl;
         }
 
         std::this_thread::sleep_for(POLL_INTERVAL);

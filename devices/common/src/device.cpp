@@ -1,5 +1,7 @@
 #include "device.h"
 #include "device_setup.h"
+#include <cstdint>
+#include <cstring>       // std::memcpy
 #include <stdexcept>    // std::runtime_error
 #include <sys/socket.h> // socket, AF_INET, SOCK_DGRAM
 #include <arpa/inet.h>  // inet_pton, htons
@@ -39,9 +41,21 @@ Device::~Device()
     }
 }
 
-bool Device::sendToHub(const std::string &message)
+bool Device::sendToHub(uint32_t value)
 {
-    ssize_t sent = sendto(udpSocket, message.c_str(), message.size(), 0,
+    constexpr std::size_t ID_FIELD_SIZE = 16;    // 15 characters + '\0'
+    constexpr std::size_t VALUE_FIELD_SIZE = 4;  // uint32_t
+
+    uint8_t message[ID_FIELD_SIZE + VALUE_FIELD_SIZE];
+
+    // Device ID: deviceId is 15 chars, c_str() adds the '\0' = exactly 16 bytes
+    std::memcpy(message, deviceId.c_str(), ID_FIELD_SIZE);
+
+    // Value in network byte order (big-endian)
+    uint32_t networkValue = htonl(value);
+    std::memcpy(message + ID_FIELD_SIZE, &networkValue, VALUE_FIELD_SIZE);
+
+    ssize_t sent = sendto(udpSocket, message, sizeof(message), 0,
                           reinterpret_cast<const sockaddr *>(&hubAddress), sizeof(hubAddress));
-    return sent >= 0;
+    return sent == static_cast<ssize_t>(sizeof(message));
 }

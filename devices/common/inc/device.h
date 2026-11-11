@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <netinet/in.h> // sockaddr_in
+#include <cstdint>
 
 class Device
 {
@@ -13,7 +14,10 @@ public:
     Device &operator=(const Device &) = delete;
 
 protected:
-    bool sendToHub(const std::string &message);
+    // Message format (device -> hub):
+    //   bytes 0-15 : device ID, 15 characters + '\0' (fixed 16-byte field)
+    //   bytes 16-19: value, uint32_t in network byte order (big-endian)
+    bool sendToHub(uint32_t value);
     std::string deviceId;
 
 private:
