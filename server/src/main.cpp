@@ -2,6 +2,9 @@
 #include "../inc/tcp_server.h"
 #include "../../config/server_config.h"
 #include <unistd.h>     // close
+#include "../../config/web_server_config.h"
+#include "../inc/api/http_api.h"
+#include "../inc/tcp_server.h"
 
 int main() {
     std::cout << "Starting" << std::endl;
