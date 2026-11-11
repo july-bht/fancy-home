@@ -4,7 +4,7 @@
 #include <string>
 #include "gpio.h"
 
-// Trykknap mellem en GPIO-pin og GND (bruger intern pull-up)
+// Button class that uses GpioLine to handle button input
 class Button
 {
 public:
@@ -12,8 +12,9 @@ public:
 
     bool isOpen() const;
 
-    // Venter til knappen trykkes. Returnerer false ved GPIO-fejl.
-    bool waitForPress();
+    // Non-blocking check for a new press (falling edge).
+    // Returns 1 on a new press, 0 if nothing changed, -1 on GPIO error.
+    int pollPress();
 
 private:
     GpioLine line;

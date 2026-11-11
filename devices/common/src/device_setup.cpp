@@ -1,4 +1,4 @@
-#include "device_setup.h"
+#include "../inc/device_setup.h"
 #include <fstream>
 #include <iostream>
 #include <string>
