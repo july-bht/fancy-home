@@ -1,7 +1,7 @@
 # Builds the server program
 add_executable(server
     src/main.cpp
-    src/api/tcp_server.cpp
+    src/tcp_server.cpp
     src/api/http_api.cpp      # New in API-2
 )
 
