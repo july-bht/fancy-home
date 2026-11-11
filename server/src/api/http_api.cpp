@@ -8,7 +8,6 @@
 
 #include "../../inc/api/api_error.h"
 #include "../../inc/api/http_helpers.h"
-#include "../../inc/api/login_api.h"
 #include "../../inc/api/web_files.h"
 
 // Builds the router: which function answers which request
