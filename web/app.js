@@ -28,34 +28,38 @@ async function login(event) {
     // Stop the browser from reloading the page, which is what a form does by default
     event.preventDefault();
 
-    const username = document.getElementById("username").value;
-    const passwordField = document.getElementById("password");
-    const button = document.getElementById("login-button");
+    const username = document.getElementById("username").value; // value of the username field
+    const passwordField = document.getElementById("password"); // the password field itself, not its value, so we can clear it later
+    const button = document.getElementById("login-button"); // the login button, so we can disable it while waiting for the server
 
-    showLoginError("");
+    showLoginError(""); // Clear any previous error message
     button.disabled = true;  // So the user cannot send the same login twice
-
 
     try {
         // POST /api/login (API-3.1). fetch() is used directly here, not callApi(), 
         // because 401 means "wrong password" on this page, not "logged out".
-        const response = await fetch("/api/login", {
+        const response = await fetch("/api/login", { 
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username: username, password: passwordField.value })
         });
-        if (response.ok) {
-            // 200: save the token for the other API calls, and show the overview (WEB-1.2)
-            const data = await response.json();
+        if (response.ok) { // if the response status is 200, the login was successful
+            // then save the token for the other API calls, and show the overview (WEB-1.2)
+            const data = await response.json(); // { token: "...", home: { name: "..." } }
+
+            // Save the token and home name in sessionStorage, which is cleared when the tab is closed
             sessionStorage.setItem("token", data.token);
             sessionStorage.setItem("homeName", data.home.name);
-            passwordField.value = "";
+            passwordField.value = ""; // Clear the password field for security reasons
+
+            // Show the overview page with the name of the home
             showOverview(data.home.name);
+
         } else if (response.status === 401) {
             // 401: wrong username or password. Stay on the login page (WEB-1.3)
             showLoginError("Forkert brugernavn eller kodeord");
-            passwordField.value = "";
-            passwordField.focus();
+            passwordField.value = ""; // Clear the password field 
+            passwordField.focus(); // Focus the password field so the user can try again
         } else if (response.status === 400) {
             showLoginError("Udfyld både brugernavn og kodeord");
         } else {

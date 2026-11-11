@@ -5,16 +5,22 @@
         "username": "Brugernavn",
         "password": "Kodeord"
     },
+    "header": {
+        "title": "Fancy Home",
+        "overview": "Hej, {homeName}!",
+        "preferences": "Indstillinger"
+    },
     "overview-view": {
         "title": "Oversigt",
         "description": "Velkommen til administrationspanelet. Her kan du få et overblik over dit hjems enheder og målinger.",
         "devices": {
             "title": "Enheder",
-            "description": "Her kan du se alle dine tilsluttede enheder og deres status.",
+            "description": "Her kan du se alle dine tilsluttede enheder og deres status."
         },
         "measurements": {
             "title": "Målinger",
-            "description": "Her kan du se de seneste målinger fra dine enheder."        }
+            "description": "Her kan du se de seneste målinger fra dine enheder."
+        }
     },
     "preferences-view": {
         "title": "Indstillinger",
@@ -22,11 +28,11 @@
         "guide": "Følg vejledningen nedenfor for at konfigurere dine enheder. Vælg først en input enhed, og derefter vælg hvilke output enheder der skal styres af den valgte input enhed.",
         "input-devices": {
             "title": "Input enheder",
-            "description": "Vælg hvilke input enheder der skal styre hvilke output enheder.",
+            "description": "Vælg hvilke input enheder der skal styre hvilke output enheder."
         },
         "output-devices": {
             "title": "Output enheder",
-            "description": "Vælg hvilke output enheder der skal styres af hvilke input enheder.",
+            "description": "Vælg hvilke output enheder der skal styres af hvilke input enheder."
         }
     },
     "buttons": {
