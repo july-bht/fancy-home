@@ -4,7 +4,7 @@
 Dette dokument beskriver formattet for beskeder, der sendes over TCP mellem hub og server.
 
 ### Protokol og Framing
-Vi benytter binaere C++ structs til at overfoere data. Frem for at bruge en dynamisk header og forskellig payload size, pakkes hele beskeden nu ind i en enkelt samlet `Message` struct, som overfoeres over netvaerket. Fordi `Message` benytter en `std::variant` til sin data, vil structen have en fast allokeret stoerrelse baseret paa den stoerste af de mulige payloads.
+Vi benytter binaere C++ structs til at overfoere data. Frem for at bruge en dynamisk header og forskellig payload size, pakkes hele beskeden nu ind i en enkelt samlet `Message` struct, som overfoeres over netvaerket.
 
 ### Struktur (Command og Payload)
 For at holde formatet ens og goere det nemt at haandtere direkte i C++ hukommelsen, deles beskeden op i en overordnet `Message`, der indeholder en kommando og selve dataen.
@@ -12,7 +12,7 @@ For at holde formatet ens og goere det nemt at haandtere direkte i C++ hukommels
 Et standard besked-objekt har altid foelgende struktur:
 - `command` (enum): Identificerer typen af besked som en `uint8_t`.
 
-- `payload` (`std::variant`): Et alias kaldet `Payload`, der indeholder den specifikke indlejrede data.
+- `payload`: Et alias kaldet `Payload`, der indeholder den specifikke indlejrede data.
 
 ### Generel Skabelon paa C++ Struct
 ```cpp
