@@ -15,14 +15,12 @@ struct Admin {
 
 // TEMPORARY
 std::map<std::string, Admin> admins = {
-    {"julie", {"test123", 1}},
-    {"anna", {"hemmelig", 2}},
+    {"Bob", {"123", 1}},
     {"test", {"test", 3}},
 };
 
 std::map<int, std::string> homes = {
-    {1, "Julies lejlighed"},
-    {2, "Sommerhuset"},
+    {1, "Bobs lejlighed"},
     {3, "Testhjem"},
 };
 
@@ -83,8 +81,7 @@ void savePreference(int homeId, const std::string &input,
 }
 
 // READINGS
-std::vector<Reading> readingsForHome(int homeId, const std::string &from,
-                                     const std::string &to, int limit) {
+std::vector<Reading> readingsForHome(int homeId, const std::string &from, const std::string &to, int limit) {
   std::vector<Reading> result;
   for (const Reading &r : readings[homeId]) {
     // ISO 8601 times can be compared as text: "2026-11-04T07..." <

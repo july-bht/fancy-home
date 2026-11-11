@@ -1,8 +1,5 @@
 # CMakeLists.txt for the server
 
-# Minimum required version of CMake
-cmake_minimum_required(VERSION 3.15...4.11)
-
 # Builds the server program
 add_executable(server
     src/main.cpp
