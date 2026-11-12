@@ -29,7 +29,7 @@ int main() {
         std::cout << "Test add devices" << std::endl;
         db.addDevice("input", 1, "Knapp i stuen"); // will get device id = 1
         db.addDevice("output", 1, "Lys i stuen"); // will get device id = 2
-        db.addDevice("Output", 1, "Lys i loftet"); // will get device id = 3
+        db.addDevice("output", 1, "Lys i loftet"); // will get device id = 3
         db.addDevice("output", 2, "Altanlys"); // for hub 2
         // test add preference | STATUS: WORKS!
         std::cout << "Test add preferences" << std::endl;
