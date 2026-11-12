@@ -1,10 +1,12 @@
 #include <iostream>
-#include "../inc/tcp_server.h"
-#include "../../config/server_config.h"
+#include <csignal>
 #include <unistd.h>     // close
+
+#include "../../config/server_config.h"
 #include "../../config/web_server_config.h"
-#include "../inc/api/http_api.h"
+
 #include "../inc/tcp_server.h"
+#include "../inc/api/http_api.h"
 
 int main() {
     std::cout << "Starting" << std::endl;
