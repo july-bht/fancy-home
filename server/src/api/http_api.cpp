@@ -8,6 +8,7 @@
 
 #include "../../inc/api/api_error.h"
 #include "../../inc/api/http_helpers.h"
+#include "../../inc/api/login_api.h"
 #include "../../inc/api/web_files.h"
 
 // Builds the router: which function answers which request
@@ -17,8 +18,7 @@ static std::unique_ptr<router_t> createRouter() {
 
   // API-2.2: the web page and its files
   addWebFileRoutes(*router); // API-2.2: the web page and its files
-
-  // API-3: login and logout ...later
+  addLoginRoutes(*router); // API-3: login and logout
 
   // API-4 and API-5 add their /api/... routes here later
 
@@ -26,7 +26,7 @@ static std::unique_ptr<router_t> createRouter() {
   router->non_matched_request_handler([](auto req) {
     return req->create_response(restinio::status_not_found())
         .append_header(restinio::http_field::content_type, "application/json")
-        .set_body(errorJson("Not found"))
+        .set_body(errorJson("Ikke fundet"))
         .done();
   });
   return router;
