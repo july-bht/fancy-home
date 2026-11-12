@@ -1,55 +1,56 @@
 #include "../inc/server_connection.h"
 #include "../../interfaces/net/inc/message.h"
-#include <iostream>
-#include <cstdint>
+#include <sys/socket.h>
 
-// standard values in constructor
-serverConnection::PreferenceManager() : auto_turn_off(60), light_brightness(100) {};
+#define PORT 4400 // Port number for the server connection
 
-// Getfunctions
-void serverConnection::setPrefBuffer(preferencePayload pref) {
-    prefBuffer = pref;
-}
-preferencePayload preferenceManager::getPrefBuffer() {
-    return prefBuffer;
-}
+// Listens for incoming messages from the server and handles them accordingly
+void serverConnection::listen(/*const Message& msg*/) {
+    printf("Starting hub...\n");
 
-void serverConnection::listen(const Message& msg) {
+	int sockfd, n;
+	struct sockaddr_in serv_addr;
+	struct hostent *server = "100.88.31.94"; // MC's IP RPi
+	socklen_t len = sizeof(servaddr);
+	uint8_t buffer[BUFSIZE];   
+    
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+	if (sockfd < 0) 
+	    error("ERROR opening socket");
 
-    // brug en enkelt funktion fra grænsefladen senere 
+	printf("Connect...\n\n");
+	
+    bzero((char *) &serv_addr, sizeof(serv_addr));
+	serv_addr.sin_family = AF_INET;
+	
+    bcopy((char *)server->h_addr_list[0], (char *)&serv_addr.sin_addr.s_addr, server->h_length);
+	
+    serv_addr.sin_port = htons(PORT);
+	if (connect(sockfd,(struct sockaddr *) &serv_addr,sizeof(serv_addr)) < 0) 
+	    error("ERROR connecting");
 
-    std::cout << "Starting hub..." << "\n";
-    int hubSocket = socket(AF_INET, SOCK_STREAM, 0);
-    // Finds host by argument 1
-    char* IP = "10.183.185.215";
-    hostent* host = gethostbyname(IP);
-    if (host == NULL) {
-        fprintf(stderr, "Host not found");
-        exit(1);
-    }
+    
+	printf("Listening for messages...\n\n");
+	while(true) {
+		int n = recvfrom(sockfd, buffer, MAXLINE, MSG_WAITALL,
+                     (struct sockaddr *)&servaddr, &len); 
+		
+        // Copying the first 16 bytes of the buffer to deviceid
+        char deviceid[16];
+		strncpy(deviceid, buffer, sizeof(deviceid) - 2);
+		deviceid[16] = '\0';
+	    
+        printf("Received message from device: %s\n", deviceid);
 
-    // Sets client address using host
-    sockaddr_in hub_addr;
-    bzero((char*) &hub_addr, sizeof(hub_addr));
-    hub_addr.sin_family = AF_INET;
-    hub_addr.sin_port = htons(4400);
-    bcopy(host->h_addr_list[0], &hub_addr.sin_addr.s_addr, host->h_length);
+        // Receiving preference message from the server
+        //const std::vector<char> &payload
+        // std::vector<char> preferences;
+		// strncpy(preferences, buffer[17], sizeof(preferences) - 1);
+		
+        // Print the received preferences
+        // printf("Received preferences: %s\n", );
 
-    connect(hubSocket, (struct sockaddr*)&hub_addr, sizeof(hub_addr));
-
-
-    while(true) {
-        Message msg;
-
-        int bytesReceived = recv(hubSocket, &msg, sizeof(Message), 0);
-
-        if (bytesReceived > 0) {
-            // eksempel kode
-            setPrefBuffer(msg);
-        
-            prefrenceReceived = true;
-        } else {
-            std::cerr << "Error: Received wrong payload" << "\n";
-        }
-    }
+		// clear buffer
+		bzero(buffer,sizeof(buffer));
+	}		
 }

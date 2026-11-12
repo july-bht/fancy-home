@@ -7,21 +7,14 @@
 
 class serverConnection {
     private:
-        bool preferenceReceived = false;
-        preferencePayload prefBuffer;
 
     public:
-        //Constructor 
+        //Constructor
         serverConnection();
 
-        // Checking if prefrences af received 
-        bool getPreferenceReceived();
-        void setPreferenceReceived(bool received);
-        void setPrefBuffer(preferencePayload pref);
-        preferencePayload getPrefBuffer();
-
-        void listen(const Message& msg);
-}
+        // Function to listen for incoming messages from the server and handle them accordingly
+        void listen(/*const Message& msg*/);
+};
 
 
 #endif
