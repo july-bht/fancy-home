@@ -3,6 +3,7 @@
 
 #include <string>
 #include "gpio.h"
+#include <chrono>
 
 // Button class that uses GpioLine to handle button input
 class Button
