@@ -69,7 +69,8 @@ std::vector<Device> devicesForHome(int homeId) { return devices[homeId]; }
 
 // PREFERENCES
 std::vector<Preference> preferencesForHome(int homeId) {
-  std::vector<Preference> result;
+  std::vector<Preference> result; // The result vector that will be returned
+  
   for (const auto &[input, outputs] : preferences[homeId]) {
     result.push_back({input, outputs});
   }
@@ -81,7 +82,8 @@ void savePreference(int homeId, const std::string &input,
 }
 
 // READINGS
-std::vector<Reading> readingsForHome(int homeId, const std::string &from, const std::string &to, int limit) {
+std::vector<Reading> readingsForHome(int homeId, const std::string &from,
+                                     const std::string &to, int limit) {
   std::vector<Reading> result;
   for (const Reading &r : readings[homeId]) {
     // ISO 8601 times can be compared as text: "2026-11-04T07..." <

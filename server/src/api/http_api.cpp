@@ -2,12 +2,14 @@
 // The handlers live in src/api/. This file only builds the router and starts the server.
 
 #include "../../inc/api/http_api.h"
+#include "../../inc/api/preferences_api.h"
 
 #include <iostream>
 #include <memory>
 
 #include "../../inc/api/api_error.h"
 #include "../../inc/api/http_helpers.h"
+#include "../../inc/api/login_api.h"
 #include "../../inc/api/web_files.h"
 
 // Builds the router: which function answers which request
@@ -17,16 +19,15 @@ static std::unique_ptr<router_t> createRouter() {
 
   // API-2.2: the web page and its files
   addWebFileRoutes(*router); // API-2.2: the web page and its files
-
-  // API-3: login and logout ...later
-
-  // API-4 and API-5 add their /api/... routes here later
+  addLoginRoutes(*router); // API-3: login and logout
+  addPreferenceRoutes(*router); // API-5: preferences
+  // API-4: Data from own home
 
   // API-2.3: every other address -> 404 in the shared error format (API-1.2)
   router->non_matched_request_handler([](auto req) {
     return req->create_response(restinio::status_not_found())
         .append_header(restinio::http_field::content_type, "application/json")
-        .set_body(errorJson("Not found"))
+        .set_body(errorJson("Ikke fundet"))
         .done();
   });
   return router;
