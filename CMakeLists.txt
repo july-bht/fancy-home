@@ -1,4 +1,5 @@
-# Top-level CMake file for the whole project
+# Top-level CMake file for the whole project.
+
 cmake_minimum_required(VERSION 3.16)
 project(FancyHome LANGUAGES CXX)
 
@@ -9,7 +10,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Each part has its own CMakeLists.txt
-add_subdirectory(devices)
 add_subdirectory(tests)
 
 # The server needs fmt and restinio. Skip it on machines without them:

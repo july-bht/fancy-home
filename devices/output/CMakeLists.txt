@@ -13,7 +13,7 @@ add_executable(output_device
 
 # So we can include device_config.h and the output device headers
 target_include_directories(output_device PRIVATE
-    ${PROJECT_SOURCE_DIR}/config
+    ${DEVICE_CONFIG_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/inc
 )
 
