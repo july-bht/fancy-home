@@ -1,0 +1,16 @@
+/* Tailwind input file. web/style.css is built from this file. Do not edit style.css by hand. */
+@import "tailwindcss";
+
+/* The files Tailwind looks in for class names */
+@source "./index.html";
+@source "./app.js";
+
+body {
+  font-family: sans-serif;
+  padding: 2rem;
+  background: #f1f8e9;
+}
+
+h1 {
+  color: #2e7d32;
+}
