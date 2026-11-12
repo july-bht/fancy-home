@@ -9,10 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Each part has its own CMakeLists.txt
-add_subdirectory(lib)
-add_subdirectory(devices/common)
-add_subdirectory(devices/input)
-add_subdirectory(devices/output)
+add_subdirectory(devices)
 add_subdirectory(tests)
 
 # The server needs fmt and restinio. Skip it on machines without them:
