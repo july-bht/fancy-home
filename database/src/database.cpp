@@ -7,11 +7,7 @@
 #include <vector>
 
 // structs to store output data from queries
-
 typedef std::basic_string <unsigned char> ustring; //bitchass type fordi c++ sql er IRRITERENDE MED STOR I
-
-
-
 //
 
 bool Database::execute_SQL(std::string sqlcommand) {

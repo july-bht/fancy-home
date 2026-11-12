@@ -27,7 +27,7 @@ bool Database::fetchHubByID(int hub_id, hub& hub) {
         return false;
     }
 
-    sqlite3_bind_int(stmt, 1, hub_id); // 1 is first ?
+    sqlite3_bind_int(stmt, 1, hub_id); // binds the int hub_id to the ? in the prepared statement.
     int rc = sqlite3_step(stmt);
     if (rc == SQLITE_ROW) { // if it finds something by the id
         // set struct information
@@ -56,7 +56,7 @@ int Database::getHubIDbyHomeID(int home_id) { //shorthand function to quickly ge
         return false;
     }
 
-    sqlite3_bind_int(stmt, 1, home_id); // 1 is first ?
+    sqlite3_bind_int(stmt, 1, home_id); // binds the int hub_id to the ? in the prepared statement.
     int rc = sqlite3_step(stmt);
     if (rc == SQLITE_ROW) { // if it finds something by the id
         int hub_id = sqlite3_column_int(stmt, 0);
@@ -82,7 +82,7 @@ bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
         return false;
     }
 
-    sqlite3_bind_int(stmt, 1, hub_id); // 1 is first ?
+    sqlite3_bind_int(stmt, 1, hub_id); // binds the int hub_id to the ? in the prepared statement.
     int rc;
     while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) { // if it finds something by the id
         // set struct information

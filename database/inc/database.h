@@ -19,8 +19,6 @@ private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
     char* messaggeError;
     std::string sql = ""; //placeholder for sql
 
-
-
 public:
     struct hub {
         int hub_id;
