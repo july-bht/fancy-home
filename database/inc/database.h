@@ -62,6 +62,9 @@ public:
     // TODO: getting functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
+    bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
+
+    int getHubIDbyHomeID(int home_id);
     // get measurements by home
     // get preferences by device by home
 

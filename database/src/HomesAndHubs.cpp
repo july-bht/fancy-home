@@ -47,3 +47,54 @@ bool Database::fetchHubByID(int hub_id, hub& hub) {
         return false; // some other error, note that it will be printed in the console
     }
 }
+int Database::getHubIDbyHomeID(int home_id) { //shorthand function to quickly get hub id from home id without parsing struct!
+    sqlite3_stmt* stmt; // prepared statement object
+    const char* sql = "SELECT hub_id FROM HUBS WHERE home_id = ?;"; // ? is for hub_id
+
+    if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
+        std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_int(stmt, 1, home_id); // 1 is first ?
+    int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) { // if it finds something by the id
+        int hub_id = sqlite3_column_int(stmt, 0);
+        sqlite3_finalize(stmt); // close the execution
+        return hub_id; // found
+    }
+    else if (rc == SQLITE_DONE) { // didnt find element
+        sqlite3_finalize(stmt); // close the execution
+        return -1; // not found :(
+    }
+    else {
+        sqlite3_finalize(stmt); // close the execution
+        return -1; // some other error, note that it will be printed in the console
+    }
+}
+bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
+    sqlite3_stmt* stmt; // prepared statement object
+    int hub_id = getHubIDbyHomeID(home_id);
+    const char* sql = "SELECT device_id, type, hub_id, device_name FROM DEVICES WHERE hub_id = ?;"; // ? is for hub_id
+
+    if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
+        std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_int(stmt, 1, hub_id); // 1 is first ?
+    int rc;
+    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) { // if it finds something by the id
+        // set struct information
+        out.push_back(
+            device{
+            sqlite3_column_int(stmt, 0),
+                std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1))),
+            sqlite3_column_int(stmt, 2),
+            std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3)))}
+            );
+
+    }
+    sqlite3_finalize(stmt); // close the execution
+    return rc == SQLITE_DONE; // false if error true if all good :)
+}

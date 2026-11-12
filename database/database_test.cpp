@@ -45,9 +45,20 @@ int main() {
         else {
             std::cout << "No preferences found for target input device" << std::endl;
         }
+        std::cout << "\nGet home id for hub id 1 | Home_id for hub 1: \n" << db.getHubIDbyHomeID(1);
+        std::cout << "\nGet home id for hub id 2 | Home_id for hub 2: \n" << db.getHubIDbyHomeID(2);
+
+        // test devices by home id
+        std::cout << "\n\nTEST SEARCH FOR DEVICES BY HOME ID 1!\n";
+        std::vector<Database::device> d1;
+        if (db.fetchDevicesByHomeID(1, d1)) { // should return 2 preferences
+            for (auto& dev : d1) {
+                std::cout << "\n\nDevice ID: " << dev.device_id << "\nType: " << dev.type << "\n Hub ID: " << dev.hub_id << "\nDevice Name: " << dev.device_name << std::endl;
+            }
+        }
 
 
-        std::cout << "All tests done" << std::endl;
+        std::cout << "\n\n== All tests done ==" << std::endl;
         db.close();
         return 0;
     }
