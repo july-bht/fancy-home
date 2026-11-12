@@ -5,8 +5,7 @@
 
 
 int main() {
-    std::cout << "Starting" << std::endl;
-    
+    std::cout << "Starting" << std::endl;  
     serverConnection sC{};
     sC.listen();
     return 0;
