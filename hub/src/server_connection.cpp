@@ -13,6 +13,10 @@
 #define PORT 4400 // Port number for the server connection
 #define BUFSIZE 1000
 
+serverConnection::serverConnection() {
+
+}
+
 // Listens for incoming messages from the server and handles them accordingly
 void serverConnection::listen(/*const Message& msg*/) {
     printf("Starting hub...\n");
@@ -49,7 +53,7 @@ void serverConnection::listen(/*const Message& msg*/) {
         strncpy(deviceid, (char*)buffer, sizeof(deviceid) - 2);
         deviceid[16] = '\0';
         
-        printf("Received message from device: %s\n", deviceid);
+        printf("Received message from server: %s\n", deviceid);
 
         // Receiving preference message from the server
         //const std::vector<char> &payload
