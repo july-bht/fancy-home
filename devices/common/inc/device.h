@@ -18,6 +18,10 @@ protected:
     //   bytes 0-15 : device ID, 15 characters + '\0' (fixed 16-byte field)
     //   bytes 16-19: value, uint32_t in network byte order (big-endian)
     bool sendToHub(uint32_t value);
+    // Needs to be correct format to be accepted by the device
+    bool receiveFromHub(uint32_t &value);
+    bool bindPort(int port);
+
     std::string deviceId;
 
 private:

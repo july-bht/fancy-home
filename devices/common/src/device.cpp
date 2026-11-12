@@ -1,11 +1,18 @@
 #include "device.h"
 #include "device_setup.h"
 #include <cstdint>
-#include <cstring>       // std::memcpy
+#include <cstring>      // std::memcpy
 #include <stdexcept>    // std::runtime_error
 #include <sys/socket.h> // socket, AF_INET, SOCK_DGRAM
 #include <arpa/inet.h>  // inet_pton, htons
 #include <unistd.h>     // close
+
+namespace
+{
+    constexpr std::size_t ID_FIELD_SIZE = 16;   // 15 characters + '\0'
+    constexpr std::size_t VALUE_FIELD_SIZE = 4; // uint32_t
+    constexpr std::size_t MESSAGE_SIZE = ID_FIELD_SIZE + VALUE_FIELD_SIZE;
+}
 
 Device::Device(const std::string &hubIp, int hubPort, const std::string &idPrefix)
 {
@@ -43,8 +50,6 @@ Device::~Device()
 
 bool Device::sendToHub(uint32_t value)
 {
-    constexpr std::size_t ID_FIELD_SIZE = 16;    // 15 characters + '\0'
-    constexpr std::size_t VALUE_FIELD_SIZE = 4;  // uint32_t
 
     uint8_t message[ID_FIELD_SIZE + VALUE_FIELD_SIZE];
 
@@ -58,4 +63,41 @@ bool Device::sendToHub(uint32_t value)
     ssize_t sent = sendto(udpSocket, message, sizeof(message), 0,
                           reinterpret_cast<const sockaddr *>(&hubAddress), sizeof(hubAddress));
     return sent == static_cast<ssize_t>(sizeof(message));
+}
+
+bool Device::bindPort(int port)
+{
+    sockaddr_in local{};
+    local.sin_family = AF_INET;
+    local.sin_addr.s_addr = htonl(INADDR_ANY); // all interfaces, like the old main.cpp
+    local.sin_port = htons(port);
+
+    return bind(udpSocket, reinterpret_cast<const sockaddr *>(&local), sizeof(local)) == 0;
+}
+
+bool Device::receiveFromHub(uint32_t &value)
+{
+    uint8_t message[MESSAGE_SIZE];
+
+    while (true)
+    {
+        ssize_t received = recvfrom(udpSocket, message, sizeof(message), 0, nullptr, nullptr);
+        if (received < 0)
+        {
+            return false; // real socket error
+        }
+        if (received != static_cast<ssize_t>(MESSAGE_SIZE))
+        {
+            continue; // malformed, ignore
+        }
+        if (std::memcmp(message, deviceId.c_str(), ID_FIELD_SIZE) != 0)
+        {
+            continue; // addressed to another device, ignore
+        }
+
+        uint32_t networkValue;
+        std::memcpy(&networkValue, message + ID_FIELD_SIZE, VALUE_FIELD_SIZE);
+        value = ntohl(networkValue);
+        return true;
+    }
 }
