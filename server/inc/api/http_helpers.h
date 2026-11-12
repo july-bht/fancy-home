@@ -22,4 +22,11 @@ status_t sendJson(const request_t &req, restinio::http_status_line_t status, con
 // Sends an error in the shared format {"error": "..."} (API-1.2)
 status_t sendError(const request_t &req, restinio::http_status_line_t status, const std::string &message);
 
+// Returns the token from "Authorization: Bearer <token>" ("" if there is none)
+std::string tokenFromRequest(const request_t &req);
+
+// Finds the home for the request's token.
+// Returns -1 if the header is missing or the token is unknown (API-3.2).
+int homeFromRequest(const request_t &req);
+
 #endif // HTTP_HELPERS_H
