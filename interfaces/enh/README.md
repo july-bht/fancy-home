@@ -1,8 +1,8 @@
-# ENH – Enhedsbeskeder (device → hub)
+# ENH – Enhedsbeskeder (device ↔ hub)
 
 UDP-datagram fra enheder til hubben på `HUB_UDP_PORT` (8008).
 
-Én besked = er 20 bytes:
+Én besked er 20 bytes:
 
 | Bytes | Felt | Indhold |
 | --- | --- | --- |
