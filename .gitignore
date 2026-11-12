@@ -11,3 +11,4 @@ config/*.local.conf
 
 # Database files (contain real data)
 *.db
+/tailwindcss
