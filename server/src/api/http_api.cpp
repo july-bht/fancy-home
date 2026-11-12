@@ -2,6 +2,7 @@
 // The handlers live in src/api/. This file only builds the router and starts the server.
 
 #include "../../inc/api/http_api.h"
+#include "../../inc/api/preferences_api.h"
 
 #include <iostream>
 #include <memory>
@@ -19,8 +20,8 @@ static std::unique_ptr<router_t> createRouter() {
   // API-2.2: the web page and its files
   addWebFileRoutes(*router); // API-2.2: the web page and its files
   addLoginRoutes(*router); // API-3: login and logout
-
-  // API-4 and API-5 add their /api/... routes here later
+  addPreferenceRoutes(*router); // API-5: preferences
+  // API-4: Data from own home
 
   // API-2.3: every other address -> 404 in the shared error format (API-1.2)
   router->non_matched_request_handler([](auto req) {
