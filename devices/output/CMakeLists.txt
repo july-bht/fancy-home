@@ -10,4 +10,5 @@ add_executable(output_device src/main.cpp src/light.cpp)
 target_include_directories(output_device PRIVATE ${PROJECT_SOURCE_DIR}/config)
 
 # Use the shared GPIO code
-target_link_libraries(output_device PRIVATE gpio)
+target_link_libraries(output_device PRIVATE gpio device_common)
+
