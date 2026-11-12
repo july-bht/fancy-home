@@ -36,7 +36,7 @@ TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int h
         {
             throw std::runtime_error("Failed to read PMU_STATUS");
         }
-        uint8_t gyrStatus = (status >> 4) & 0x3;
+        uint8_t gyrStatus = (status >> 2) & 0x3; // gyr_pmu_status is bits [3:2]
         if (gyrStatus == 0x1) // 0b01 = normal mode
         {
             return;

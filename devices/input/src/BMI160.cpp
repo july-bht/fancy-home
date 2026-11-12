@@ -45,6 +45,11 @@ int BMI160::openSPI(void) {
     return -1;
   }
 
+  // Datasheet 3.2.1: the first SPI access after power-up is invalid when the
+  // sensor wakes up in I2C mode - perform one dummy read to latch SPI mode.
+  uint8_t dummy = 0;
+  readReg(BMI160_REG_DUMMY, 1, &dummy);
+
   return 0;
 }
 
