@@ -1,13 +1,23 @@
+# CMakeLists.txt for the server
+
+# Minimum required version of CMake
 cmake_minimum_required(VERSION 3.15...4.11)
 
-project(server VERSION 1.0
-               DESCRIPTION "Project 3 - Server"
-               LANGUAGES CXX)
+# Builds the server program
+add_executable(server
+    src/main.cpp
+    src/tcp_server.cpp
+    src/api/http_api.cpp      # API-2: the router
+    src/api/http_helpers.cpp  # sendJson(), sendError() ...
+    src/api/web_files.cpp     # API-2.2: addWebFileRoutes()
+)
 
+# std::thread needs the thread library
+find_package(Threads REQUIRED)
 
-set(CMAKE_CXX_FLAGS "-Wall")
-set(CMAKE_CXX_STANDARD 11)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/build/bin")
+# RESTinio: the HTTP library from KNP lesson 10 (API-2.1).
+# It needs fmt, so fmt must be found first.
+find_package(fmt REQUIRED)
+find_package(restinio REQUIRED)
 
-add_subdirectory(src)
+target_link_libraries(server PRIVATE Threads::Threads restinio::restinio)
