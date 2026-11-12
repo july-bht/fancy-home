@@ -98,3 +98,45 @@ bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
     sqlite3_finalize(stmt); // close the execution
     return rc == SQLITE_DONE; // false if error true if all good :)
 }
+
+bool Database::fetchAdmin(int home_id, admin& admins) {
+    sqlite3_stmt* stmt; // prepared statement object
+    const char* sql = "SELECT admin_id, username, password, home_id FROM ADMINS WHERE home_id = ?;"; // ? is for home_id
+
+    if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
+        std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_int(stmt, 1, home_id); // binds the int home_id to the ? in the prepared statement.
+    int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) { // if it finds something by the id
+        // set struct information
+        admins.admin_id = sqlite3_column_int(stmt, 0);
+        admins.username = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1)));
+        admins.password = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2)));// change to string
+        admins.home_id = home_id; // home id is just home id
+
+        sqlite3_finalize(stmt); // close the execution
+        return true; // found
+    }
+    else if (rc == SQLITE_DONE) { // didnt find element
+        sqlite3_finalize(stmt); // close the execution
+        return false; // not found :(
+    }
+    else {
+        sqlite3_finalize(stmt); // close the execution
+        return false; // some other error, note that it will be printed in the console
+    }
+}
+
+bool Database::login(std::string username, std::string password, int home_id) {
+    admin admin1;
+    fetchAdmin(home_id, admin1);
+    if (admin1.username == username && admin1.password == password && admin1.home_id == home_id) {
+        return true;
+    }
+    else {
+        return false;
+    }
+}

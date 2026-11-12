@@ -2,21 +2,21 @@
 Sist redigeret av Emil Østberg, 12/11/2026 kl 13:31
 ## Status: 
 | Funktion                                             | Implementeret? | Funktion                                                                     |
-|------------------------------------------------------|----------------|------------------------------------------------------------------------------|
-| Hente preferencer for hub                            | ✅             | `bool fetchPreferencesByHub(int hub_id, std::vector& out);`                  |
-| Hente preferencer for enkelt enhed                   | ❌             | `bool fetchPreferencesByInput(int input_id, std::vector& out);`              |
-| Hente enheder for et hjem                            | ✅             | `bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);`          |
-| Hente admins for et hjem                             | ❌             | `bool fetchAdmin(int home_id, admin& admins);`                               |
-| Logge ind (LES DOKUMENTASJON)                        | ❌             | `bool login(std::string username, std::string password, int home_id)`        |
-| Hente hub data                                       | ✅             | `bool fetchHubByID(int hub_id, hub& hub);`                                   |
-| Hente hubID for et hjem(hurtigfunktion)              | ✅             | `int getHubIDbyHomeID(int home_id);`                                         |
-| Legge til en reading                                 | ✅             | `void appendReading(int device_id, float value, std::string timestamp);`     |
-| Legge til ny preference, med input og output device. | ✅             | `void appendPreference(int input_id, int output_id, std::string timestamp);` |
-| Lave tabeller                                        | ✅             | `init()`                                                                     |
-| Lave nytt hjem                                       | ✅             | `void addHome(std::string homename);`                                        |
-| Lave nytt hub med tilhørende hjem                    | ✅             | `void addHub(std::string hub_name, int home_id);`                            |
-| Legge til ny admin for et hjem                       | ✅             | `void addAdmin(std::string username, std::string password, int home_id);`    |
-| Legge til nye devices for en hub                     | ✅             | `void addDevice(std::string type, int hub_id, std::string device_name);`     |
+|------------------------------------------------------|------------|------------------------------------------------------------------------------|
+| Hente preferencer for hub                            | ✅          | `bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);`      |
+| Hente preferencer for enkelt enhed                   | ✅          | `bool fetchPreferencesByInput(int input_id, std::vector<preference>& out);`  |
+| Hente enheder for et hjem                            | ✅          | `bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);`          |
+| Hente admins for et hjem                             | ✅          | `bool fetchAdmin(int home_id, admin& admins);`                               |
+| Logge ind (LES DOKUMENTASJON)                        | ✅          | `bool login(std::string username, std::string password, int home_id);`       |
+| Hente hub data                                       | ✅          | `bool fetchHubByID(int hub_id, hub& hub);`                                   |
+| Hente hubID for et hjem(hurtigfunktion)              | ✅          | `int getHubIDbyHomeID(int home_id);`                                         |
+| Legge til en reading                                 | ✅          | `void appendReading(int device_id, float value, std::string timestamp);`     |
+| Legge til ny preference, med input og output device. | ✅          | `void appendPreference(int input_id, int output_id, std::string timestamp);` |
+| Lave tabeller                                        | ✅          | `init()`                                                                     |
+| Lave nytt hjem                                       | ✅          | `void addHome(std::string homename);`                                        |
+| Lave nytt hub med tilhørende hjem                    | ✅          | `void addHub(std::string hub_name, int home_id);`                            |
+| Legge til ny admin for et hjem                       | ✅          | `void addAdmin(std::string username, std::string password, int home_id);`    |
+| Legge til nye devices for en hub                     | ✅          | `void addDevice(std::string type, int hub_id, std::string device_name);`     |
 ## LES DETTE FØRST!
 Hvis du ikke har lavet en database endnu så skal du køre executable med navn "AddFunctionsTest" så kan du etterfølgene
 køre executable med navn GetFetchOtherFunctionsTest! Der vil gi fejl om du prøver å runne AddFunctionsTest med en eksisterende database.
@@ -119,19 +119,37 @@ Så fint, så kan du bruge min funktion
 ```bool login(std::string username, std::string password, int home_id)```
 
 Du gir et username og password og hjem_id og den vil returnere true hvis det er en gyldig admin for det hjemmet og false hvis ikke.
-
-f.eks
-
-```login("Emil","ElskerChristiansRøv",3)```
-vil returnere true (for våres eksempel)
-men med forkert username eller passord eller annet hjem Emil og hans passord ikke hører til vil returnere false.
-
+Den er implementeret slik:
+```
+bool Database::login(std::string username, std::string password, int home_id) {
+    admin admin1;
+    fetchAdmin(home_id, admin1);
+    if (admin1.username == username && admin1.password == password && admin1.home_id == home_id) {
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+```
+Jeg har lagt til en testbruger og caller den med:
+```
+ if (db.login("DjSwaxy", "ILoveMyDog1234", 1)) {
+            std::cout << "\n\n Login successful" << std::endl;
+        }
+```
 Så ser du 1 er admin_id, Emil er brugernavnet, ElskerChristiansRøv er passordet og 3 er hjem_id den admin tilhører.
+Og den giver login successfull!
+Det er testet i testfilen med en bruger med fejl brugernavn og den giver login failure.
+
+
+
+
 </details>
 
 <details>
 <summary>======== Hente hub data  ========</summary>
-#### 3. Jeg vil hente detaljer for en hub
+*Jeg vil hente detaljer for en hub*
 
 Da skal du køre fetchHubByID og gi et hub id og din ønskede output struct efter hub formen,
 defineret i database.h:
@@ -184,13 +202,22 @@ Der udskrives en fejlbesked hvis der ikke kan legges til en reading.
 
 <details>
 <summary>======== Legget til ny preference med input og output device ========</summary>
+Funktionen du vil kalle heder: 
 
-*Dokumentasjon kommer her*
+`appendPreference(int input_id, int output_id, std::string timestamp)`
+
+Der skal bestemmes en input id og en output id, f.eks en knapp til et lys. 
+En knapp kan tænde flere lys ved at legge til enda en preference. input_id og output_id er device_id'er og 
+skal matche hva de er i device_id
 </details>
 
 <details>
 <summary>======== Lave tabeller ========</summary>
+Kør AddFunctionsTest executable
 
+`init()`
+Funktionen laver tabellene hvis de IKKE eksisterer fra før,
+altså kun hvis de ikke er en eksisterende database med de tabeller.
 *Dokumentasjon kommer her*
 </details>
 

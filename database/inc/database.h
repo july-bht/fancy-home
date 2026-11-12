@@ -59,14 +59,17 @@ public:
     void addDevice(std::string type, int hub_id, std::string device_name);
     void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
     void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference
-    void updatePreference(int pref_id, int input_id, int, std::string timestamp); // update EXISTING preference
+
 
     // div helper functions:
     std::string getTimestampNow();
     // TODO: getting functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
+    bool fetchPreferencesByInput(int input_id, std::vector<preference>& out);
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
+    bool fetchAdmin(int home_id, admin& admins);
+    bool login(std::string username, std::string password, int home_id);
 
     int getHubIDbyHomeID(int home_id);
     // get measurements by home
