@@ -27,6 +27,7 @@ int main() {
     std::cout << "testing getId()" << "\n";
     std::cout << "button one id: " << button_one.getId() << std::endl;
     std::cout << "light one one id: " << light_one.getId() << std::endl;
+
     char light_one_id_back[16];
 
     // Converting id back to char array
@@ -63,7 +64,7 @@ int main() {
 
     std::cout << "Testing get getOutputDeviceById() \n"; 
     std::cout << "Get getOutputDeviceById() --> getPref() --> activationTime \n";
-    auto test = registry.getOutputDeviceById("light-0002").getPref().activationTime;
+    auto test = registry.getOutputDeviceById("light-0002")->getPref().activationTime;
     std::cout << "activation time:" << test << "\n\n";
 
     std::cout << "Testing addPref()\n";
@@ -71,15 +72,20 @@ int main() {
     std::cout << "Inputdevice --> output_device[1] --> addPref(12, 0.8) --> activationTime \n";
     button_one.getPref().output_devices[1]->addPref(12, 0.8);
 
-    test = registry.getOutputDeviceById("light-0002").getPref().activationTime;
+    test = registry.getOutputDeviceById("light-0002")->getPref().activationTime;
     std::cout << "new activation time: " <<  test << "\n";
 
     std::cout << "output_devide[1] --> addPref(10, 0.8) --> activationTime \n";
-    registry.getOutputDeviceById("light-0002").addPref(10,0.8);
+    registry.getOutputDeviceById("light-0002")->addPref(10,0.8);
 
     test = button_one.getPref().output_devices[1]->getPref().activationTime;
 
     std::cout << "new activation time: " << test << std::endl;
 
+    
+    std::cout << "Testing not valid getInputDeviceById() input \n";
+    std::cout << registry.getInputDeviceById("not-valid-id") << "\n";
+
     return 0;
+
 }

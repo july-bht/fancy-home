@@ -10,25 +10,25 @@ void device_registry::addOutputDevice(output_device* dev) {
         output_devices_.emplace_back(dev);
 }
 
-input_device& device_registry::getInputDeviceById(std::string id) {
+input_device* device_registry::getInputDeviceById(std::string id) {
     for (auto& i : input_devices_) {
         if (i->getId() == id) {
-            return *i;
+            return i;
         }
     }
     std::cout << "Error device not found" << std::endl;
-    return *input_devices_[0];
+    return nullptr;
 }
 
 
-output_device& device_registry::getOutputDeviceById(std::string id) {
+output_device* device_registry::getOutputDeviceById(std::string id) {
     for (auto& o : output_devices_) {
         if (o->getId() == id) {
-            return *o;
+            return o;
         }
     }
     std::cout << "Error device not found" << std::endl;
-    return *output_devices_[0];
+    return nullptr;
 }
 
 void device_registry::listAllDevices() {
