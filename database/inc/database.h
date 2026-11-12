@@ -37,6 +37,12 @@ public:
         int hub_id;
         std::string device_name;
     };
+    struct admin {
+        int admin_id;
+        std::string username;
+        std::string password;
+        int home_id;
+    };
     // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
     bool execute_SQL(std::string sqlcommand);
