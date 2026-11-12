@@ -15,14 +15,12 @@ struct Admin {
 
 // TEMPORARY
 std::map<std::string, Admin> admins = {
-    {"julie", {"test123", 1}},
-    {"anna", {"hemmelig", 2}},
+    {"Bob", {"123", 1}},
     {"test", {"test", 3}},
 };
 
 std::map<int, std::string> homes = {
     {1, "Bobs lejlighed"},
-    {2, "Sommerhuset"},
     {3, "Testhjem"},
 };
 
