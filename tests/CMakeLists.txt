@@ -1,0 +1,1 @@
+add_executable(test_udpmessage_io test_udpmessage_io.cpp)

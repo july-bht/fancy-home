@@ -1,63 +1,48 @@
-// Server side implementation of UDP client-server model
-#include <bits/stdc++.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
-#include <sys/types.h>
+#include <cstdio>
+#include <iostream>
 #include <sys/socket.h>
-#include <arpa/inet.h>
 #include <netinet/in.h>
+#include <unistd.h>
 
-#define PORT 8008
-#define MAXLINE 1024
-
-// Driver code
 int main()
 {
-    int sockfd;
-    char buffer[MAXLINE];
-    const char *hello = "Hello from server";
-    struct sockaddr_in servaddr, cliaddr;
-
-    // Creating socket file descriptor
-    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
+    const int socketFd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (socketFd < 0)
     {
-        perror("socket creation failed");
-        exit(EXIT_FAILURE);
+        perror("socket");
+        return 1;
     }
 
-    memset(&servaddr, 0, sizeof(servaddr));
-    memset(&cliaddr, 0, sizeof(cliaddr));
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_ANY);
+    address.sin_port = htons(8008);
 
-    // Filling server information
-    servaddr.sin_family = AF_INET; // IPv4
-    servaddr.sin_addr.s_addr = INADDR_ANY;
-    servaddr.sin_port = htons(PORT);
-
-    // Bind the socket with the server address
-    if (bind(sockfd, (const struct sockaddr *)&servaddr,
-             sizeof(servaddr)) < 0)
+    if (bind(socketFd, reinterpret_cast<const sockaddr *>(&address), sizeof(address)) < 0)
     {
-        perror("bind failed");
-        exit(EXIT_FAILURE);
+        perror("bind");
+        close(socketFd);
+        return 1;
     }
 
-    socklen_t len;
-    int n;
+    unsigned char message[1024];
 
-    len = sizeof(cliaddr); // len is value/result
     while (true)
     {
-        n = recvfrom(sockfd, (char *)buffer, MAXLINE,
-                     MSG_WAITALL, (struct sockaddr *)&cliaddr,
-                     &len);
-        buffer[n] = '\0';
-        printf("Client : %s\n", buffer);
-        sendto(sockfd, (const char *)hello, strlen(hello),
-               MSG_CONFIRM, (const struct sockaddr *)&cliaddr,
-               len);
-        std::cout << "Hello message sent." << std::endl;
-    }
+        const ssize_t size = recvfrom(socketFd, message, sizeof(message), 0, nullptr, nullptr);
+        if (size < 0)
+        {
+            perror("recvfrom");
+            close(socketFd);
+            return 1;
+        }
 
-    return 0;
+        std::cout << "Received " << size << " bytes:";
+        for (ssize_t i = 0; i < size; ++i)
+        {
+            std::cout << ' ' << std::hex
+                      << static_cast<unsigned int>(message[i]);
+        }
+        std::cout << std::dec << '\n';
+    }
 }
