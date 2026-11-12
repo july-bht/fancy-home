@@ -15,4 +15,5 @@ UDP-datagram fra enheder til hubben på `HUB_UDP_PORT` (8008).
 | Prefix | `value` |
 | --- | --- |
 | `BUTT` | `1` = trykket |
+| `LGHT` | `1` = tændt, `0` = slukket |
 
