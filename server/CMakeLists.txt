@@ -1,23 +1,27 @@
-# CMakeLists.txt for the server
-
-# Minimum required version of CMake
-cmake_minimum_required(VERSION 3.15...4.11)
-
 # Builds the server program
 add_executable(server
     src/main.cpp
     src/tcp_server.cpp
-    src/api/http_api.cpp      # API-2: the router
-    src/api/http_helpers.cpp  # sendJson(), sendError() ...
-    src/api/web_files.cpp     # API-2.2: addWebFileRoutes()
+
+    src/api/http_api.cpp      # API-2 to API-5: the router
+    src/api/http_helpers.cpp  # Shared helpers: sendJson, sendError, token
+    src/api/web_files.cpp     # API-2.2: the web page's files
+    src/api/login_api.cpp     # API-3: login and logout
+    src/api/token_storage.cpp # API-3.2: token -> home
+    src/api/api_data.cpp      # Temporary test data, later the database
 )
 
 # std::thread needs the thread library
 find_package(Threads REQUIRED)
 
-# RESTinio: the HTTP library from KNP lesson 10 (API-2.1).
-# It needs fmt, so fmt must be found first.
+# RESTinio: the HTTP library from KNP lesson 10. It needs fmt, so find fmt first.
 find_package(fmt REQUIRED)
 find_package(restinio REQUIRED)
 
-target_link_libraries(server PRIVATE Threads::Threads restinio::restinio)
+# nlohmann/json: reads and writes JSON
+find_package(nlohmann_json REQUIRED)
+
+target_link_libraries(server PRIVATE
+    Threads::Threads
+    restinio::restinio
+    nlohmann_json::nlohmann_json)
