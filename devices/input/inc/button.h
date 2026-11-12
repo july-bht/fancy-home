@@ -19,6 +19,7 @@ public:
 private:
     GpioLine line;
     bool wasPressed = false;
+    std::chrono::steady_clock::time_point lastAcceptedPress{}; // epoch = never accepted yet
 };
 
 #endif
