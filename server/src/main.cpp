@@ -1,5 +1,6 @@
+#include <csignal>      // std::signal, SIGPIPE
 #include <iostream>
-#include <csignal>
+#include <thread>       // std::thread for the HTTP server
 #include <unistd.h>     // close
 
 #include "../../config/server_config.h"
@@ -13,6 +14,10 @@ int main() {
 
     // Do not die when sending to a client that has disappeared
     std::signal(SIGPIPE, SIG_IGN);
+
+        // API-2: the web page and the API on port 8080, in its own thread.
+    // runHttpServer() never returns, so it cannot run in main's thread together with the hub loop.
+    std::thread httpThread(runHttpServer, config::HTTP_PORT);
 
     //TcpServer server = TcpServer(SERVER_PORT);
     TcpServer server(config::SERVER_PORT);
@@ -37,5 +42,7 @@ int main() {
 
         close(hubSocket);
     }
+
+    httpThread.join(); // Wait for the HTTP server thread to finish (it won't, but it's good practice)
     return 0;
 }
