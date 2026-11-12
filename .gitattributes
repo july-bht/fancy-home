@@ -1,0 +1,7 @@
+# Hide CMake files
+CMakeLists.txt linguist-detectable=false
+*.cmake linguist-detectable=false
+
+# Hide Markdown files
+*.md linguist-detectable=false
+*.markdown linguist-detectable=false
