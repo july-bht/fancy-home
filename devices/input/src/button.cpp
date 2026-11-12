@@ -1,5 +1,8 @@
 #include "button.h"
 
+
+static constexpr std::chrono::milliseconds DEBOUNCE_INTERVAL(50);
+
 Button::Button(const std::string &chipPath, unsigned int pin)
     : line(chipPath, pin, GpioLine::Direction::Input) {}
 
@@ -15,11 +18,20 @@ int Button::pollPress()
     {
         return -1;
     }
-
     // Pull-up: when the button is pressed, the pin is pulled low
     bool pressed = (value == 0);
     bool newPress = pressed && !wasPressed;
     wasPressed = pressed;
 
-    return newPress ? 1 : 0;
+    if (newPress)
+    {
+        auto now = std::chrono::steady_clock::now();
+        if (lastAcceptedPress == std::chrono::steady_clock::time_point{} || // first press ever is always accepted
+            (now - lastAcceptedPress) >= DEBOUNCE_INTERVAL)
+        {
+            lastAcceptedPress = now;
+            return 1;
+        }
+    }
+    return 0; // bounce: suppressed, but wasPressed was already updated
 }
