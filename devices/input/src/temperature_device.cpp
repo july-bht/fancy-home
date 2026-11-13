@@ -6,11 +6,8 @@
 #include <stdexcept>
 #include <thread>
 
-static constexpr std::chrono::seconds SEND_INTERVAL(30);
+static constexpr std::chrono::seconds SEND_INTERVAL(10); // send every 10 seconds
 
-// Temperature is only valid while the gyroscope is in normal mode
-// (datasheet 2.11.8). After starting it, wait for PMU_STATUS to confirm.
-static constexpr int GYRO_START_POLLS = 25;   // up to 250 ms
 static constexpr std::chrono::milliseconds GYRO_POLL_INTERVAL(10);
 
 TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int hubPort)
@@ -22,25 +19,32 @@ TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int h
         throw std::runtime_error("Failed to open SPI device " SPI_DEV);
     }
 
-    // Start the gyroscope 
-    if (sensor.writeReg(BMI160_CMD_REG, BMI160_CMD_GYRO_NORMAL) != 0)
+    // Start the gyroscope so the temperature word becomes valid.
+    // The first CMD write can be dropped when the sensor wakes up in I2C
+    // mode (datasheet 3.2.1 interface switching), so retry until the
+    // gyroscope itself reports normal mode.
+    for (int attempt = 1; attempt <= 3; ++attempt)
     {
-        throw std::runtime_error("Failed to start gyroscope");
-    }
+        if (sensor.writeReg(BMI160_CMD_REG, BMI160_CMD_GYRO_NORMAL) != 0)
+        {
+            throw std::runtime_error("Failed to write gyro start command");
+        }
 
-    for (int i = 0; i < GYRO_START_POLLS; ++i)
-    {
-        std::this_thread::sleep_for(GYRO_POLL_INTERVAL);
-        uint8_t status = 0;
-        if (sensor.readReg(BMI160_PMU_STATUS_REG, 1, &status) != 0)
+        for (int i = 0; i < 12; ++i) // up to 120 ms per attempt
         {
-            throw std::runtime_error("Failed to read PMU_STATUS");
+            std::this_thread::sleep_for(GYRO_POLL_INTERVAL);
+            uint8_t status = 0;
+            if (sensor.readReg(BMI160_PMU_STATUS_REG, 1, &status) != 0)
+            {
+                throw std::runtime_error("Failed to read PMU_STATUS");
+            }
+            uint8_t gyrStatus = (status >> 2) & 0x3; // gyr_pmu_status is bits [3:2]
+            if (gyrStatus == 0x1) // 0b01 = normal mode
+            {
+                return;
+            }
         }
-        uint8_t gyrStatus = (status >> 2) & 0x3; // gyr_pmu_status is bits [3:2]
-        if (gyrStatus == 0x1) // 0b01 = normal mode
-        {
-            return;
-        }
+        std::cerr << "Gyro start attempt " << attempt << " failed, retrying" << std::endl;
     }
     throw std::runtime_error("Gyroscope did not enter normal mode");
 }
@@ -67,12 +71,6 @@ void TemperatureSensorDevice::run()
         {
             // degrees C = (raw / 2^9) + 23.
             // Sent as centi-degrees so the 4-byte value field stays an integer.
-            // Rounded, so raw 0x7FFF = 8700 and raw 0x8001 = -4100.
-            // Full 4-byte value examples:
-            //   21.50 C -> 2150 -> 00 00 08 66
-            //   23.00 C -> 2300 -> 00 00 08 FC
-            //   87.00 C -> 8700 -> 00 00 21 FC
-            //   -41.00 C -> -4100 -> FF FF EF FC (int32 wraparound)
             int centiDegrees = static_cast<int>(std::lround((raw / 512.0 + 23.0) * 100.0));
 
             if (!sendToHub(static_cast<uint32_t>(centiDegrees)))

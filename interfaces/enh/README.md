@@ -17,3 +17,5 @@ UDP-datagram fra enheder til hubben på `HUB_UDP_PORT` (8008).
 | `BUTT` | `1` = trykket | `00 00 00 01` |
 | `LGHT` | `1` = tændt, `0` = slukket | `00 00 00 01` / `00 00 00 00` |
 | `TEMP` | temperatur i °C × 100 (`2150` = 21,50 °C & `-4200` = -42,00 °C). | `00 00 08 66` / `FF FF EF 98` |
+
+
