@@ -1,4 +1,4 @@
-// Light controls an LED (or a relay) connected to a GPIO pin.
+// Light controls an LED connected to a GPIO pin.
 // The light is off when the program starts.
 
 #ifndef LIGHT_H

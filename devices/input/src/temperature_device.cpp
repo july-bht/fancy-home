@@ -1,6 +1,6 @@
 #include "temperature_device.h"
 #include <chrono>
-#include <cmath>        // std::lround
+#include <cmath> // std::lround
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
@@ -19,10 +19,7 @@ TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int h
         throw std::runtime_error("Failed to open SPI device " SPI_DEV);
     }
 
-    // Start the gyroscope so the temperature word becomes valid.
-    // The first CMD write can be dropped when the sensor wakes up in I2C
-    // mode (datasheet 3.2.1 interface switching), so retry until the
-    // gyroscope itself reports normal mode.
+    // Reads the temperature registers until the gyroscope is in normal mode
     for (int attempt = 1; attempt <= 3; ++attempt)
     {
         if (sensor.writeReg(BMI160_CMD_REG, BMI160_CMD_GYRO_NORMAL) != 0)
@@ -30,7 +27,7 @@ TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int h
             throw std::runtime_error("Failed to write gyro start command");
         }
 
-        for (int i = 0; i < 12; ++i) // up to 120 ms per attempt
+        for (int i = 0; i < 12; ++i) // waits up to 120 ms per attempt
         {
             std::this_thread::sleep_for(GYRO_POLL_INTERVAL);
             uint8_t status = 0;
@@ -38,8 +35,8 @@ TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int h
             {
                 throw std::runtime_error("Failed to read PMU_STATUS");
             }
-            uint8_t gyrStatus = (status >> 2) & 0x3; // gyr_pmu_status is bits [3:2]
-            if (gyrStatus == 0x1) // 0b01 = normal mode
+            uint8_t gyrStatus = (status >> 2) & 0x3; // gyro status bits
+            if (gyrStatus == 0x1)                    // normal mode
             {
                 return;
             }
@@ -62,20 +59,19 @@ void TemperatureSensorDevice::run()
             throw std::runtime_error("Failed to read temperature");
         }
 
-        // 0x8000 is invalid 
+        // 0x8000 is not a valid temperature
         if (raw == INT16_MIN)
         {
-            std::cerr << "Invalid temperature word, skipping" << std::endl;
+            std::cerr << "Invalid temperature value, skipping" << std::endl;
         }
         else
         {
-            // degrees C = (raw / 2^9) + 23.
-            // Sent as centi-degrees so the 4-byte value field stays an integer.
+            // Converts the raw value to degrees C * 100
             int centiDegrees = static_cast<int>(std::lround((raw / 512.0 + 23.0) * 100.0));
 
             if (!sendToHub(static_cast<uint32_t>(centiDegrees)))
             {
-                // A lost UDP packet is not fatal - the next reading is 30s away
+                // Sends the next reading after 10 seconds
                 std::cerr << "Failed to send temperature" << std::endl;
             }
             else

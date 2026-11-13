@@ -8,12 +8,12 @@ Display::Display()
         return; // isOpen() will report false
     }
 
-    // Same boot sequence as the space shooter main
+    // Sets the display buffer and turns the OLED on
     if (!oled.OLEDSetBufferPtr(128, 32, screenBuffer, sizeof(screenBuffer)))
     {
         return;
     }
-    oled.OLEDbegin(0x3c); // initialize the OLED
+    oled.OLEDbegin(0x3c);
     started = true;
 }
 

@@ -6,8 +6,7 @@
 #include "display.h"
 
 // Output device that shows values from the hub on the OLED.
-// Value semantics (see interfaces/enh/README.md):
-//   0xFFFFFFFF -> clear the screen
+// 0xFFFFFFFF clears the screen, other values are shown on the screen.
 class DisplayDevice : public OutputDevice
 {
 public:

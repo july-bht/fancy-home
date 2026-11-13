@@ -36,8 +36,7 @@ void DisplayDevice::run()
         }
         else
         {
-            // The display shows the value exactly as received - what the
-            // number means is decided by the hub (see interfaces/enh/README.md)
+            // Shows the value on the screen
             display.showValue(value);
             std::cout << "Displayed " << value << std::endl;
         }

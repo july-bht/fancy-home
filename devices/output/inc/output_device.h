@@ -1,7 +1,8 @@
 #pragma once
 
-#include"device.h"
+#include "device.h"
 
+// Output devices listen for commands from the hub and control hardware
 class OutputDevice : public Device
 {
 public:

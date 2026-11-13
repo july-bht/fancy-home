@@ -3,7 +3,7 @@
 #include "input_device.h"
 #include "button.h"
 
-// input device sends button press events to the hub
+// Sends a message to the hub each time the button is pressed
 class ButtonDevice : public InputDevice
 {
 public:

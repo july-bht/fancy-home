@@ -1,12 +1,12 @@
 #pragma once
 #include "com_interface.hpp"
-//#include <string>
+
+// I2C bus driver for /dev/i2c-1, used by the SSD1306 OLED library
 class I2CDriver : public SYSHAT::ICommInterface {
 public:
   I2CDriver();
   ~I2CDriver();
 
-  // Implement all pure virtual functions
   int8_t write(uint8_t slaveAddress, const uint8_t *buf,
                 uint16_t length) override;
 

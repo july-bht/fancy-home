@@ -45,8 +45,7 @@ int BMI160::openSPI(void) {
     return -1;
   }
 
-  // Datasheet 3.2.1: the first SPI access after power-up is invalid when the
-  // sensor wakes up in I2C mode - perform one dummy read to latch SPI mode.
+  // Dummy read to switch the sensor to SPI mode
   uint8_t dummy = 0;
   readReg(BMI160_REG_DUMMY, 1, &dummy);
 
@@ -114,7 +113,7 @@ int BMI160::writeReg(uint8_t reg, uint8_t data) {
   return 0;
 }
 
-// Read the 16-bit temperature word (datasheet 2.11.8)
+// Reads the 16-bit temperature word
 int BMI160::readTemperature(int16_t &raw) {
   if (readReg(BMI160_TEMP_REG, 2) != 0) { return -1; }
 
