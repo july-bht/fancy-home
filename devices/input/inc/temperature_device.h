@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_DEVICE_H
-#define TEMPERATURE_DEVICE_H
+#pragma once
 
 #include <string>
 
@@ -17,5 +16,3 @@ public:
 private:
     BMI160 sensor;
 };
-
-#endif
