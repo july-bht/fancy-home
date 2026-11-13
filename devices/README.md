@@ -1,9 +1,9 @@
-# IO devices
+# IO-enheder
 
-All Raspberry Pi device programs live here. Every device is one child class of
-`InputDevice` or `OutputDevice` plus one small hardware driver class.
+Alle Raspberry Pi device-programmer ligger her. Hver enhed er én child-klasse
+af `InputDevice` eller `OutputDevice` plus én lille hardware-driver-klasse.
 
-## Class diagram
+## Klasse-diagram
 
 ```mermaid
 classDiagram
@@ -73,19 +73,18 @@ classDiagram
         +write(value int) bool
     }
 
-    ButtonDevice *-- Button : reads
-    TemperatureDevice *-- BMI160 : reads
-    LightDevice *-- Light : controls
-    DisplayDevice *-- Display : controls
+    ButtonDevice *-- Button : læser
+    TemperatureDevice *-- BMI160 : læser
+    LightDevice *-- Light : styrer
+    DisplayDevice *-- Display : styrer
     Button *-- GpioLine
     Light *-- GpioLine
 ```
 
-- `Device` owns the UDP connection to the hub, the device ID and the
-  send/receive functions. All messages are 20 bytes: 16-byte device ID +
-  4-byte value (big-endian). See `interfaces/enh/README.md`.
-- Hardware drivers (`Button`, `Light`, `BMI160`, `Display`) know nothing
-  about the network. They are owned by (composed into) the device class,
-  never inherited.
-- New devices follow the existing ones: extend `InputDevice` or
-  `OutputDevice`, compose the hardware driver, implement `run()`.
+- `Device` ejer UDP-forbindelsen til hubben, device-ID'et og
+  send/receive-funktionerne. Alle beskeder er 20 bytes: 16-byte device-ID +
+  4-byte value (big-endian). Se `interfaces/enh/README.md`.
+- Hardware-driverne (`Button`, `Light`, `BMI160`, `Display`) ved ingenting om
+  netværket. De ejes af (komponeres ind i) device-klassen, aldrig nedarvet.
+- Nye enheder følger de eksisterende: extend `InputDevice` eller
+  `OutputDevice`, komponér hardware-driveren, implementér `run()`.
