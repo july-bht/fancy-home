@@ -10,7 +10,7 @@ int main(int argc, char *argv[])
 
     try
     {
-        TemperatureSensorDevice device(hubIp, config::HUB_UDP_PORT);
+        TemperatureDevice device(hubIp, config::HUB_UDP_PORT);
         device.run(); // never returns on success
     }
     catch (const std::exception &e)

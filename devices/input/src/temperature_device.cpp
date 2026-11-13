@@ -10,7 +10,7 @@ static constexpr std::chrono::seconds SEND_INTERVAL(10); // send every 10 second
 
 static constexpr std::chrono::milliseconds GYRO_POLL_INTERVAL(10);
 
-TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int hubPort)
+TemperatureDevice::TemperatureDevice(const std::string &hubIp, int hubPort)
     : InputDevice(hubIp, hubPort, "TEMP"),
       sensor(SPI_DEV)
 {
@@ -46,7 +46,7 @@ TemperatureSensorDevice::TemperatureSensorDevice(const std::string &hubIp, int h
     throw std::runtime_error("Gyroscope did not enter normal mode");
 }
 
-void TemperatureSensorDevice::run()
+void TemperatureDevice::run()
 {
     std::cout << "Temperature device " << deviceId
               << " sending every " << SEND_INTERVAL.count() << "s" << std::endl;
