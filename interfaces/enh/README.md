@@ -16,4 +16,5 @@ UDP-datagram fra enheder til hubben på `HUB_UDP_PORT` (8008).
 | --- | --- |
 | `BUTT` | `1` = trykket |
 | `LGHT` | `1` = tændt, `0` = slukket |
+| `DISP` | skærmen viser value som et tal, præcis som modtaget (`2150` viser `2150`); `0xFFFFFFFF` = ryd skærmen |
 
