@@ -10,8 +10,7 @@
 #include <string.h>
 #include <cinttypes>
 
-#define PORT 4400 // Port number for the server connection
-#define BUFSIZE 1000
+constexpr int BUFSIZE = 1000;
 
 serverConnection::serverConnection() {
 
@@ -31,14 +30,14 @@ void serverConnection::listen(/*const Message& msg*/) {
     if (sockfd < 0) 
         printf("ERROR opening socket");
 
-    printf("Connect...\n\n");
+    printf("Connecting to server...\n\n");
     
     bzero((char *) &serv_addr, sizeof(serv_addr));
     serv_addr.sin_family = AF_INET;
     
     bcopy((char *)server->h_addr_list[0], (char *)&serv_addr.sin_addr.s_addr, server->h_length);
     
-    serv_addr.sin_port = htons(PORT);
+    serv_addr.sin_port = htons(config::HUB_PORT);
     if (connect(sockfd,(struct sockaddr *) &serv_addr,sizeof(serv_addr)) < 0) 
         printf("ERROR connecting");
 

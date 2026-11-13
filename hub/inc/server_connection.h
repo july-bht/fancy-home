@@ -1,6 +1,7 @@
 #ifndef SERVER_CONNECTION_H
 #define SERVER_CONNECTION_H
 #include "../../interfaces/net/inc/message.h"
+#include "../../config/server_config.h"
 class serverConnection {
     private:
 
