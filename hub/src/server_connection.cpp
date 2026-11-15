@@ -1,30 +1,28 @@
 #include "../inc/server_connection.h"
+#include <iostream>
+#include <fstream>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
 #include <sys/socket.h>
-#include <netdb.h> 
-#include <netinet/in.h>
-#include <iostream>
-#include <fstream>
 #include <string.h>
 #include <cinttypes>
 
-constexpr int BUFSIZE = 1000;
-
 serverConnection::serverConnection() {
+    server = gethostbyname("100.88.31.94"); // MC's IP RPi
+}
 
+serverConnection::~serverConnection() {
+    close(sockfd);
+    if (listenThread.joinable()) { // check Hvis thread er aktiv
+        listenThread.join();
+    }
 }
 
 // Listens for incoming messages from the server and handles them accordingly
-void serverConnection::listen(/*const Message& msg*/) {
-    printf("Starting hub...\n");
 
-    int sockfd, n;
-    struct sockaddr_in serv_addr;
-    struct hostent *server = gethostbyname("100.88.31.94"); // MC's IP RPi
-    socklen_t len = sizeof(serv_addr);
-    uint8_t buffer[BUFSIZE];   
+void serverConnection::connectToServer(/*const Message& msg*/) {
+    printf("Starting hub...\n");  
     
     sockfd = socket(AF_INET, SOCK_STREAM, 0);
     if (sockfd < 0) 
@@ -39,9 +37,17 @@ void serverConnection::listen(/*const Message& msg*/) {
     
     serv_addr.sin_port = htons(config::HUB_PORT);
     if (connect(sockfd,(struct sockaddr *) &serv_addr,sizeof(serv_addr)) < 0) 
-        printf("ERROR connecting");
+        printf("ERROR connecting");      
 
-    
+    listenThread = std::thread(&serverConnection::listen, this);
+}
+
+void serverConnection::listen() {
+
+    int n;
+    socklen_t len = sizeof(serv_addr);
+    uint8_t buffer[BUFSIZE]; 
+
     printf("Listening for messages...\n\n");
     while(true) {
         int n = recvfrom(sockfd, buffer, BUFSIZE, MSG_WAITALL,
@@ -64,5 +70,5 @@ void serverConnection::listen(/*const Message& msg*/) {
 
         // clear buffer
         bzero(buffer,sizeof(buffer));
-    }        
+    }  
 }
