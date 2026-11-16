@@ -11,7 +11,7 @@
 class Database {
 
 private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
-    std::string DatabasePath = "../";
+    std::string DatabasePath = "../"; // TOUCH THIS!!! CHANGE TO ANOTHER DATABASE PATH IF YOU WANT
     std::string DatabaseName = "TestingDatabase"; // CHANGE IF YOU WANT TO CHANGE THE NAME OF THE DATABASE
     sqlite3* DB;
 
@@ -69,10 +69,7 @@ public:
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
     bool fetchAdmin(int home_id, admin& admins);
     bool login(std::string username, std::string password, int home_id);
-
     int getHubIDbyHomeID(int home_id);
-    // get measurements by home
-    // get preferences by device by home
 
 
 

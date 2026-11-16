@@ -9,6 +9,7 @@ int main() {
         std::cout << "Database initialized" << std::endl;
         std::cout << "\n========= TEST SEARCH PREFERENCES FOR ALL DEVICES IN A HOME with home id 1 =========\n";
         // test get preference by hub
+
         std::vector<Database::preference> h1;
         if (db.fetchPreferencesByHome(1, h1)) { // should return 2 preferences
             for (auto& pref : h1) {
@@ -18,6 +19,8 @@ int main() {
         else {
             std::cout << "No preferences found for target home device" << std::endl;
         }
+
+
         std::cout << "\n========= TEST SEARCH PREFERENCES FOR ALL DEVICES IN A HUB with hub id 1 =========\n";
 
         // test get preference by hub

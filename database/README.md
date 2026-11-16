@@ -93,13 +93,28 @@ Så hvis du som database vil si til hub hvordan preferencene fungerer skal du ba
 <details>
 <summary>======== Hente preferencer for en enkelt enhed ========</summary>
 
-*Dokumentasjon kommer her*
+Her vil du få en vektor som inneholder structs af typen preferences eftersom det kan være flere preferences til en enhed
+`struct preference {
+        int pref_id;
+        std::string input_id;
+        std::string output_id;
+        std::string timestamp;
+    }; `
+
+
 </details>
 
 <details>
 <summary>======== Hente enheder for et hjem ========</summary>
 
-*Dokumentasjon kommer her*
+Her vil du få en vektor som inneholder structs af typen devices 
+`struct device {
+        std::string device_id;
+        std::string type;
+        int hub_id;
+        std::string device_name;
+    }; `
+
 </details>
 
 <details>
