@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LIGHT_DEVICE_H
+#define LIGHT_DEVICE_H
 
 #include "output_device.h"
 #include "light.h"
@@ -14,3 +15,5 @@ public:
 private:
     Light light;
 };
+
+#endif // LIGHT_DEVICE_H

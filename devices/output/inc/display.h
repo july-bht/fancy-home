@@ -26,4 +26,4 @@ private:
     bool started = false;
 };
 
-#endif
+#endif // DISPLAY_H

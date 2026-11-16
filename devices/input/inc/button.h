@@ -23,4 +23,4 @@ private:
     std::chrono::steady_clock::time_point lastAcceptedPress{}; // time of the last accepted press
 };
 
-#endif
+#endif // BUTTON_H

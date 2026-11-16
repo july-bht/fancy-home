@@ -1,4 +1,6 @@
-#pragma once
+#ifndef DEVICE_H
+#define DEVICE_H
+
 #include <string>
 #include <netinet/in.h> // sockaddr_in
 #include <cstdint>
@@ -27,3 +29,5 @@ private:
     int udpSocket = -1;
     sockaddr_in hubAddress{};
 };
+
+#endif // DEVICE_H

@@ -1,4 +1,6 @@
-#pragma once
+#ifndef I2C_DRIVER_HPP
+#define I2C_DRIVER_HPP
+
 #include "com_interface.hpp"
 
 // I2C bus driver for /dev/i2c-1, used by the SSD1306 OLED library
@@ -17,3 +19,5 @@ public:
 private:
   int fd_ = -1;
 };
+
+#endif // I2C_DRIVER_HPP

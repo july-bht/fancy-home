@@ -43,4 +43,4 @@ public:
   int readTemperature(int16_t &raw);
 };
 
-#endif
+#endif // BMI160_HPP

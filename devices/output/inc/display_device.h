@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DISPLAY_DEVICE_H
+#define DISPLAY_DEVICE_H
 
 #include <string>
 
@@ -18,4 +19,4 @@ private:
     Display display;
 };
 
-#endif
+#endif // DISPLAY_DEVICE_H

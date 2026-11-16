@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DEVICE_SETUP_H
+#define DEVICE_SETUP_H
 
 #include <string>
 
@@ -7,4 +8,6 @@ std::string getHardwareID();
 
 // Writes a 15-character device ID: prefix padded with '-' + 10 characters
 // hashed from the serial number
-void setDeviceID(const std::string& hardwareID, const std::string& prefix, char (&outID)[16]);
+void setDeviceID(const std::string &hardwareID, const std::string &prefix, char (&outID)[16]);
+
+#endif // DEVICE_SETUP_H

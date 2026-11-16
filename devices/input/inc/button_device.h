@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BUTTON_DEVICE_H
+#define BUTTON_DEVICE_H
 
 #include "input_device.h"
 #include "button.h"
@@ -14,3 +15,5 @@ public:
 private:
     Button button;
 };
+
+#endif // BUTTON_DEVICE_H
