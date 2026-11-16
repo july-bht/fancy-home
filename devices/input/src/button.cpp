@@ -33,5 +33,5 @@ int Button::pollPress()
             return 1;
         }
     }
-    return 0; // bounce: suppressed, but wasPressed was already updated
+    return 0; // press suppressed
 }

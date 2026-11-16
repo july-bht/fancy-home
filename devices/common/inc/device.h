@@ -1,4 +1,6 @@
-#pragma once
+#ifndef DEVICE_H
+#define DEVICE_H
+
 #include <string>
 #include <netinet/in.h> // sockaddr_in
 #include <cstdint>
@@ -14,12 +16,11 @@ public:
     Device &operator=(const Device &) = delete;
 
 protected:
-    // Message format (device -> hub):
-    //   bytes 0-15 : device ID, 15 characters + '\0' (fixed 16-byte field)
-    //   bytes 16-19: value, uint32_t in network byte order (big-endian)
+    // Sends a 20-byte message: 16-byte device ID + 4-byte value (big-endian)
     bool sendToHub(uint32_t value);
-    // Needs to be correct format to be accepted by the device
+    // Reads a 20-byte message and stores the value
     bool receiveFromHub(uint32_t &value);
+    // Binds the socket to a local port
     bool bindPort(int port);
 
     std::string deviceId;
@@ -28,3 +29,5 @@ private:
     int udpSocket = -1;
     sockaddr_in hubAddress{};
 };
+
+#endif // DEVICE_H

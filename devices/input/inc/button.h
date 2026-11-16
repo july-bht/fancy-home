@@ -5,7 +5,7 @@
 #include "gpio.h"
 #include <chrono>
 
-// Button class that uses GpioLine to handle button input
+// Push button connected between a GPIO pin and GND
 class Button
 {
 public:
@@ -20,7 +20,7 @@ public:
 private:
     GpioLine line;
     bool wasPressed = false;
-    std::chrono::steady_clock::time_point lastAcceptedPress{}; // epoch = never accepted yet
+    std::chrono::steady_clock::time_point lastAcceptedPress{}; // time of the last accepted press
 };
 
-#endif
+#endif // BUTTON_H
