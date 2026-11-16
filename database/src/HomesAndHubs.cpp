@@ -88,7 +88,7 @@ bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
         // set struct information
         out.push_back(
             device{
-            sqlite3_column_int(stmt, 0),
+                std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0))),
                 std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1))),
             sqlite3_column_int(stmt, 2),
             std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3)))}
@@ -132,7 +132,8 @@ bool Database::fetchAdmin(int home_id, admin& admins) {
 
 bool Database::login(std::string username, std::string password, int home_id) {
     admin admin1;
-    fetchAdmin(home_id, admin1);
+    // if no admins initialized
+    if (!fetchAdmin(home_id, admin1)) return false;
     if (admin1.username == username && admin1.password == password && admin1.home_id == home_id) {
         return true;
     }

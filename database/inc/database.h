@@ -27,12 +27,12 @@ public:
     };
     struct preference {
         int pref_id;
-        int input_id;
-        int output_id;
+        std::string input_id;
+        std::string output_id;
         std::string timestamp;
     };
     struct device {
-        int device_id;
+        std::string device_id;
         std::string type;
         int hub_id;
         std::string device_name;
@@ -56,9 +56,9 @@ public:
     void addHome(std::string homename);
     void addAdmin(std::string username, std::string password, int home_id);
     void addHub(std::string hub_name, int home_id);
-    void addDevice(std::string type, int hub_id, std::string device_name);
-    void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
-    void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference
+    void addDevice(std::string device_id, std::string type, int hub_id, std::string device_name);
+    void appendReading(std::string device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
+    void appendPreference(std::string input_id, std::string output_id, std::string timestamp); // add NEW preference
 
 
     // div helper functions:
@@ -66,7 +66,7 @@ public:
     // TODO: getting functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
-    bool fetchPreferencesByInput(int input_id, std::vector<preference>& out);
+    bool fetchPreferencesByInput(std::string input_id, std::vector<preference>& out);
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
     bool fetchAdmin(int home_id, admin& admins);
     bool login(std::string username, std::string password, int home_id);

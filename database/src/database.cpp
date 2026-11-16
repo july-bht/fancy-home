@@ -65,7 +65,7 @@ bool Database::init() {
 
     // DEVICES with unique rule
     sql = "CREATE TABLE IF NOT EXISTS DEVICES" R"( (
-            device_id INTEGER PRIMARY KEY,
+            device_id TEXT PRIMARY KEY UNIQUE,
             type TEXT NOT NULL CHECK (type IN ('input', 'output')),
             hub_id INT NOT NULL,
             device_name TEXT NOT NULL UNIQUE,
@@ -77,7 +77,7 @@ bool Database::init() {
     // READINGS(logs)
     sql = "CREATE TABLE IF NOT EXISTS READINGS" R"( (
             reading_id INTEGER PRIMARY KEY,
-            device_id INT NOT NULL,
+            device_id TEXT NOT NULL,
             value REAL,
             timestamp TEXT NOT NULL,
             FOREIGN KEY (device_id) REFERENCES DEVICES(device_id)
@@ -87,8 +87,8 @@ bool Database::init() {
     // PREFERENCES with unique rule so only 1 combo
     sql = "CREATE TABLE IF NOT EXISTS PREFERENCES" R"( (
             pref_id INTEGER PRIMARY KEY,
-            input_id INT NOT NULL,
-            output_id INT NOT NULL,
+            input_id TEXT NOT NULL,
+            output_id TEXT NOT NULL,
             timestamp TEXT NOT NULL,
             UNIQUE (input_id, output_id),
             FOREIGN KEY (input_id) REFERENCES DEVICES(device_id),
@@ -114,11 +114,12 @@ void Database::addAdmin(std::string username, std::string password, int homeID) 
     execute_SQL(sql); // add an admin
 }
 
-void Database::addDevice(std::string type, int hub_id, std::string device_name) {
-    sql = "INSERT INTO DEVICES (type, hub_id, device_name) VALUES ('"
-          + type + "', "
-          + std::to_string(hub_id) + ", '"
-          + device_name + "');";
+void Database::addDevice(std::string device_id , std::string type, int hub_id, std::string device_name) {
+    sql = "INSERT INTO DEVICES (device_id, type, hub_id, device_name) VALUES ('"
+      + device_id + "', '"
+      + type + "', "
+      + std::to_string(hub_id) + ", '"
+      + device_name + "');";
     execute_SQL(sql); // add a device
 }
 
