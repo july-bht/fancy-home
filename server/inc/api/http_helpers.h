@@ -29,4 +29,8 @@ std::string tokenFromRequest(const request_t &req);
 // Returns -1 if the header is missing or the token is unknown (API-3.2).
 int homeFromRequest(const request_t &req);
 
+// Answers 405 when the address exists but the method is wrong 
+// Shared 
+status_t methodNotAllowed(const request_t &req, params_t);
+
 #endif // HTTP_HELPERS_H

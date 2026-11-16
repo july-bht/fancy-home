@@ -5,6 +5,8 @@
 #include "../inc/api_data.h"
 
 #include <map>
+#include <cctype>
+#include <string>
 
 namespace {
 

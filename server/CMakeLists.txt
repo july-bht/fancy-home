@@ -12,6 +12,9 @@ add_executable(server
     src/api/login_api.cpp     # API-3: login and logout
     src/api/token_storage.cpp # API-3.2: token -> home
     src/api/preferences_api.cpp # API-5: preferences
+    src/api/data_api.cpp      # API-4: readings and devices
+
+    # TEMPORARY: test data, later exchange for the database
     src/api_data.cpp        # Temporary test data, later the database
 )
 

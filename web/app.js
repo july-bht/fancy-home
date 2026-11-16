@@ -8,9 +8,11 @@ console.log("The JavaScript file was loaded.");
 
 // Shows the login page and hides the overview (WEB-1.1)
 function showLogin() {
-    document.getElementById("login-view").hidden = false;
-    document.getElementById("overview-view").hidden = true;
+    document.getElementById("login-view").hidden = false; // false
+    document.getElementById("overview-view").hidden = true; // true
     document.getElementById("username").focus();
+    document.getElementById("menu").hidden = true; // true
+
 }
 
 // Shows the overview with the name of the home (WEB-1.2)
@@ -18,12 +20,22 @@ function showOverview(homeName) {
     document.getElementById("home-name").textContent = homeName;
     document.getElementById("login-view").hidden = true;
     document.getElementById("overview-view").hidden = false;
+    document.getElementById("menu").hidden = false;
+
 }
 
 // Shows a message under the login form (WEB-1.3). "" removes it.
 function showLoginError(message) {
     document.getElementById("login-error").textContent = message;
 }
+
+// Logs out in the browser: forgets the token and shows the login page
+function forgetLogin() {
+    sessionStorage.clear();
+    showLogin();
+}
+
+
 
 // ---------- Log in ----------
 
@@ -43,7 +55,7 @@ async function login(event) {
     try {
         // POST /api/login (API-3.1). fetch() is used directly here, not callApi(), 
         // because 401 means "wrong password" on this page, not "logged out".
-        const response = await fetch("/api/login", { 
+        const response = await fetch("/api/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username: username, password: passwordField.value })
@@ -78,6 +90,190 @@ async function login(event) {
     }
 }
 
+
+// ---------- API calls ----------
+
+// Sends a request to the API with the token (API-1.2, API-3.2).
+// Returns { ok, status, data }. data is the JSON from the server, or null.
+// On 401 the token is no longer valid (e.g. the server restarted), so we go back to login.
+async function callApi(method, url, body) {
+    const options = {
+        method: method,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + sessionStorage.getItem("token")
+        }
+    };
+    if (body !== undefined) {
+        options.body = JSON.stringify(body);
+    }
+
+    try {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => null);  // null if there is no JSON
+
+        if (response.status === 401) {
+            forgetLogin();
+        }
+        return { ok: response.ok, status: response.status, data: data };
+    } catch (error) {
+        // The server cannot be reached at all
+        return { ok: false, status: 0, data: { error: "Kan ikke få forbindelse til serveren" } };
+    }
+}
+
+// Tells the server to forget the token (API-3.3), then shows the login page.
+// The login is forgotten in the browser even if the server cannot be reached.
+async function logout() {
+    await callApi("POST", "/api/logout");
+    forgetLogin();
+}
+
+
+
+
+
+// ---------- Modals ----------
+
+// Closes a <dialog> if it is open
+function closeDialog(id) {
+    const dialog = document.getElementById(id);
+    if (dialog.open) {
+        dialog.close();
+    }
+}
+
+
+// ---------- Confirm buttons ----------
+const cancelBtn = document.getElementById('confirm-no');
+const confirmBtn = document.getElementById('confirm-yes');
+
+// If "annuller" is clicked the dialog will close
+if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+        closeDialog('confirm-dialog');
+    });
+}
+
+// If "forsæt" is clicked the dialog will close
+if (confirmBtn) {
+    confirmBtn.addEventListener('click', () => {
+        toast();
+        closeDialog('confirm-dialog');
+    });
+}
+
+
+// Toast function - TEST
+function toast() {
+    var x = document.getElementById('confirm-toast');
+
+    x.classList.add("show");
+
+    setTimeout(function () { x.classList.remove("show"); }, 3000);
+}
+
+// ---------- WEB-3: preferences ----------
+
+// Which outputs each button controls, { "button-1": ["output-1", "output-2"], "button-2": [] }
+let savedPreferences = {};  // As on the server
+let draftPreferences = {};  // With the changes the user has not saved yet
+let allOutputs = [];         // All output devices in the home
+
+// Settings: opens the modal and gets fresh data every time (WEB-3.1)
+function openPreferences() {
+    document.getElementById("overview-message").textContent = ""; // Clear any previous message
+    document.getElementById("preferences-dialog").showModal(); // Show the modal dialog
+    loadPreferences(); // Get the current preferences from the server 
+}
+
+
+
+
+// ---------- WEB-3.1: Get the devices and preferences ----------
+async function loadPreferences() {
+    const select = document.getElementById("input-select");
+    const errorText = document.getElementById("preferences-error");
+    select.length = 1;  // Remove all buttons, keep only "Vælg en knap"
+    select.value = "";
+    showOutputs();
+
+    // Get the devices and preferences from the server at the same time
+    const [devices, preferences] = await Promise.all([
+        callApi("GET", "/api/devices"),
+        callApi("GET", "/api/preferences")
+    ]);
+    if (!devices.ok || !preferences.ok) {
+        errorText.textContent = "Kunne ikke hente præferencerne. Prøv igen.";
+        return;
+    }
+
+    // Split the devices into buttons (input) and outputs (output)
+    savedPreferences = {}; // Reset the saved preferences
+    allOutputs = []; // Reset the list of outputs
+
+    // For each device, if it's an input, add it to savedPreferences with an empty array. If it's an output, add it to allOutputs.
+    for (const device of devices.data) {
+        if (device.type === "input") {
+            savedPreferences[device.deviceId] = [];  // A button with no outputs yet
+        } else if (device.type === "output") {
+            allOutputs.push(device.deviceId);
+        }
+    }
+
+    // For each preference, add it to savedPreferences. Each preference has an input and outputs.
+    for (const p of preferences.data) {
+        savedPreferences[p.input] = p.outputs;
+    }
+
+    // The draft starts as a copy. structuredClone copies the lists too.
+    draftPreferences = structuredClone(savedPreferences);
+
+    // One option per button in the dropdown
+    for (const button of Object.keys(savedPreferences)) {
+        const option = document.createElement("option");
+        option.value = button;
+        option.textContent = button;  // using textContent, so a strange name cannot break the page
+        select.appendChild(option);
+    }
+}
+
+function showOutputs() {
+    const inputButton = document.getElementById("input-select").value; // The button selected in the dropdown
+    const outputList = document.getElementById("output-list"); // The div where the outputs are shown
+    outputList.textContent = ""; // Clear the list of outputs
+
+    // The save button can only be pressed when a button is selected
+    document.getElementById("save-preferences").disabled = (inputButton === ""); // true if no button is selected
+
+    // If no button is selected, do not show any outputs
+    if (inputButton === "") {
+        return;
+    }
+
+    // Add each output as a checkbox to the list
+    for (const output of allOutputs) {
+        const label = document.createElement("label");
+        label.className = "flex items-center gap-3 py-1";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = output;
+        checkbox.checked = draftPreferences[inputButton].includes(output);
+        checkbox.addEventListener("change", rememberChange);
+
+        label.append(checkbox, output);  // append() adds the name as plain text
+        outputList.appendChild(label);
+    }
+
+}
+
+function rememberChange() {
+    const button = document.getElementById("input-select").value;
+    const checked = document.querySelectorAll("#output-list input:checked");
+    draftPreferences[button] = Array.from(checked).map(box => box.value);
+}
+
 // ---------- Load the page ----------
 
 // When the page is loaded, set up the event listener for the login form
@@ -90,3 +286,10 @@ if (sessionStorage.getItem("token")) {
 } else {
     showLogin();
 }
+
+// Set up the event listener for the logout button
+document.getElementById("logout-button").addEventListener("click", logout);
+
+// WEB-3.1: the settings button opens the preferences, and the dropdown shows the outputs
+document.getElementById("settings-button").addEventListener("click", openPreferences);
+document.getElementById("input-select").addEventListener("change", showOutputs);
