@@ -219,8 +219,8 @@ Nemt nok!
 Du skal calle funktionen *appendReading(device, value, timestamp)* og den er definert slik i database.h:
 *device id skal måske snart endres til string f.ex ("knap-000001") men det er foreløpgt en int*
 
-```void appendReading(int device_id, float value, std::string timestamp);```
-
+```bool appendReading(int device_id, float value, std::string timestamp);```
+Funktionen vil returnere TRUE hvis der ikke er en fejl, og FALSE med en cerror hvis der er en fejl.
 Så la oss si vår kære knapp blir trykket, så sier vår hub til server at knappen trykkes og du som server vil logge det. Så skal du skrive
 der 1 er device id for input device, 0 er enten slukket eller tændt(1) og timestamp er tidspunktet det skjedde.
 Det er opp til server/hub at bestemme tidspunkt slik at det er mulig at logge gamle readings.
@@ -234,11 +234,12 @@ Der udskrives en fejlbesked hvis der ikke kan legges til en reading.
 <summary>======== Legget til ny preference med input og output device ========</summary>
 Funktionen du vil kalle heder: 
 
-`appendPreference(int input_id, int output_id, std::string timestamp)`
+`bool appendPreference(int input_id, int output_id, std::string timestamp)`
 
 Der skal bestemmes en input id og en output id, f.eks en knapp til et lys. 
 En knapp kan tænde flere lys ved at legge til enda en preference. input_id og output_id er device_id'er og 
 skal matche hva de er i device_id
+Funktionen vil returnere TRUE hvis der ikke er en fejl, og FALSE med en cerror hvis der er en fejl.
 </details>
 
 <details>
@@ -272,7 +273,7 @@ altså kun hvis de ikke er en eksisterende database med de tabeller.
 <details>
 <summary>======== Leggge til nye enheder for en hub ========</summary>
 
-`void addDevice(std::string type, int hub_id, std::string device_name);`
+`bool addDevice(std::string type, int hub_id, std::string device_name);`
 
 Hvis du vil legge til en device, skal du ha en type som er enten 'input' eller 'output'
 og det er CASE SENSITIVE! Der skal defineres en hub id og et navn f.eks "Loftlys".
@@ -280,7 +281,8 @@ og det er CASE SENSITIVE! Der skal defineres en hub id og et navn f.eks "Loftlys
 Eksempelcall på funktionen: 
 
 ```db.addDevice("input", 1, "Knapp i stuen");```
-En error vil bli udskrivet hvis der ikke kan legges til en device av en eller anden grunn.
+En error vil bli udskrivet hvis der ikke kan legges til en device av en eller anden grunn. 
+Funktionen vil returnere TRUE hvis der ikke er en fejl, og FALSE med en cerror hvis der er en fejl.
 
 </details>
 
