@@ -14,10 +14,8 @@ private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
     std::string DatabasePath = "../";
     std::string DatabaseName = "TestingDatabase"; // CHANGE IF YOU WANT TO CHANGE THE NAME OF THE DATABASE
     sqlite3* DB;
-    int homes = 2;
-    int exit = 0;
-    char* messaggeError;
-    std::string sql = ""; //placeholder for sql
+
+
 
 public:
     struct hub {
@@ -53,12 +51,12 @@ public:
 
     // regular add/append/update functions
     // all functions including timestamp may be changed so its auto added, left currently for manual control :P
-    void addHome(std::string homename);
-    void addAdmin(std::string username, std::string password, int home_id);
-    void addHub(std::string hub_name, int home_id);
-    void addDevice(std::string device_id, std::string type, int hub_id, std::string device_name);
-    void appendReading(std::string device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
-    void appendPreference(std::string input_id, std::string output_id, std::string timestamp); // add NEW preference
+    bool addHome(std::string homename);
+    bool addAdmin(std::string username, std::string password, int home_id);
+    bool addHub(std::string hub_name, int home_id);
+    bool addDevice(std::string device_id, std::string type, int hub_id, std::string device_name);
+    bool appendReading(std::string device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
+    bool appendPreference(std::string input_id, std::string output_id, std::string timestamp); // add NEW preference
 
 
     // div helper functions:

@@ -5,16 +5,27 @@
 #include "database.h"
 #include <ctime>
 #include <vector>
-void Database::addHome(std::string home_name) {
-    sql = "INSERT INTO HOMES (home_name) VALUES ('" + home_name + "');";
-    execute_SQL(sql);
+bool Database::addHome(std::string home_name) {
+    std::string sql = "INSERT INTO HOMES (home_name) VALUES ('" + home_name + "');";
+    if (execute_SQL(sql)) {// bool function so will return true if executes correctly
+        return true;
+    }
+    else {
+        return false;
+    }
+
 }
-void Database::addHub(std::string hub_name, int home_id) {
-    sql = "INSERT INTO HUBS (hub_name, home_id) VALUES ('"
+bool Database::addHub(std::string hub_name, int home_id) {
+    std::string sql = "INSERT INTO HUBS (hub_name, home_id) VALUES ('"
           + hub_name + "', "
           + std::to_string(home_id) + ");";
-
-    execute_SQL(sql); // add a hub
+    // add hub
+    if (execute_SQL(sql)) {// bool function so will return true if executes correctly
+        return true;
+    }
+    else {
+        return false;
+    }
 }
 
 
@@ -53,13 +64,14 @@ int Database::getHubIDbyHomeID(int home_id) { //shorthand function to quickly ge
 
     if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
         std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
-        return false;
+        return -1;
     }
 
     sqlite3_bind_int(stmt, 1, home_id); // binds the int hub_id to the ? in the prepared statement.
     int rc = sqlite3_step(stmt);
     if (rc == SQLITE_ROW) { // if it finds something by the id
         int hub_id = sqlite3_column_int(stmt, 0);
+
         sqlite3_finalize(stmt); // close the execution
         return hub_id; // found
     }
@@ -72,17 +84,23 @@ int Database::getHubIDbyHomeID(int home_id) { //shorthand function to quickly ge
         return -1; // some other error, note that it will be printed in the console
     }
 }
+
 bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
     sqlite3_stmt* stmt; // prepared statement object
-    int hub_id = getHubIDbyHomeID(home_id);
-    const char* sql = "SELECT device_id, type, hub_id, device_name FROM DEVICES WHERE hub_id = ?;"; // ? is for hub_id
+
+    // join call to get devices by hub for a home (where hub belongs to that home)
+    const char* sql =
+    "SELECT d.device_id, d.type, d.hub_id, d.device_name "
+    "FROM DEVICES d "
+    "JOIN HUBS h ON d.hub_id = h.hub_id "
+    "WHERE h.home_id = ?;";
 
     if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
         std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
         return false;
     }
 
-    sqlite3_bind_int(stmt, 1, hub_id); // binds the int hub_id to the ? in the prepared statement.
+    sqlite3_bind_int(stmt, 1, home_id); // binds the int hub_id to the ? in the prepared statement.
     int rc;
     while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) { // if it finds something by the id
         // set struct information

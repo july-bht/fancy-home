@@ -11,8 +11,10 @@ typedef std::basic_string <unsigned char> ustring; //bitchass type fordi c++ sql
 //
 
 bool Database::execute_SQL(std::string sqlcommand) {
+    // defined locally in function
+    char* messaggeError = nullptr;
     // error handling
-    exit = sqlite3_exec(DB, sqlcommand.c_str(), nullptr, 0, &messaggeError); // execute command
+    int exit = sqlite3_exec(DB, sqlcommand.c_str(), nullptr, 0, &messaggeError); // execute command
 
     if (exit != SQLITE_OK) { // error handling
         std::cerr << "SQL ERROR: " << messaggeError << "\n";
@@ -31,16 +33,22 @@ bool Database::init() {
     std::cout << "Opening database...";
 
     // database name
-    exit = sqlite3_open((DatabasePath + DatabaseName + ".db").c_str(), &DB);
+
+    // beautiful beautiful read write protection already implemented by the sqlite library!! :D safe for multi thread access.
+    int exit = sqlite3_open_v2((DatabasePath + DatabaseName + ".db").c_str(), &DB, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nullptr);
+
     if (exit != SQLITE_OK) { // error handling
         std::cerr << "Failed to open DB\n";
         return false;
     }
     execute_SQL("PRAGMA foreign_keys = on;"); // execute sql has error handling for all sql commands in it's function
+    sqlite3_busy_timeout(DB, 5000); // lock time for database, should finish within
+    execute_SQL("PRAGMA journal_mode = WAL;"); // enable wal mode so writes doesnt get lost
+    // https://www.sqlite.org/wal.html
 
     // init SQL commands DO NOT TOUCH WITHOUT EXPLICIT PERMISSION!!!!
     // ADMINS
-    sql = "CREATE TABLE IF NOT EXISTS ADMINS" R"( (
+    std::string sql = "CREATE TABLE IF NOT EXISTS ADMINS" R"( (
             admin_id INTEGER PRIMARY KEY,
             username TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
@@ -63,13 +71,13 @@ bool Database::init() {
 ); )";
     execute_SQL(sql); // execute create table hubs
 
-    // DEVICES with unique rule
+    // DEVICES with unique rule (note device name not unique because two homes should be able to have to devices with same name
     sql = "CREATE TABLE IF NOT EXISTS DEVICES" R"( (
             device_id TEXT PRIMARY KEY UNIQUE,
             type TEXT NOT NULL CHECK (type IN ('input', 'output')),
             hub_id INT NOT NULL,
-            device_name TEXT NOT NULL UNIQUE,
-            UNIQUE(hub_id, device_name),
+            device_name TEXT NOT NULL,
+            UNIQUE(hub_id, device_id),
             FOREIGN KEY (hub_id) REFERENCES HUBS(hub_id)
 ); )";
     execute_SQL(sql); // execute create table devices
@@ -105,22 +113,33 @@ void Database::close() {
 
 
 
-void Database::addAdmin(std::string username, std::string password, int homeID) {
-    sql = "INSERT INTO ADMINS (username, password, home_id) VALUES ('"
+bool Database::addAdmin(std::string username, std::string password, int homeID) {
+    std::string sql = "INSERT INTO ADMINS (username, password, home_id) VALUES ('"
           + username + "', '"
           + password + "', "
           + std::to_string(homeID) + ");";
-
-    execute_SQL(sql); // add an admin
+    // add admin
+    if (execute_SQL(sql)) {// bool function so will return true if executes correctly
+        return true;
+    }
+    else {
+        return false;
+    }
 }
 
-void Database::addDevice(std::string device_id , std::string type, int hub_id, std::string device_name) {
-    sql = "INSERT INTO DEVICES (device_id, type, hub_id, device_name) VALUES ('"
+bool Database::addDevice(std::string device_id , std::string type, int hub_id, std::string device_name) {
+    std::string sql = "INSERT INTO DEVICES (device_id, type, hub_id, device_name) VALUES ('"
       + device_id + "', '"
       + type + "', "
       + std::to_string(hub_id) + ", '"
       + device_name + "');";
-    execute_SQL(sql); // add a device
+    // add device
+    if (execute_SQL(sql)) {// bool function so will return true if executes correctly
+        return true;
+    }
+    else {
+        return false;
+    }
 }
 
 

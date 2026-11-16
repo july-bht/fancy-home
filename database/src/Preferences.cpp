@@ -5,14 +5,14 @@
 #include "database.h"
 #include <ctime>
 #include <vector>
-void Database::appendPreference(std::string input_id, std::string output_id, std::string timestamp) {
+bool Database::appendPreference(std::string input_id, std::string output_id, std::string timestamp) {
 
     sqlite3_stmt* stmt;
     const char* sql = "INSERT INTO PREFERENCES (input_id, output_id, timestamp) VALUES (?, ?, ?);";
 
     if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) {
         std::cerr << "Prepare failed: " << sqlite3_errmsg(DB) << std::endl;
-        return;
+        return false;
     }
 
     sqlite3_bind_text(stmt, 1, input_id.c_str(), -1, SQLITE_TRANSIENT);
@@ -21,10 +21,12 @@ void Database::appendPreference(std::string input_id, std::string output_id, std
 
     if (sqlite3_step(stmt) != SQLITE_DONE) {
         std::cerr << "Insert failed: " << sqlite3_errmsg(DB) << std::endl;
+        return false;
     }
 
     // execute sq command
     sqlite3_finalize(stmt);
+    return true;
 
 }
 
