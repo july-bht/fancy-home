@@ -30,7 +30,7 @@ static status_t sendWebFile(const request_t &req, const std::string &fileName, c
     return req->create_response(restinio::status_not_found()) // 404 Not Found
         .append_header(restinio::http_field::content_type, "application/json")
          // answer 404 in the shared error format (API-1.2)
-        .set_body(errorJson("File not found: " + fileName)) // {"error": "File not found: ..."}
+        .set_body(errorJson("Filen findes ikke: " + fileName)) // {"error": "Filen findes ikke: ..."}
         .done();
   }
 }
