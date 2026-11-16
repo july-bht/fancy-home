@@ -107,6 +107,8 @@ bool Database::init() {
     // DO NOT TOUCH THIS WITHOUT TALKING TO EMIL OR I WILL BEAT YOU !!!!!!!!
     return true;
 }
+
+// close function database
 void Database::close() {
     sqlite3_close(DB); // remember to close database
 }
@@ -144,7 +146,7 @@ bool Database::addDevice(std::string device_id , std::string type, int hub_id, s
 
 
 
-
+// returns ISO timestamp formatted as string
 std::string Database::getTimestampNow() {
     std::time_t now = std::time(nullptr); // get time now
     std::tm* now_tm = std::localtime(&now); // shift as local time

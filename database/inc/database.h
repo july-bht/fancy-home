@@ -64,6 +64,7 @@ public:
     // TODO: getting functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
+    bool fetchPreferencesByHome(int hub_id, std::vector<preference>& out);
     bool fetchPreferencesByInput(std::string input_id, std::vector<preference>& out);
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
     bool fetchAdmin(int home_id, admin& admins);
