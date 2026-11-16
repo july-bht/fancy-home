@@ -7,12 +7,9 @@
 #include <vector>
 bool Database::addHome(std::string home_name) {
     std::string sql = "INSERT INTO HOMES (home_name) VALUES ('" + home_name + "');";
-    if (execute_SQL(sql)) {// bool function so will return true if executes correctly
-        return true;
-    }
-    else {
-        return false;
-    }
+
+    return execute_SQL(sql); // bool function so will return true if executes correctly
+
 
 }
 bool Database::addHub(std::string hub_name, int home_id) {
@@ -20,12 +17,8 @@ bool Database::addHub(std::string hub_name, int home_id) {
           + hub_name + "', "
           + std::to_string(home_id) + ");";
     // add hub
-    if (execute_SQL(sql)) {// bool function so will return true if executes correctly
-        return true;
-    }
-    else {
-        return false;
-    }
+    return execute_SQL(sql); // bool function so will return true if executes correctly
+
 }
 
 
@@ -155,7 +148,6 @@ bool Database::login(std::string username, std::string password, int home_id) {
     if (admin1.username == username && admin1.password == password && admin1.home_id == home_id) {
         return true;
     }
-    else {
-        return false;
-    }
+    // if no matching username with right passwd and home id
+    return false;
 }

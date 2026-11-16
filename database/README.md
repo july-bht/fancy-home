@@ -1,27 +1,57 @@
 # OVERORDNET DATABASE README
 Sist redigeret av Emil Østberg, 12/11/2026 kl 13:31
-## Status: 
+## Status Table:
 | Funktion                                             | Implementeret? | Funktion                                                                     |
-|------------------------------------------------------|------------|------------------------------------------------------------------------------|
-| Hente preferencer for hub                            | ✅          | `bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);`      |
-| Hente preferencer for enkelt enhed                   | ✅          | `bool fetchPreferencesByInput(int input_id, std::vector<preference>& out);`  |
-| Hente enheder for et hjem                            | ✅          | `bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);`          |
-| Hente admins for et hjem                             | ✅          | `bool fetchAdmin(int home_id, admin& admins);`                               |
-| Logge ind (LES DOKUMENTASJON)                        | ✅          | `bool login(std::string username, std::string password, int home_id);`       |
-| Hente hub data                                       | ✅          | `bool fetchHubByID(int hub_id, hub& hub);`                                   |
-| Hente hubID for et hjem(hurtigfunktion)              | ✅          | `int getHubIDbyHomeID(int home_id);`                                         |
-| Legge til en reading                                 | ✅          | `void appendReading(int device_id, float value, std::string timestamp);`     |
-| Legge til ny preference, med input og output device. | ✅          | `void appendPreference(int input_id, int output_id, std::string timestamp);` |
-| Lave tabeller                                        | ✅          | `init()`                                                                     |
-| Lave nytt hjem                                       | ✅          | `void addHome(std::string homename);`                                        |
-| Lave nytt hub med tilhørende hjem                    | ✅          | `void addHub(std::string hub_name, int home_id);`                            |
-| Legge til ny admin for et hjem                       | ✅          | `void addAdmin(std::string username, std::string password, int home_id);`    |
-| Legge til nye devices for en hub                     | ✅          | `void addDevice(std::string type, int hub_id, std::string device_name);`     |
+|------------------------------------------------------|----------------|------------------------------------------------------------------------------|
+| Hente preferencer for home                           | ✅             | `bool fetchPreferencesByHome(int home_id, std::vector& out);`                |
+| Hente preferencer for hub                            | ✅             | `bool fetchPreferencesByHub(int hub_id, std::vector& out);`                  |
+| Hente preferencer for enkelt enhed                   | ✅             | `bool fetchPreferencesByInput(int input_id, std::vector& out);`              |
+| Hente enheder for et hjem                            | ✅             | `bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);`          |
+| Hente admins for et hjem                             | ✅             | `bool fetchAdmin(int home_id, admin& admins);`                               |
+| Logge ind (LES DOKUMENTASJON)                        | ✅             | `bool login(std::string username, std::string password, int home_id)`        |
+| Hente hub data                                       | ✅             | `bool fetchHubByID(int hub_id, hub& hub);`                                   |
+| Hente hubID for et hjem(hurtigfunktion)              | ✅             | `int getHubIDbyHomeID(int home_id);`                                         |
+| Legge til en reading                                 | ✅             | `bool appendReading(int device_id, float value, std::string timestamp);`     |
+| Legge til ny preference, med input og output device. | ✅             | `bool appendPreference(int input_id, int output_id, std::string timestamp);` |
+| Lave tabeller                                        | ✅             | `init()`                                                                     |
+| Lave nytt hjem                                       | ✅             | `bool addHome(std::string homename);`                                        |
+| Lave nytt hub med tilhørende hjem                    | ✅             | `bool addHub(std::string hub_name, int home_id);`                            |
+| Legge til ny admin for et hjem                       | ✅             | `bool addAdmin(std::string username, std::string password, int home_id);`    |
+| Legge til nye devices for en hub                     | ✅             | `bool addDevice(std::string type, int hub_id, std::string device_name);`     |
 ## LES DETTE FØRST!
 Hvis du ikke har lavet en database endnu så skal du køre executable med navn "AddFunctionsTest" så kan du etterfølgene
 køre executable med navn GetFetchOtherFunctionsTest! Der vil gi fejl om du prøver å runne AddFunctionsTest med en eksisterende database.
 
 **Nedenfor er dokumentasjon for de funktionene server/API kan kanlde for at tilgå databasedata:**
+
+<details>
+<summary>======== Hente alle preferencer for et home ========</summary>
+`std::vector<preference> out;`
+
+`bool fetchPreferencesByHome(int home_id, std::vector<preference>& out);`
+
+Her vil du få en vector med alle preferencer til hub nummer 1. Den vil se slik ud hvis der er 2 preferencer til devicesene på hub 1:
+
+```
+out = {
+    preference
+        {pref_id, input_id, output_id,timestamp},
+    preference
+        {pref_id, input_id, output_id,timestamp}
+    }
+```
+
+Og i et ekte eksempel:
+
+```
+out = {
+    preference
+        {1, 1, 2,2026-11-12T10:36:36},
+    preference
+        {2, 1, 3,2026-11-12T10:36:36}
+```
+
+</details>
 
 <details>
 <summary>======== Hente preferencer for en hub ========</summary>
