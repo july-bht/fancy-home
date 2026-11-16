@@ -1,0 +1,141 @@
+#include <stdio.h>
+#include <sqlite3.h>
+#include <string>
+#include <iostream>
+#include "database.h"
+#include <ctime>
+#include <vector>
+
+// structs to store output data from queries
+
+typedef std::basic_string <unsigned char> ustring; //bitchass type fordi c++ sql er IRRITERENDE MED STOR I
+
+
+
+//
+
+bool Database::execute_SQL(std::string sqlcommand) {
+    // error handling
+    exit = sqlite3_exec(DB, sqlcommand.c_str(), nullptr, 0, &messaggeError); // execute command
+
+    if (exit != SQLITE_OK) { // error handling
+        std::cerr << "SQL ERROR: " << messaggeError << "\n";
+        sqlite3_free(messaggeError);
+        return false;
+    }
+    else {
+        std::cout << "Command executed successfully" << std::endl;
+        return true;
+    }
+
+}
+
+bool Database::init() {
+
+    std::cout << "Opening database...";
+
+    // database name
+    exit = sqlite3_open((DatabasePath + DatabaseName + ".db").c_str(), &DB);
+    if (exit != SQLITE_OK) { // error handling
+        std::cerr << "Failed to open DB\n";
+        return false;
+    }
+    execute_SQL("PRAGMA foreign_keys = on;"); // execute sql has error handling for all sql commands in it's function
+
+    // init SQL commands DO NOT TOUCH WITHOUT EXPLICIT PERMISSION!!!!
+    // ADMINS
+    sql = "CREATE TABLE IF NOT EXISTS ADMINS" R"( (
+            admin_id INTEGER PRIMARY KEY,
+            username TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL,
+            home_id INT NOT NULL,
+            FOREIGN KEY (home_id) REFERENCES HOMES(home_id)
+); )";
+    execute_SQL(sql); // execute create table admins
+    // HOMES
+    sql = "CREATE TABLE IF NOT EXISTS HOMES" R"( (
+            home_id INTEGER PRIMARY KEY,
+            home_name TEXT NOT NULL UNIQUE
+); )";
+    execute_SQL(sql); // execute create table homes
+    // HUBS
+    sql = "CREATE TABLE IF NOT EXISTS HUBS" R"( (
+            hub_id INTEGER PRIMARY KEY,
+            hub_name TEXT NOT NULL UNIQUE,
+            home_id INT NOT NULL,
+            FOREIGN KEY (home_id) REFERENCES HOMES(home_id)
+); )";
+    execute_SQL(sql); // execute create table hubs
+
+    // DEVICES with unique rule
+    sql = "CREATE TABLE IF NOT EXISTS DEVICES" R"( (
+            device_id INTEGER PRIMARY KEY,
+            type TEXT NOT NULL CHECK (type IN ('input', 'output')),
+            hub_id INT NOT NULL,
+            device_name TEXT NOT NULL UNIQUE,
+            UNIQUE(hub_id, device_name),
+            FOREIGN KEY (hub_id) REFERENCES HUBS(hub_id)
+); )";
+    execute_SQL(sql); // execute create table devices
+
+    // READINGS(logs)
+    sql = "CREATE TABLE IF NOT EXISTS READINGS" R"( (
+            reading_id INTEGER PRIMARY KEY,
+            device_id INT NOT NULL,
+            value REAL,
+            timestamp TEXT NOT NULL,
+            FOREIGN KEY (device_id) REFERENCES DEVICES(device_id)
+); )";
+    execute_SQL(sql); // execute create readings
+
+    // PREFERENCES with unique rule so only 1 combo
+    sql = "CREATE TABLE IF NOT EXISTS PREFERENCES" R"( (
+            pref_id INTEGER PRIMARY KEY,
+            input_id INT NOT NULL,
+            output_id INT NOT NULL,
+            timestamp TEXT NOT NULL,
+            UNIQUE (input_id, output_id),
+            FOREIGN KEY (input_id) REFERENCES DEVICES(device_id),
+            FOREIGN KEY (output_id) REFERENCES DEVICES(device_id)
+); )";
+    execute_SQL(sql); // execute create preferences
+
+    // DO NOT TOUCH THIS WITHOUT TALKING TO EMIL OR I WILL BEAT YOU !!!!!!!!
+    return true;
+}
+void Database::close() {
+    sqlite3_close(DB); // remember to close database
+}
+
+
+
+void Database::addAdmin(std::string username, std::string password, int homeID) {
+    sql = "INSERT INTO ADMINS (username, password, home_id) VALUES ('"
+          + username + "', '"
+          + password + "', "
+          + std::to_string(homeID) + ");";
+
+    execute_SQL(sql); // add an admin
+}
+
+void Database::addDevice(std::string type, int hub_id, std::string device_name) {
+    sql = "INSERT INTO DEVICES (type, hub_id, device_name) VALUES ('"
+          + type + "', "
+          + std::to_string(hub_id) + ", '"
+          + device_name + "');";
+    execute_SQL(sql); // add a device
+}
+
+
+
+
+std::string Database::getTimestampNow() {
+    std::time_t now = std::time(nullptr); // get time now
+    std::tm* now_tm = std::localtime(&now); // shift as local time
+    char buf[20]; // make output buffer
+    std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", now_tm); // convert it to string
+    return std::string(buf);
+}
+
+
+

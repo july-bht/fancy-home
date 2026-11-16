@@ -5,6 +5,6 @@
 
 std::string getHardwareID();
 
-void setDeviceID(const std::string& hardwareID, const std::string* prefix, char (&outID)[16]);
+void setDeviceID(const std::string& hardwareID, const std::string& prefix, char (&outID)[16]);
 
 #endif

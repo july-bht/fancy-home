@@ -1,4 +1,4 @@
-#include "device_setup.h"
+#include "../inc/device_setup.h"
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -30,23 +30,20 @@ std::string getHardwareID() {
     return ""; // Return an empty string if the serial number is not found
 }
 
-void setDeviceID(const std::string& hardwareID, const std::string prefix, char (&outID)[16]) {
+void setDeviceID(const std::string& hardwareID, const std::string& prefix, char (&outID)[16]) {
     if (hardwareID.empty()) {
         std::cerr << "Hardware ID is empty. Cannot set device ID.\n";
         return;
     }
 
-    if (prefix.length() > 4) { // Check if the prefix is longer than 4 characters
+    // Layout: 5 prefix characters + 10 hash characters = 15 + null terminator
+    if (prefix.length() > 5) {
         std::cerr << "Prefix is too long. It should be at most 5 characters.\n";
         return;
     }
 
     for (int i = 0; i < 5; ++i) {
-        if (prefix[i] != '\0') {
-            outID[i] = prefix[i];
-        } else{
-            outID[i] = '-';
-        }
+        outID[i] = (i < static_cast<int>(prefix.length())) ? prefix[i] : '-';
     }
 
     // BASE62 encoding of the hash of the hardware ID to fill the remaining 10 characters
@@ -66,16 +63,4 @@ void setDeviceID(const std::string& hardwareID, const std::string prefix, char (
     }
 
     outID[15] = '\0'; // Null-terminate the string
-}
-
-int main() {
-    std::string hardwareID = getHardwareID();
-    std::cout << "Hardware ID: " << hardwareID << std::endl;
-
-    char deviceID[16] = {};
-    char prefix[5] = "knap";
-    setDeviceID(hardwareID, prefix, deviceID);
-    std::cout << "Device ID: " << deviceID << std::endl;
-
-    return 0;
 }
