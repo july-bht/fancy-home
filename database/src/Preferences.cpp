@@ -8,7 +8,11 @@
 bool Database::appendPreference(std::string input_id, std::string output_id, std::string timestamp) {
 
     sqlite3_stmt* stmt;
-    const char* sql = "INSERT INTO PREFERENCES (input_id, output_id, timestamp) VALUES (?, ?, ?);";
+    const char* sql =
+    "INSERT INTO PREFERENCES (input_id, output_id, timestamp) "
+    "VALUES (?, ?, ?) "
+    "ON CONFLICT(input_id, output_id) DO UPDATE SET "
+    "timestamp = excluded.timestamp;";
 
     if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) {
         std::cerr << "Prepare failed: " << sqlite3_errmsg(DB) << std::endl;
