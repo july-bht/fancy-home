@@ -1,9 +1,10 @@
 //
-// Created by emilo on 08/11/2026.
+// Created by djswaxy on 11.11.2026.
 //
 #include "database.h"
 #include <iostream>
 #include <string>
+
 
 int main() {
     Database db;
@@ -22,30 +23,24 @@ int main() {
         db.addAdmin("Pooknuckle", "PingoFarm64", 2);
         // test add hubs | STATUS: WORKS!
         std::cout << "Test add hubs" << std::endl;
-        db.addHub("172.16.15.20:4000","My Cool Blue Hub", 1); // will get hub id = 1
-        db.addHub("172.16.15.19:4000","My ugly Red Hub", 2); // will get hub id = 2
+        db.addHub("My Cool Blue Hub", 1); // will get hub id = 1
+        db.addHub("My ugly Red Hub", 2); // will get hub id = 2
         // test add device | STATUS: WORKS!
         std::cout << "Test add devices" << std::endl;
-        db.addDevice("Input", 1, "Knapp i stuen"); // will get device id = 1
-        db.addDevice("Output", 1, "Lys i stuen"); // will get device id = 2
-        db.addDevice("Output", 2, "Lys i loftet"); // will get device id = 3
+        db.addDevice("knap-00001","input", 1, "Knapp i stuen"); // will get device id = 1
+        db.addDevice("lys-00001","output", 1, "Lys i stuen"); // will get device id = 2
+        db.addDevice("lys-00002","output", 1, "Lys i loftet"); // will get device id = 3
+        db.addDevice("lys-00003","output", 2, "Altanlys"); // for hub 2
         // test add preference | STATUS: WORKS!
         std::cout << "Test add preferences" << std::endl;
-        db.appendPreference(1, 2, db.getTimestampNow());
-        db.appendPreference(1, 3, db.getTimestampNow());
+        db.appendPreference("knap-00001", "lys-00001", db.getTimestampNow());
+        db.appendPreference("knap-00001", "lys-00002", db.getTimestampNow());
+
         // test add reading(log) | STATUS: WORKS!
         std::cout << "Test add readings" << std::endl;
-        db.appendReading(2, 1, db.getTimestampNow());
-        db.appendReading(2, 0, db.getTimestampNow());
-        db.appendReading(3, 1, db.getTimestampNow());
-
-        // [ GETTING FUNCTIONS TEST ] Overall status: Not started yet!
-        // TODO write getting functions here!
-
-        std::cout << "All tests done" << std::endl;
-        db.close();
-        return 0;
+        db.appendReading("lys-00002", 1, db.getTimestampNow());
+        db.appendReading("lys-00002", 0, db.getTimestampNow());
+        db.appendReading("lys-00003", 1, db.getTimestampNow());
     }
-
 
 }

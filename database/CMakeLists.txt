@@ -2,15 +2,40 @@ cmake_minimum_required(VERSION 3.20)
 project(Database_Testing CXX)
 
 set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 1. Locate the SQLite3 package
+# Locate the SQLite3 package
 find_package(SQLite3 REQUIRED)
 
-# 2. Define the executable
-add_executable(Database_Testing database_test.cpp src/database.cpp
-        inc/database.h
-        database_test.cpp)
+# Make library DatabaseLib
+add_library(DatabaseLib STATIC
+        src/database.cpp
+        src/HomesAndHubs.cpp
+        src/Preferences.cpp
+        src/Readings.cpp
+)
 
-# link stuff
-target_include_directories(Database_Testing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/inc)
-target_link_libraries(Database_Testing PRIVATE SQLite3::SQLite3) # need for sqlite
+
+add_library(Project::Database ALIAS DatabaseLib) # alias
+
+# Include headers
+target_include_directories(DatabaseLib PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/inc
+)
+# include sqlite
+target_link_libraries(DatabaseLib PUBLIC
+        SQLite::SQLite3
+)
+
+# 4. Testing executables
+add_executable(LoginAdminsTests loginAndAdministrationTests.cpp)
+target_link_libraries(LoginAdminsTests PRIVATE Project::Database)
+
+add_executable(AddExampleDataToDB AddExampleDataToDatabase.cpp)
+target_link_libraries(AddExampleDataToDB PRIVATE Project::Database)
+
+add_executable(PreferenceTests PreferenceTests.cpp)
+target_link_libraries(PreferenceTests PRIVATE Project::Database)
+
+add_executable(HomeAndHubsTest HomeAndHubTests.cpp)
+target_link_libraries(HomeAndHubsTest PRIVATE Project::Database)
