@@ -175,6 +175,101 @@ function toast() {
 
 // ---------- WEB-3: preferences ----------
 
+// Current preferences
+function controllersOf(output) {
+    return Object.keys(draftPreferences).filter(button => draftPreferences[button].includes(output));
+} // Returns an array of buttons that control the output
+
+// Shows every output
+function showOutputs() {
+
+    // Initialize the div where the outputs are shown, and clear it
+    const outputList = document.getElementById("output-list"); // The div where the outputs are shown
+    outputList.textContent = ""; // Clear the list of outputs
+
+    // Dynamically create a row for each output, with one dropdown per button that controls it, and a "+" button to add more buttons.
+    for (const output of allOutputs) {
+
+        // creating the HTML elements for each output row
+        const row = document.createElement("div"); // create a new div for each output
+        const name = document.createElement("p"); // create a new paragraph for the output name
+        const controllers = controllersOf(output); // get the buttons that control this output
+        const plus = document.createElement("button"); // create a new button for adding more controllers
+
+        // Set the class names for styling
+        row.className = "output-row";
+        name.className = "output-name";
+        plus.className = "bg-slate-200 px-2 rounded";
+
+        // Set the text content for the output name and the "+" button
+        name.textContent = output; // textContent, so a output will always be shown as text
+        plus.textContent = "+";
+        plus.type = "button";
+
+        row.appendChild(name); // Add the output name to the row
+        // If there are no controllers, add an empty string to the array
+        if (controllers.length === 0) {
+            controllers.push("");
+        }
+        // Adding the elements to the row and the row to the output list
+        for (const button of controllers) { // For each controller, create a dropdown and add it to the row
+            row.appendChild(makeInputSelect(output, button));
+        }
+        plus.setAttribute("aria-label", "Tilføj en styre-enhed til " + output);
+        plus.addEventListener("click", () => {
+            row.insertBefore(makeInputSelect(output, ""), plus); // New empty dropdown above "+"
+        });
+        row.appendChild(plus); // Add the "+" button to the row
+        outputList.appendChild(row); // Add the row to the output list
+    }
+}
+
+// Makes a dropdown for selecting a controller for an output
+function makeInputSelect(output, chosen) {
+
+    // Create the label and the select elements
+    const label = document.createElement("label"); // The label for the dropdown
+    const select = document.createElement("select"); // The dropdown itself
+
+    // Set the class names for styling
+    label.className = "dropdown-label";
+    select.className = "input-dropdown";
+
+    // Add the default option
+    select.add(new Option("Ingen", "")); // new Option(text, value) adds the name as plain text
+
+    // Add all the buttons to the dropdown
+    for (const button of Object.keys(draftPreferences)) {
+        select.add(new Option(button, button)); // new Option(text, value) adds the name as plain text
+    }
+    // Set the dropdown to the chosen button, or "" if none
+    select.value = chosen;
+    select.addEventListener("change", () => changeController(output, chosen, select.value));
+
+    label.append("Styres af:", select); // Add the text and the dropdown to the label
+    return label; // Return the label, which contains the dropdown
+}
+
+// Moves the output from the old button to the new one in the draft, then draws the list again
+function changeController(output, oldButton, newButton) {
+
+    // if the old button is not empty
+    if (oldButton !== "") {
+        // Remove the output from the old button's list of outputs in the draft
+        draftPreferences[oldButton] = draftPreferences[oldButton].filter(o => o !== output);
+    }
+    // if the new button is not empty and does not already control the output
+    if (newButton !== "" && !draftPreferences[newButton].includes(output)) {
+
+        // Log the change for debugging
+        console.log(`Moving output ${output} from button ${oldButton} to button ${newButton}`);
+
+        // Add the output to the new button's list of outputs in the draft
+        draftPreferences[newButton].push(output);
+    }
+    showOutputs(); // Draw again, so the dropdowns always match the draft
+}
+
 // Which outputs each button controls, { "button-1": ["output-1", "output-2"], "button-2": [] }
 let savedPreferences = {};  // As on the server
 let draftPreferences = {};  // With the changes the user has not saved yet
@@ -187,15 +282,11 @@ function openPreferences() {
     loadPreferences(); // Get the current preferences from the server 
 }
 
-
-
-
 // ---------- WEB-3.1: Get the devices and preferences ----------
 async function loadPreferences() {
-    const select = document.getElementById("input-select");
     const errorText = document.getElementById("preferences-error");
-    select.length = 1;  // Remove all buttons, keep only "Vælg en knap"
-    select.value = "";
+    errorText.textContent = ""; // Clear any previous error
+    allOutputs = [];            // Nothing to show while loading
     showOutputs();
 
     // Get the devices and preferences from the server at the same time
@@ -203,6 +294,7 @@ async function loadPreferences() {
         callApi("GET", "/api/devices"),
         callApi("GET", "/api/preferences")
     ]);
+    // If either call failed, show an error message and return
     if (!devices.ok || !preferences.ok) {
         errorText.textContent = "Kunne ikke hente præferencerne. Prøv igen.";
         return;
@@ -229,49 +321,8 @@ async function loadPreferences() {
     // The draft starts as a copy. structuredClone copies the lists too.
     draftPreferences = structuredClone(savedPreferences);
 
-    // One option per button in the dropdown
-    for (const button of Object.keys(savedPreferences)) {
-        const option = document.createElement("option");
-        option.value = button;
-        option.textContent = button;  // using textContent, so a strange name cannot break the page
-        select.appendChild(option);
-    }
-}
-
-function showOutputs() {
-    const inputButton = document.getElementById("input-select").value; // The button selected in the dropdown
-    const outputList = document.getElementById("output-list"); // The div where the outputs are shown
-    outputList.textContent = ""; // Clear the list of outputs
-
-    // The save button can only be pressed when a button is selected
-    document.getElementById("save-preferences").disabled = (inputButton === ""); // true if no button is selected
-
-    // If no button is selected, do not show any outputs
-    if (inputButton === "") {
-        return;
-    }
-
-    // Add each output as a checkbox to the list
-    for (const output of allOutputs) {
-        const label = document.createElement("label");
-        label.className = "flex items-center gap-3 py-1";
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.value = output;
-        checkbox.checked = draftPreferences[inputButton].includes(output);
-        checkbox.addEventListener("change", rememberChange);
-
-        label.append(checkbox, output);  // append() adds the name as plain text
-        outputList.appendChild(label);
-    }
-
-}
-
-function rememberChange() {
-    const button = document.getElementById("input-select").value;
-    const checked = document.querySelectorAll("#output-list input:checked");
-    draftPreferences[button] = Array.from(checked).map(box => box.value);
+    // Show every output with the buttons that control it
+    showOutputs();
 }
 
 // ---------- Load the page ----------
@@ -286,10 +337,8 @@ if (sessionStorage.getItem("token")) {
 } else {
     showLogin();
 }
-
 // Set up the event listener for the logout button
 document.getElementById("logout-button").addEventListener("click", logout);
 
 // WEB-3.1: the settings button opens the preferences, and the dropdown shows the outputs
 document.getElementById("settings-button").addEventListener("click", openPreferences);
-document.getElementById("input-select").addEventListener("change", showOutputs);
