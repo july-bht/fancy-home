@@ -27,20 +27,20 @@ int main() {
         db.addHub("My ugly Red Hub", 2); // will get hub id = 2
         // test add device | STATUS: WORKS!
         std::cout << "Test add devices" << std::endl;
-        db.addDevice("input", 1, "Knapp i stuen"); // will get device id = 1
-        db.addDevice("output", 1, "Lys i stuen"); // will get device id = 2
-        db.addDevice("Output", 1, "Lys i loftet"); // will get device id = 3
-        db.addDevice("output", 2, "Altanlys"); // for hub 2
+        db.addDevice("knap-00001","input", 1, "Knapp i stuen"); // will get device id = 1
+        db.addDevice("lys-00001","output", 1, "Lys i stuen"); // will get device id = 2
+        db.addDevice("lys-00002","output", 1, "Lys i loftet"); // will get device id = 3
+        db.addDevice("lys-00003","output", 2, "Altanlys"); // for hub 2
         // test add preference | STATUS: WORKS!
         std::cout << "Test add preferences" << std::endl;
-        db.appendPreference(1, 2, db.getTimestampNow());
-        db.appendPreference(1, 3, db.getTimestampNow());
+        db.appendPreference("knap-00001", "lys-00001", db.getTimestampNow());
+        db.appendPreference("knap-00001", "lys-00002", db.getTimestampNow());
 
         // test add reading(log) | STATUS: WORKS!
         std::cout << "Test add readings" << std::endl;
-        db.appendReading(2, 1, db.getTimestampNow());
-        db.appendReading(2, 0, db.getTimestampNow());
-        db.appendReading(3, 1, db.getTimestampNow());
+        db.appendReading("lys-00002", 1, db.getTimestampNow());
+        db.appendReading("lys-00002", 0, db.getTimestampNow());
+        db.appendReading("lys-00003", 1, db.getTimestampNow());
     }
 
 }

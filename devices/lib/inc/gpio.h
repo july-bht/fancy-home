@@ -24,7 +24,7 @@ public:
 
     bool isOpen() const;
 
-    // Returnerer 0 eller 1, eller -1 ved fejl
+    // Returns 0 or 1, or -1 on error
     int read();
 
     bool write(int value);

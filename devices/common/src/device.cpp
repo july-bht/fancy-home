@@ -53,7 +53,7 @@ bool Device::sendToHub(uint32_t value)
 
     uint8_t message[ID_FIELD_SIZE + VALUE_FIELD_SIZE];
 
-    // Device ID: deviceId is 15 chars, c_str() adds the '\0' = exactly 16 bytes
+    // The device ID is 15 characters + '\0' = exactly 16 bytes
     std::memcpy(message, deviceId.c_str(), ID_FIELD_SIZE);
 
     // Value in network byte order (big-endian)
@@ -69,7 +69,7 @@ bool Device::bindPort(int port)
 {
     sockaddr_in local{};
     local.sin_family = AF_INET;
-    local.sin_addr.s_addr = htonl(INADDR_ANY); // all interfaces, like the old main.cpp
+    local.sin_addr.s_addr = htonl(INADDR_ANY); // listen on all interfaces
     local.sin_port = htons(port);
 
     return bind(udpSocket, reinterpret_cast<const sockaddr *>(&local), sizeof(local)) == 0;
