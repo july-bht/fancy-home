@@ -41,3 +41,13 @@ std::vector<char> payloadToVector(const EventPayload &payload) {
     std::vector<char> buffer(begin, begin + sizeof(payload));
     return buffer;
 }
+std::vector<char> payloadToVector(const InputPreferencesPayload &payload) {
+    const char* begin = reinterpret_cast<const char*>(&payload);
+    std::vector<char> buffer(begin, begin + sizeof(payload));
+    return buffer;
+}
+std::vector<char> payloadToVector(const OutputPreferencesPayload &payload) {
+    const char* begin = reinterpret_cast<const char*>(&payload);
+    std::vector<char> buffer(begin, begin + sizeof(payload));
+    return buffer;
+}

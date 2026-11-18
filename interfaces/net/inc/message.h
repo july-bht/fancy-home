@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <vector>
+#include "../../../hub/inc/device.h"
 
 enum class CommandType : uint8_t {
     // Hub to server
@@ -10,12 +11,24 @@ enum class CommandType : uint8_t {
     OUTPUT_EVENT = 2,
 
     // Server to Hub
-    SET_PREFERENCES = 11
+    INPUT_PREFERENCES = 11,
+    OUTPUT_PREFERENCES = 12
 };
 
 struct EventPayload {
     char device_id[16];
     uint8_t action;
+};
+
+struct InputPreferencesPayload {
+    char device_id[16];
+    output_device devices[16];
+};
+
+struct OutputPreferencesPayload {
+    char device_id[16];
+    uint32_t activation_time;
+    double value;
 };
 
 // The fixed message-header that get sent
@@ -34,5 +47,7 @@ void receiveHeader(int socket, const MessageHeader &header);
 void receivePayload(int socket, const MessageHeader &header, const std::vector<char> &payload);
 
 std::vector<char> payloadToVector(const EventPayload &payload);
+std::vector<char> payloadToVector(const InputPreferencesPayload &payload);
+std::vector<char> payloadToVector(const OutputPreferencesPayload &payload);
 
 #endif

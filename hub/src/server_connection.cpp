@@ -46,31 +46,98 @@ void serverConnection::listen(device_registry registry) {
 
     int n;
     socklen_t len = sizeof(serv_addr);
-    uint8_t buffer[BUFSIZE]; 
+     
 
     printf("Listening for messages...\n\n");
     while(true) {
-        int n = recvfrom(sockfd, buffer, BUFSIZE, MSG_WAITALL,
-                     (struct sockaddr *)&serv_addr, &len); 
-        
-        // Copying the first 16 bytes of the buffer to deviceid
-        char deviceid[16];
-        strncpy(deviceid, (char*)buffer, sizeof(deviceid) - 2);
-        deviceid[16] = '\0';
-        
-        printf("Received message from server: %s\n", deviceid);
+        uint8_t headerBuffer[BUFSIZE];
+        std::vector<char> payload;
+        MessageHeader header = {};
+        //int n = recvfrom(sockfd, buffer, BUFSIZE, MSG_WAITALL,
+         //            (struct sockaddr *)&serv_addr, &len); 
 
-        // Receiving preference message from the server
-        //const std::vector<char> &payload
-        // std::vector<char> preferences;
-        // strncpy(preferences, buffer[17], sizeof(preferences) - 1);
+        receiveHeader(sockfd, header);
+        if (!isHeaderValid(header)) {
+            printf("Invalid header received. Payload size: %u\n", header.payload_size);
+            continue; // Skip processing this message
+        }
+        receivePayload(sockfd, header, payload);
+
+        try {
+            if (header.command == CommandType::INPUT_PREFERENCE) {
+                InputPreference inputPref = parseInputPreference(header, payload);
+                for (const auto& outputDev : inputPref.output_devices) {
+                    registry.getInputDeviceById(inputPref.deviceID)->addPref(outputDev);
+                }
+            } else if (header.command == CommandType::OUTPUT_PREFERENCE) {
+                OutputPreference outputPref = parseOutputPreference(header, payload);
+                registry.getOutputDeviceById(outputPref.device_id)->addPref(outputPref.activation_time, outputPref.value);
+            } else {
+                printf("Unknown command type received: %d\n", header.command);
+            }
+        } catch (const std::exception& e) {
+            printf("Error processing message: %s\n", e.what());
+        }
         
-        // Print the received preferences
-        // printf("Received preferences: %s\n", );
-
-        // input
-
-        // clear buffer
-        bzero(buffer,sizeof(buffer));
     }  
+}
+
+// Validates the received message header
+bool serverConnection::isHeaderValid(const MessageHeader& header) {
+    return (header.payload_size <= BUFSIZE);
+}
+
+// Function to parse InputPreference from the received message
+InputPreference serverConnection::parseInputPreference(const MessageHeader &header, const std::vector<char> &payload) {
+    if (header.command != CommandType::INPUT_PREFERENCE) {
+        throw std::invalid_argument("Invalid command type for InputPreference");
+    }
+
+    // Check if the payload size is sufficient for InputPreference
+    if (payload.size() < sizeof(InputPreference)) {
+        throw std::runtime_error("Payload size is smaller than expected for InputPreference");
+    }
+    // Create an OutputPreference object and copy the data from the payload
+    InputPreferencesPayload inputPref;
+    std::memcpy(&inputPref, payload.data(), sizeof(InputPreference));
+
+    // Validate the device ID
+    std::size_t length = strnlen(inputPref.device_id, sizeof(inputPref.device_id));
+    if (length == 0 || length == sizeof(inputPref.device_id)) { // Check if the device ID is null-terminated or empty
+        throw std::runtime_error("Device ID is not null-terminated or empty");
+    }   
+    
+
+    return InputPreference{header.command, inputPref.device_id, inputPref.output_devices};
+}
+
+// Function to parse OutputPreference from the received message
+OutputPreference serverConnection::parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload) {
+    // Check if the command type is correct
+    if (header.command != CommandType::OUTPUT_PREFERENCE) {
+        throw std::invalid_argument("Invalid command type for OutputPreference");
+    }
+
+    // Check if the payload size is sufficient for OutputPreference
+    if (payload.size() < sizeof(OutputPreference)) {
+        throw std::runtime_error("Payload size is smaller than expected for OutputPreference");
+    }
+
+    // Create an OutputPreference object and copy the data from the payload
+    OutputPreferencesPayload outputPref;
+    std::memcpy(&outputPref, payload.data(), sizeof(OutputPreference));
+
+    // Validate the device ID
+    std::size_t length = strnlen(outputPref.device_id, sizeof(outputPref.device_id));
+    if (length == 0 || length == sizeof(outputPref.device_id)) { // Check if the device ID is null-terminated or empty
+        throw std::runtime_error("Device ID is not null-terminated or empty");
+    }
+
+    // Validate value
+    if (outputPref.value < 0.0 || outputPref.value > 1.0) {
+        throw std::runtime_error("Value must be between 0.0 and 1.0");
+    }
+
+    // Return the OutputPreference object
+    return OutputPreference{header.command, outputPref.device_id, outputPref.activation_time, outputPref.value};
 }
