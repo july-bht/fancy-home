@@ -3,6 +3,7 @@
 #include <netdb.h> 
 #include <netinet/in.h>
 #include <thread>
+#include "device_registry.h"
 #include "../../interfaces/net/inc/message.h"
 #include "../../config/server_config.h"
 constexpr int BUFSIZE = 1000;
@@ -16,7 +17,7 @@ class serverConnection {
 
         // Function to listen for incoming messages from the server and handle them accordingly
         void connectToServer();
-        void listen(/*const Message& msg*/);
+        void listen(device_registry registry /*const Message& msg*/);
     private:
         int sockfd;
         struct sockaddr_in serv_addr;

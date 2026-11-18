@@ -42,7 +42,7 @@ void serverConnection::connectToServer(/*const Message& msg*/) {
     listenThread = std::thread(&serverConnection::listen, this);
 }
 
-void serverConnection::listen() {
+void serverConnection::listen(device_registry registry) {
 
     int n;
     socklen_t len = sizeof(serv_addr);
@@ -67,6 +67,8 @@ void serverConnection::listen() {
         
         // Print the received preferences
         // printf("Received preferences: %s\n", );
+
+        // input
 
         // clear buffer
         bzero(buffer,sizeof(buffer));
