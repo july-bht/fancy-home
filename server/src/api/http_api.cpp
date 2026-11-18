@@ -1,14 +1,18 @@
 // The HTTP part of the server, built with RESTinio (KNP lesson 10).
 // The handlers live in src/api/. This file only builds the router and starts the server.
 
-#include "../../inc/api/http_api.h"
+#include <iostream> // For std::cout and std::cerr
+#include <memory>   // For std::unique_ptr
 
-#include <iostream>
-#include <memory>
+#include "../../inc/api/api_error.h"    // For errorJson() that creates the shared error format {"error": "..."}
+#include "../../inc/api/http_api.h"     // The public function runHttpServer() is declared in http_api.h
+#include "../../inc/api/http_helpers.h" // For sendJson(), sendError(), tokenFromRequest() and homeFromRequest()
 
-#include "../../inc/api/api_error.h"
-#include "../../inc/api/http_helpers.h"
-#include "../../inc/api/web_files.h"
+// The API files that handle the requests for each address
+#include "../../inc/api/data_api.h"        // API-4: Data from own home
+#include "../../inc/api/login_api.h"       // API-3: login and logout
+#include "../../inc/api/preferences_api.h" // API-5: preferences
+#include "../../inc/api/web_files.h"       // API-2.2: the web page and its files
 
 // Builds the router: which function answers which request
 static std::unique_ptr<router_t> createRouter() {
@@ -16,17 +20,16 @@ static std::unique_ptr<router_t> createRouter() {
   auto router = std::make_unique<router_t>();
 
   // API-2.2: the web page and its files
-  addWebFileRoutes(*router); // API-2.2: the web page and its files
-
-  // API-3: login and logout ...later
-
-  // API-4 and API-5 add their /api/... routes here later
+  addWebFileRoutes(*router);    // API-2.2: the web page and its files
+  addLoginRoutes(*router);      // API-3: login and logout
+  addPreferenceRoutes(*router); // API-5: preferences
+  addDataRoutes(*router);       // API-4: Data from own home
 
   // API-2.3: every other address -> 404 in the shared error format (API-1.2)
   router->non_matched_request_handler([](auto req) {
     return req->create_response(restinio::status_not_found())
         .append_header(restinio::http_field::content_type, "application/json")
-        .set_body(errorJson("Not found"))
+        .set_body(errorJson("Ikke fundet"))
         .done();
   });
   return router;

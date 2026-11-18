@@ -1,13 +1,114 @@
 <!DOCTYPE html>
 <html lang="da">
+
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fancy Home</title>
   <link rel="stylesheet" href="/style.css">
+  <!-- Tailwind CSS for styling(TEMPORARY) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
+
 <body>
-  <h1>Fancy Home</h1>
-  <p id="status">Loading...</p>
+  <header class="bg-slate-500 p-4 flex justify-between items-center">
+    <h1>Fancy Home</h1>
+
+    <!-- WEB-4.1: the menu. Only shown when logged in. -->
+    <nav id="menu" aria-label="Hovedmenu" hidden> <!-- hidden -->
+
+      <button type="button" id="logout-button" class="bg-slate-200">Log ud</button>
+
+      <!-- Opens the preferences in a modal (WEB-3). aria-label is read out, because the icon has no text. -->
+      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer" class="hover:bg-slate-300 bg-amber-200 p-2 rounded"> 
+        instillinger
+      </button>
+
+    </nav>
+  </header>
+
+  <!-- WEB-1.1: the login page. Shown when nobody is logged in. -->
+  <section id="login-view" hidden> <!-- hidden -->
+  <h2>Log ind</h2>
+
+  <form id="login-form">
+    <label for="username">Brugernavn</label>
+    <input id="username" name="username" type="text" autocomplete="username" required>
+
+    <label for="password">Kodeord</label>
+    <!-- type="password" shows the password as dots -->
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+    <button id="login-button" type="submit" class="bg-slate-200">Log ind</button>
+  </form>
+
+  <!-- WEB-1.3: the error message. role="alert" makes screen readers read it out. -->
+  <p id="login-error" class="error" role="alert"></p>
+  </section>
+
+  <!-- WEB-1.2: the overview. Shown after a successful login. -->
+  <section id="overview-view" hidden> <!-- hidden -->
+    <h2>Oversigt</h2>
+    <p>Hjem: <strong id="home-name"></strong></p>
+    <!-- WEB-3.3: "Præferencerne er gemt" after saving -->
+    <p id="overview-message" role="status"></p>
+
+    <!-- WEB-2 adds readings and devices here -->
+
+  </section>
+
+  <!-- WEB-3: the preferences as a modal. <dialog> blocks the page behind it and closes with Esc. -->
+  <dialog id="preferences-dialog" aria-labelledby="preferences-title"
+    class="bg-slate-100 p-10 open:flex open:flex-col m-10 justify-center backdrop:bg-black/20 w-80">
+
+    <!-- dialog header -->
+    <div class="text-center mb-4">
+      <h2 id="preferences-title">Præferencer</h2>
+      <p><!-- how to use the preferences --></p>
+    </div>
+
+    <!-- app.js puts one form per button in here (WEB-3.1) -->
+    <div id="preference-list" class="open:flex  bg-amber-50">
+
+      <!-- The list of output devices (lights and other actuators) -->
+      <div id="output-list" class="opne:flex gap-5 bg-amber-600"></div>
+
+      <!-- select the input device to control the output devices -->
+      <!-- <form class="open:flex  gap-2">
+        <label for="input">Styres af:</label>
+        <select id="input-select" class="bg-slate-200">
+          <option value="">Vælg...</option>
+        </select>
+      </form> -->
+    </div>
+
+    <!-- The buttons to close and save the preferences -->
+    <div class="open:flex gap-50 justify-center mt-4">
+      <button type="button" id="close-preferences" aria-label="Annuller" class="button">Annuller</button>
+      <button type="button" id="save-preferences" aria-label="Gem" class="button">Gem</button>
+    </div>
+
+    <!-- Shown if the preferences cannot be loaded -->
+    <p id="preferences-error" class="error" role="alert"></p>
+  </dialog>
+
+
+
+  <!-- Modal to confirm actions -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-question"
+    class="fixed inset-0 m-auto bg-slate-100 border-10 border-slate-300 p-10 open:flex open:flex-col m-10 justify-center">
+    <p class="text-black text-center text-lg mb-8 ">Er du sikker på at<br> du vil forsætte?</p>
+
+    <div class="open:flex gap-20 justify-center">
+      <!-- Buttons -->
+      <button type="button" id="confirm-no" class="button">Annuller</button>
+      <button type="button" id="confirm-yes" class="button">Forsæt</button>
+    </div>
+    <div id="confirm-toast" class="toast-style">Forsæt var trykket...</div>
+
+  </dialog>
+  <!-- JavaScript for functionality -->
   <script src="/app.js"></script>
 </body>
+
 </html>

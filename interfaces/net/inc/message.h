@@ -30,5 +30,9 @@ static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
 
 
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload);
+void receiveHeader(int socket, const MessageHeader &header);
+void receivePayload(int socket, const MessageHeader &header, const std::vector<char> &payload);
+
+std::vector<char> payloadToVector(const EventPayload &payload);
 
 #endif
