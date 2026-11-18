@@ -10,6 +10,19 @@
 typedef std::basic_string <unsigned char> ustring; //bitchass type fordi c++ sql er IRRITERENDE MED STOR I
 //
 
+bool Database::opendatabase(std::string path) {
+    int rc = sqlite3_open_v2(path.c_str(), &DB, SQLITE_OPEN_READWRITE, nullptr);
+
+    if (rc != SQLITE_OK) {
+        std::cerr << "Cannot open database: " << sqlite3_errmsg(DB) << std::endl;
+        // SQLite still allocates a handle on error, so it must be closed
+        sqlite3_close(DB);
+        return false;
+    }
+    std::cout << "\nSuccessfully opened existing database!" << std::endl;
+    return true;
+}
+
 bool Database::execute_SQL(std::string sqlcommand) {
     // defined locally in function
     char* messaggeError = nullptr;

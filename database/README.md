@@ -18,6 +18,7 @@ Sist redigeret av Emil Østberg, 12/11/2026 kl 13:31
 | Lave nytt hub med tilhørende hjem                    | ✅             | `bool addHub(std::string hub_name, int home_id);`                            |
 | Legge til ny admin for et hjem                       | ✅             | `bool addAdmin(std::string username, std::string password, int home_id);`    |
 | Legge til nye devices for en hub                     | ✅             | `bool addDevice(std::string type, int hub_id, std::string device_name);`     |
+
 ## LES DETTE FØRST!
 Hvis du ikke har lavet en database endnu så skal du køre executable med navn "AddFunctionsTest" så kan du etterfølgene
 køre executable med navn GetFetchOtherFunctionsTest! Der vil gi fejl om du prøver å runne AddFunctionsTest med en eksisterende database.

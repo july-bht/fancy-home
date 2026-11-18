@@ -5,7 +5,7 @@
 
 int main() {
     Database db;
-    if (db.init()) {
+    if (db.opendatabase("../TestingDatabase.db")) {
         std::cout << "Database initialized" << std::endl;
         std::cout << "\n========= TEST SEARCH PREFERENCES FOR ALL DEVICES IN A HOME with home id 1 =========\n";
         // test get preference by hub

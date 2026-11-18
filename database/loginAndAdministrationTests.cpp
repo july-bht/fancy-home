@@ -8,7 +8,7 @@
 
 int main() {
     Database db;
-    if (db.init()) {
+    if (db.opendatabase("../TestingDatabase.db")) {
         std::cout << "Database initialized" << std::endl;
 
             // [ ADDING FUNCTIONS TEST ] Overall status: Works!

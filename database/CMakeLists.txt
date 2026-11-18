@@ -28,6 +28,9 @@ target_link_libraries(DatabaseLib PUBLIC
 )
 
 # 4. Testing executables
+add_executable(CreateTables CreateTables.cpp)
+target_link_libraries(CreateTables PRIVATE Project::Database)
+
 add_executable(LoginAdminsTests loginAndAdministrationTests.cpp)
 target_link_libraries(LoginAdminsTests PRIVATE Project::Database)
 

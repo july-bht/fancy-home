@@ -8,7 +8,7 @@
 
 int main() {
     Database db;
-    if (db.init()) {
+    if (db.opendatabase("../TestingDatabase.db")) {
         std::cout << "Database initialized" << std::endl;
         std::cout << "=== GET TESTS FROM DATABASE === \n\n";
 

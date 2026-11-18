@@ -45,6 +45,7 @@ public:
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
     bool execute_SQL(std::string sqlcommand);
     bool init();
+    bool opendatabase(std::string path);
     void close();
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
 
