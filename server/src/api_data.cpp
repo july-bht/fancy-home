@@ -5,6 +5,8 @@
 #include "../inc/api_data.h"
 
 #include <map>
+#include <cctype>
+#include <string>
 
 namespace {
 
@@ -82,7 +84,8 @@ void savePreference(int homeId, const std::string &input,
 }
 
 // READINGS
-std::vector<Reading> readingsForHome(int homeId, const std::string &from, const std::string &to, int limit) {
+std::vector<Reading> readingsForHome(int homeId, const std::string &from,
+                                     const std::string &to, int limit) {
   std::vector<Reading> result;
   for (const Reading &r : readings[homeId]) {
     // ISO 8601 times can be compared as text: "2026-11-04T07..." <
