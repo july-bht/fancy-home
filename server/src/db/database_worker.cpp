@@ -48,7 +48,7 @@ void DatabaseWorker::handle(const ReadingData &reading) {
   std::string timestamp = db.getTimestampNow(); // Get the current timestamp from the database
 
   // Append the reading to the database and check if it was successful
-  if (!db.apendReading(reading.deviceId, reading.value, timestamp)) {
+  if (!db.appendReading(reading.deviceId, reading.value, timestamp)) {
     std::cerr << "Failed to append reading for device: " << reading.deviceId << std::endl; // Log an error if the append fails
   }
 }

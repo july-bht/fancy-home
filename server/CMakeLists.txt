@@ -13,7 +13,9 @@ add_executable(server
     src/api/token_storage.cpp # API-3.2: token -> home
     src/api/preferences_api.cpp # API-5: preferences
     src/api/data_api.cpp      # API-4: readings and devices
-    src/database_worker.cpp   # SRV-4.3: the only thread that writes to the database
+
+    # The database worker, in src/db/
+    src/db/database_worker.cpp   # SRV-4.3: the only thread that writes to the database
 
     # TEMPORARY: test data, later exchange for the database
     src/api_data.cpp        # Temporary test data, later the database
