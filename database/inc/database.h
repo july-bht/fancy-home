@@ -67,8 +67,8 @@ public:
     bool fetchPreferencesByHome(int hub_id, std::vector<preference>& out);
     bool fetchPreferencesByInput(std::string input_id, std::vector<preference>& out);
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
-    bool fetchAdmin(int home_id, admin& admins);
-    bool login(std::string username, std::string password, int home_id);
+    bool fetchAdmin(std::string username, admin& admins);
+    int login(std::string username, std::string password);
     int getHubIDbyHomeID(int home_id);
 
 

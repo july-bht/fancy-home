@@ -5,6 +5,13 @@
 #include "database.h"
 #include <ctime>
 #include <vector>
+#include <stdio.h>
+#include <sqlite3.h>
+#include <string>
+#include <iostream>
+#include "database.h"
+#include <ctime>
+#include <vector>
 bool Database::addHome(std::string home_name) {
     std::string sql = "INSERT INTO HOMES (home_name) VALUES ('" + home_name + "');";
 
@@ -110,23 +117,23 @@ bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
     return rc == SQLITE_DONE; // false if error true if all good :)
 }
 
-bool Database::fetchAdmin(int home_id, admin& admins) {
+bool Database::fetchAdmin(std::string username, admin& admins) {
     sqlite3_stmt* stmt; // prepared statement object
-    const char* sql = "SELECT admin_id, username, password, home_id FROM ADMINS WHERE home_id = ?;"; // ? is for home_id
+    const char* sql = "SELECT admin_id, username, password, home_id FROM ADMINS WHERE username = ?;"; // ? is for home_id
 
     if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
         std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
         return false;
     }
 
-    sqlite3_bind_int(stmt, 1, home_id); // binds the int home_id to the ? in the prepared statement.
+    sqlite3_bind_text(stmt, 1, username.c_str(),-1,SQLITE_TRANSIENT); // sets the ? stmt as variable // binds the int home_id to the ? in the prepared statement.
     int rc = sqlite3_step(stmt);
     if (rc == SQLITE_ROW) { // if it finds something by the id
         // set struct information
         admins.admin_id = sqlite3_column_int(stmt, 0);
         admins.username = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1)));
         admins.password = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2)));// change to string
-        admins.home_id = home_id; // home id is just home id
+        admins.home_id = sqlite3_column_int(stmt, 3); // home id is just home id
 
         sqlite3_finalize(stmt); // close the execution
         return true; // found
@@ -141,13 +148,14 @@ bool Database::fetchAdmin(int home_id, admin& admins) {
     }
 }
 
-bool Database::login(std::string username, std::string password, int home_id) {
-    admin admin1;
+int Database::login(std::string username, std::string password) {
+    admin tmp {};
     // if no admins initialized
-    if (!fetchAdmin(home_id, admin1)) return false;
-    if (admin1.username == username && admin1.password == password && admin1.home_id == home_id) {
-        return true;
+    if (!fetchAdmin(username, tmp)) return -1;
+    if (tmp.username == username && tmp.password == password) {
+        return tmp.home_id;
     }
     // if no matching username with right passwd and home id
-    return false;
+    std::cerr << "\nNo username with that password!";
+    return -1;
 }
