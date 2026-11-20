@@ -1,6 +1,6 @@
 #include "../inc/message.h"
 #include <sys/socket.h>
-
+#include <cstring>
 
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload) {
     // Send the message header
@@ -44,10 +44,15 @@ std::vector<char> payloadToVector(const EventPayload &payload) {
 std::vector<char> payloadToVector(const InputPreferencesPayload &payload) {
     const char* begin = reinterpret_cast<const char*>(&payload);
     std::vector<char> buffer(begin, begin + sizeof(payload));
+    //std::vector<char> buffer(sizeof(payload));
+    //std::memcpy(buffer.data(), &payload, sizeof(payload));
     return buffer;
 }
 std::vector<char> payloadToVector(const OutputPreferencesPayload &payload) {
-    const char* begin = reinterpret_cast<const char*>(&payload);
-    std::vector<char> buffer(begin, begin + sizeof(payload));
+   // const char* begin = reinterpret_cast<const char*>(&payload);
+    //std::vector<char> buffer(begin, begin + sizeof(payload));
+
+    std::vector<char> buffer(sizeof(payload));
+    std::memcpy(buffer.data(), &payload, sizeof(payload));
     return buffer;
 }

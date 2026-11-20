@@ -11,9 +11,7 @@ constexpr int BUFSIZE = 1000;
 struct InputPreference {
     CommandType header;
     std::string deviceID;
-    output_device devices[16];
-
-    
+    output_device devices[16];    
 };
 
 struct OutputPreference {
@@ -30,9 +28,14 @@ class serverConnection {
         serverConnection(device_registry& registry);
         ~serverConnection();
 
+        device_registry getRegistry();
+
         // Function to listen for incoming messages from the server and handle them accordingly
         void connectToServer();
         void listen( /*const Message& msg*/);
+        //husk at gøre dem private efter test
+        InputPreference parseInputPreference(const MessageHeader &header, const std::vector<char> &payload);
+        OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
     private:
         device_registry& registry_;
         int sockfd;
@@ -40,8 +43,7 @@ class serverConnection {
         struct hostent *server;
         std::thread listenThread;
         bool isHeaderValid(const MessageHeader& header);
-        InputPreference parseInputPreference(const MessageHeader &header, const std::vector<char> &payload);
-        OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
+        
         // std::thread sendThread;
 };
 

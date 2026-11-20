@@ -86,6 +86,10 @@ void serverConnection::listen() {
     }  
 }
 
+device_registry serverConnection::getRegistry() {
+    return registry_;
+}
+
 // Validates the received message header
 bool serverConnection::isHeaderValid(const MessageHeader& header) {
     return (header.payload_size <= BUFSIZE);
@@ -98,21 +102,23 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     }
 
     // Check if the payload size is sufficient for InputPreference
-    if (payload.size() < sizeof(InputPreference)) {
+    if (payload.size() < sizeof(InputPreferencesPayload)) {
+        std::cout << payload.size() << "\n" << sizeof(InputPreference) << "\n";
         throw std::runtime_error("Payload size is smaller than expected for InputPreference");
     }
     // Create an InputPreference object and copy the data from the payload
-    InputPreferencesPayload inputPref  = {};
-    std::memcpy(&inputPref, payload.data(), sizeof(InputPreference));
-    
+   
+    InputPreferencesPayload inputPref;
+    std::memcpy(&inputPref, payload.data(), sizeof(InputPreferencesPayload));
+
     // Validate the device ID
     std::size_t length = strnlen(inputPref.device_id, sizeof(inputPref.device_id));
     if (length == 0 || length == sizeof(inputPref.device_id)) { // Check if the device ID is null-terminated or empty
         throw std::runtime_error("Device ID is not null-terminated or empty");
-    }   
+    }
     
 
-    return InputPreference{header.command, inputPref.device_id, inputPref.devices};
+    return InputPreference{header.command, inputPref.device_id, {inputPref.devices[0], inputPref.devices[1]} /*inputPref.devices*/};
 }
 
 // Function to parse OutputPreference from the received message
@@ -123,13 +129,14 @@ OutputPreference serverConnection::parseOutputPreference(const MessageHeader &he
     }
 
     // Check if the payload size is sufficient for OutputPreference
-    if (payload.size() < sizeof(OutputPreference)) {
+    if (payload.size() < sizeof(OutputPreferencesPayload)) {
         throw std::runtime_error("Payload size is smaller than expected for OutputPreference");
     }
 
     // Create an OutputPreference object and copy the data from the payload
-    OutputPreferencesPayload outputPref  = {};
-    std::memcpy(&outputPref, payload.data(), sizeof(OutputPreference));
+    OutputPreferencesPayload outputPref;
+    std::memcpy(&outputPref, payload.data(), sizeof(OutputPreferencesPayload));
+
 
     // Validate the device ID
     std::size_t length = strnlen(outputPref.device_id, sizeof(outputPref.device_id));

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <vector>
 #include "../../../hub/inc/device.h"
+#include <memory>
 
 enum class CommandType : uint8_t {
     // Hub to server
@@ -27,7 +28,6 @@ struct InputPreferencesPayload {
 };
 
 struct OutputPreferencesPayload {
-    OutputPreferencesPayload() = default; 
     char device_id[16];
     uint32_t activation_time;
     double value;
@@ -51,5 +51,5 @@ void receivePayload(int socket, const MessageHeader &header, const std::vector<c
 std::vector<char> payloadToVector(const EventPayload &payload);
 std::vector<char> payloadToVector(const InputPreferencesPayload &payload);
 std::vector<char> payloadToVector(const OutputPreferencesPayload &payload);
-
+ 
 #endif
