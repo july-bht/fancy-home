@@ -43,6 +43,7 @@ private:
   std::thread worker;                              // The database thread
 
 public:
+  // CONSTRUCTOR & DESTRUCTOR
   explicit DatabaseWorker(Database &db); // Constructor that takes a reference to a Database object
   ~DatabaseWorker();                     // Destructor that stops the database thread and joins it
 
