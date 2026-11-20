@@ -8,6 +8,7 @@
 #include <sys/socket.h>
 #include <cstring>
 #include <cinttypes>
+#include <utility>
 
 serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
     server = gethostbyname("100.88.31.94"); // MC's IP RPi
@@ -101,9 +102,9 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
         throw std::runtime_error("Payload size is smaller than expected for InputPreference");
     }
     // Create an InputPreference object and copy the data from the payload
-    InputPreferencesPayload inputPref;
+    InputPreferencesPayload inputPref  = {};
     std::memcpy(&inputPref, payload.data(), sizeof(InputPreference));
-
+    
     // Validate the device ID
     std::size_t length = strnlen(inputPref.device_id, sizeof(inputPref.device_id));
     if (length == 0 || length == sizeof(inputPref.device_id)) { // Check if the device ID is null-terminated or empty
@@ -127,7 +128,7 @@ OutputPreference serverConnection::parseOutputPreference(const MessageHeader &he
     }
 
     // Create an OutputPreference object and copy the data from the payload
-    OutputPreferencesPayload outputPref;
+    OutputPreferencesPayload outputPref  = {};
     std::memcpy(&outputPref, payload.data(), sizeof(OutputPreference));
 
     // Validate the device ID

@@ -13,6 +13,7 @@ struct InputPreference {
     std::string deviceID;
     output_device devices[16];
 
+    
 };
 
 struct OutputPreference {

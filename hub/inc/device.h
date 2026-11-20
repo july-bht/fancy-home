@@ -12,12 +12,14 @@ class device {
 
 class output_device : public device {
      struct preferences {
+        preferences() = default;
         int activationTime;
-        double value; //procent af brug, eks 0.7 -> 70% lys styrke for en lys sensor
+        double value; // procent of usage, e.g., 0.7 -> 70% light intensity for a light sensor
         std::string timestamp;
     };
 
     public:
+        output_device() = default;
         output_device(std::string id);
         void addPref(int aT, double val);
         preferences getPref();

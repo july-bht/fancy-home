@@ -21,11 +21,13 @@ struct EventPayload {
 };
 
 struct InputPreferencesPayload {
+    InputPreferencesPayload() = default;
     char device_id[16];
     output_device devices[16];
 };
 
 struct OutputPreferencesPayload {
+    OutputPreferencesPayload() = default; 
     char device_id[16];
     uint32_t activation_time;
     double value;
