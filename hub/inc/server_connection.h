@@ -12,12 +12,13 @@ struct InputPreference {
     CommandType header;
     std::string deviceID;
     output_device devices[16];
+
 };
 
 struct OutputPreference {
     CommandType header;
     std::string deviceID;
-    int activationTime;
+    uint32_t activationTime;
     double value;
 };
 
@@ -25,18 +26,19 @@ class serverConnection {
 
     public:
         //Constructor
-        serverConnection();
+        serverConnection(device_registry& registry);
         ~serverConnection();
 
         // Function to listen for incoming messages from the server and handle them accordingly
         void connectToServer();
-        void listen(device_registry registry /*const Message& msg*/);
+        void listen( /*const Message& msg*/);
     private:
+        device_registry& registry_;
         int sockfd;
         struct sockaddr_in serv_addr;
         struct hostent *server;
         std::thread listenThread;
-        bool isHeaderValid();
+        bool isHeaderValid(const MessageHeader& header);
         InputPreference parseInputPreference(const MessageHeader &header, const std::vector<char> &payload);
         OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
         // std::thread sendThread;

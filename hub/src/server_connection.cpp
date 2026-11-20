@@ -1,14 +1,15 @@
 #include "../inc/server_connection.h"
+#include "../../interfaces/net/inc/message.h"
 #include <iostream>
 #include <fstream>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
 #include <sys/socket.h>
-#include <string.h>
+#include <cstring>
 #include <cinttypes>
 
-serverConnection::serverConnection() {
+serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
     server = gethostbyname("100.88.31.94"); // MC's IP RPi
 }
 
@@ -21,9 +22,10 @@ serverConnection::~serverConnection() {
 
 // Listens for incoming messages from the server and handles them accordingly
 
-void serverConnection::connectToServer(/*const Message& msg*/) {
+void serverConnection::connectToServer() {
     printf("Starting hub...\n");  
     
+    // Create a socket point
     sockfd = socket(AF_INET, SOCK_STREAM, 0);
     if (sockfd < 0) 
         printf("ERROR opening socket");
@@ -39,10 +41,11 @@ void serverConnection::connectToServer(/*const Message& msg*/) {
     if (connect(sockfd,(struct sockaddr *) &serv_addr,sizeof(serv_addr)) < 0) 
         printf("ERROR connecting");      
 
+    // Start listening for messages in a separate thread
     listenThread = std::thread(&serverConnection::listen, this);
 }
 
-void serverConnection::listen(device_registry registry) {
+void serverConnection::listen() {
 
     int n;
     socklen_t len = sizeof(serv_addr);
@@ -64,14 +67,14 @@ void serverConnection::listen(device_registry registry) {
         receivePayload(sockfd, header, payload);
 
         try {
-            if (header.command == CommandType::INPUT_PREFERENCE) {
+            if (header.command == CommandType::INPUT_PREFERENCES) {
                 InputPreference inputPref = parseInputPreference(header, payload);
-                for (const auto& outputDev : inputPref.output_devices) {
-                    registry.getInputDeviceById(inputPref.deviceID)->addPref(outputDev);
+                for (auto& outputDev : inputPref.devices) {
+                    registry_.getInputDeviceById(inputPref.deviceID)->addPref(outputDev);
                 }
-            } else if (header.command == CommandType::OUTPUT_PREFERENCE) {
+            } else if (header.command == CommandType::OUTPUT_PREFERENCES) {
                 OutputPreference outputPref = parseOutputPreference(header, payload);
-                registry.getOutputDeviceById(outputPref.device_id)->addPref(outputPref.activation_time, outputPref.value);
+                registry_.getOutputDeviceById(outputPref.deviceID)->addPref(outputPref.activationTime, outputPref.value);
             } else {
                 printf("Unknown command type received: %d\n", header.command);
             }
@@ -89,7 +92,7 @@ bool serverConnection::isHeaderValid(const MessageHeader& header) {
 
 // Function to parse InputPreference from the received message
 InputPreference serverConnection::parseInputPreference(const MessageHeader &header, const std::vector<char> &payload) {
-    if (header.command != CommandType::INPUT_PREFERENCE) {
+    if (header.command != CommandType::INPUT_PREFERENCES) {
         throw std::invalid_argument("Invalid command type for InputPreference");
     }
 
@@ -97,7 +100,7 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     if (payload.size() < sizeof(InputPreference)) {
         throw std::runtime_error("Payload size is smaller than expected for InputPreference");
     }
-    // Create an OutputPreference object and copy the data from the payload
+    // Create an InputPreference object and copy the data from the payload
     InputPreferencesPayload inputPref;
     std::memcpy(&inputPref, payload.data(), sizeof(InputPreference));
 
@@ -108,13 +111,13 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     }   
     
 
-    return InputPreference{header.command, inputPref.device_id, inputPref.output_devices};
+    return InputPreference{header.command, inputPref.device_id, inputPref.devices};
 }
 
 // Function to parse OutputPreference from the received message
 OutputPreference serverConnection::parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload) {
     // Check if the command type is correct
-    if (header.command != CommandType::OUTPUT_PREFERENCE) {
+    if (header.command != CommandType::OUTPUT_PREFERENCES) {
         throw std::invalid_argument("Invalid command type for OutputPreference");
     }
 
