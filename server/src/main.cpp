@@ -8,6 +8,7 @@
 #include "../../config/web_server_config.h"
 
 // Server files
+#include "../inc/hub_reader.h" // SRV-1.3
 #include "../inc/tcp_server.h"
 
 // API files
@@ -58,7 +59,9 @@ int main() {
       continue;
     }
 
-    close(hubSocket);
+    // Handle the hub connection 
+    handleHubData(hubSocket, database);
+    close(hubSocket); // Close the hub socket after handling the data
   }
 
   httpThread.join(); // Wait for the HTTP server thread to finish (it won't, but it's good practice)
