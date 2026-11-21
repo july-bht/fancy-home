@@ -57,9 +57,7 @@ void serverConnection::listen() {
         uint8_t headerBuffer[BUFSIZE];
         std::vector<char> payload;
         MessageHeader header = {};
-        //int n = recvfrom(sockfd, buffer, BUFSIZE, MSG_WAITALL,
-         //            (struct sockaddr *)&serv_addr, &len); 
-
+     
         receiveHeader(sockfd, header);
         if (!isHeaderValid(header)) {
             printf("Invalid header received. Payload size: %u\n", header.payload_size);
@@ -70,8 +68,11 @@ void serverConnection::listen() {
         try {
             if (header.command == CommandType::INPUT_PREFERENCES) {
                 InputPreference inputPref = parseInputPreference(header, payload);
-                for (auto& outputDev : inputPref.devices) {
-                    registry_.getInputDeviceById(inputPref.deviceID)->addPref(outputDev);
+               for (int i = 0; i < inputPref.count; i++) {
+                    auto outputDev = inputPref.output_device_ids[i];
+                    std::cout << "current id:" << outputDev << "\n";
+                    auto output_device_id = registry_.getOutputDeviceById(outputDev);
+                    registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
                 }
             } else if (header.command == CommandType::OUTPUT_PREFERENCES) {
                 OutputPreference outputPref = parseOutputPreference(header, payload);
@@ -86,6 +87,10 @@ void serverConnection::listen() {
     }  
 }
 
+device_registry serverConnection::getRegistry() {
+    return registry_;
+}
+
 // Validates the received message header
 bool serverConnection::isHeaderValid(const MessageHeader& header) {
     return (header.payload_size <= BUFSIZE);
@@ -98,21 +103,59 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     }
 
     // Check if the payload size is sufficient for InputPreference
-    if (payload.size() < sizeof(InputPreference)) {
-        throw std::runtime_error("Payload size is smaller than expected for InputPreference");
+    if (payload.size() > sizeof(InputPreferencesPayload)) {
+        std::cout << "payload.size(): " << payload.size() << "\n";
+        std::cout << "InputPreferencesPayload: " << sizeof(InputPreferencesPayload) << "\n";
+        throw std::runtime_error("Payload size is too big");
     }
     // Create an InputPreference object and copy the data from the payload
-    InputPreferencesPayload inputPref  = {};
-    std::memcpy(&inputPref, payload.data(), sizeof(InputPreference));
-    
+    std::cout << "payload.size(): " << payload.size() << "\n";
+    InputPreferencesPayload inputPref;
+
+    std::string recreateId(payload.begin(), payload.begin()+15);
+
+    //recreate id
+    for (int i = 0; i < 15; i++) {
+       inputPref.device_id[i] = recreateId[i];
+    }
+
+    // get amount of valid output ids
+    auto count = (payload.back() - '0');
+    std::cout << "count: " << count << "\n";
+
+    // recreate ouput ids
+    int current = 0;
+    int end = 0;
+
+    for (int i = 0; i < count; i++) {
+        current += 15;
+
+        // if amount of output_device ids is a 2 digit number,
+        // then make sure not to add "count" number to output_ids
+        if (count > 9) {
+            ((current+15) > (payload.size()-1)) ? end = (current+15-2) : end = (current+15); 
+        } else {
+             ((current+15) > (payload.size()-1)) ? end = (current+15-1) : end = (current+15); 
+        }
+        
+        std::string recreating(payload.begin()+current, payload.begin()+end);
+        
+        std::cout << "recreation: " << recreating << "\n";
+        inputPref.output_device_ids[i] = recreating;
+
+        std::cout << "output devices: " << inputPref.output_device_ids[i] << std::endl;
+    }
+
+  
+    std::cout << "DEVICE ID: " << inputPref.device_id << "\n";
+
     // Validate the device ID
     std::size_t length = strnlen(inputPref.device_id, sizeof(inputPref.device_id));
     if (length == 0 || length == sizeof(inputPref.device_id)) { // Check if the device ID is null-terminated or empty
         throw std::runtime_error("Device ID is not null-terminated or empty");
-    }   
-    
+    }
 
-    return InputPreference{header.command, inputPref.device_id, inputPref.devices};
+    return InputPreference{header.command, inputPref.device_id, inputPref.output_device_ids, count};
 }
 
 // Function to parse OutputPreference from the received message
@@ -123,13 +166,14 @@ OutputPreference serverConnection::parseOutputPreference(const MessageHeader &he
     }
 
     // Check if the payload size is sufficient for OutputPreference
-    if (payload.size() < sizeof(OutputPreference)) {
+    if (payload.size() < sizeof(OutputPreferencesPayload)) {
         throw std::runtime_error("Payload size is smaller than expected for OutputPreference");
     }
 
     // Create an OutputPreference object and copy the data from the payload
-    OutputPreferencesPayload outputPref  = {};
-    std::memcpy(&outputPref, payload.data(), sizeof(OutputPreference));
+    OutputPreferencesPayload outputPref;
+    std::memcpy(&outputPref, payload.data(), sizeof(OutputPreferencesPayload));
+
 
     // Validate the device ID
     std::size_t length = strnlen(outputPref.device_id, sizeof(outputPref.device_id));

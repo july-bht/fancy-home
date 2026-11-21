@@ -6,8 +6,12 @@ std::string device::getId() {
     return id_;
 }
 
+
 input_device::input_device(std::string id) : device(id) {};
 output_device::output_device(std::string id) : device(id) {};
+
+input_device::input_device() : device("") {};
+output_device::output_device() : device("") {};
 
 void output_device::addPref(int aT, double val) {
     if (aT < 0) {

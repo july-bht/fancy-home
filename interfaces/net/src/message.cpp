@@ -1,7 +1,8 @@
 #include "../inc/message.h"
 #include <sys/socket.h>
-
-
+#include <cstring>
+#include <iostream>
+#include <iterator>
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload) {
     // Send the message header
     ssize_t bytes_sent = send(socket, &header, sizeof(header), 0);
@@ -41,13 +42,46 @@ std::vector<char> payloadToVector(const EventPayload &payload) {
     std::vector<char> buffer(begin, begin + sizeof(payload));
     return buffer;
 }
-std::vector<char> payloadToVector(const InputPreferencesPayload &payload) {
-    const char* begin = reinterpret_cast<const char*>(&payload);
-    std::vector<char> buffer(begin, begin + sizeof(payload));
+std::vector<char> payloadToVector(const InputPreferencesPayload& payload) {
+    //const char* begin = reinterpret_cast<const char*>(&payload.device_id);
+    //std::vector<char> buffer(begin, begin + sizeof(payload));
+
+
+    // put device_id into char vector
+    //const char* begin = reinterpret_cast<const char*>(&payload.device_id);
+
+    std::string device_id = payload.device_id;
+
+    std::vector<char> buffer;
+    buffer.insert(buffer.end(), device_id.begin(), device_id.end());
+
+    for (int i = 0; i < payload.count; i++) {
+        buffer.insert(buffer.end(), std::begin(payload.output_device_ids[i]), std::end(payload.output_device_ids[i]));
+    }
+
+    std::cout << "size before count: " << buffer.size() << "\n";
+    std::cout << "count: " << payload.count << "\n";
+    buffer.push_back('0' + payload.count);
+
+    //buffer.push_back(static_cast<char>(payload.count));
+
+    std::cout << "size after count: " << buffer.size() << "\n";
+
+
+    // skriv devices ind i char vector
+    //const char* begin_devices = reinterpret_cast<const char*>(&payload.devices);
+
+    //buffer.insert(buffer.end(), begin_devices, begin_devices + sizeof(device));
+    
+    std::cout << "\nconversion from payload to char vector success \n";
+
     return buffer;
 }
 std::vector<char> payloadToVector(const OutputPreferencesPayload &payload) {
     const char* begin = reinterpret_cast<const char*>(&payload);
     std::vector<char> buffer(begin, begin + sizeof(payload));
+
+    //std::vector<char> buffer(sizeof(payload));
+    //std::memcpy(buffer.data(), &payload, sizeof(payload));
     return buffer;
 }

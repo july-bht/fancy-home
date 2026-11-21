@@ -4,6 +4,9 @@
 #include <cstdint>
 #include <vector>
 #include "../../../hub/inc/device.h"
+#include <algorithm>
+#include <cstring>
+#include <iostream>
 
 enum class CommandType : uint8_t {
     // Hub to server
@@ -21,16 +24,28 @@ struct EventPayload {
 };
 
 struct InputPreferencesPayload {
-    InputPreferencesPayload() = default;
     char device_id[16];
-    output_device devices[16];
+    std::string output_device_ids[16];
+    int count = 0;
+
+    InputPreferencesPayload() {};
+    
+    void addDevice(const std::string& id) {
+        if (id.size() == 15) {
+            std::cout << "id recieved \n";
+            output_device_ids[count] = id;
+            count++;   
+        } else {
+            std::cout << "error id either too large or too small \n";
+        }
+    }
 };
 
 struct OutputPreferencesPayload {
-    OutputPreferencesPayload() = default; 
     char device_id[16];
     uint32_t activation_time;
     double value;
+    OutputPreferencesPayload() {};
 };
 
 // The fixed message-header that get sent
@@ -49,7 +64,7 @@ void receiveHeader(int socket, const MessageHeader &header);
 void receivePayload(int socket, const MessageHeader &header, const std::vector<char> &payload);
 
 std::vector<char> payloadToVector(const EventPayload &payload);
-std::vector<char> payloadToVector(const InputPreferencesPayload &payload);
+std::vector<char> payloadToVector(const InputPreferencesPayload& payload);
 std::vector<char> payloadToVector(const OutputPreferencesPayload &payload);
-
+ 
 #endif
