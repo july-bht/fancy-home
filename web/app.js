@@ -341,8 +341,6 @@ async function loadPreferences() {
     showOutputs();
 }
 
-
-
 // ---------- WEB-3.2: save the preferences ----------
 
 // True if two lists have the same outputs, in any order
@@ -366,33 +364,7 @@ function onSavePressed() {
         closeDialog("preferences-dialog");
         return;
     }
-    askConfirm(savePreferences);
-}
-
-// ---------- WEB-3.2: save the preferences ----------
-
-// True if two lists have the same outputs, in any order
-function sameOutputs(a, b) {
-    if (a.length !== b.length) {
-        return false;
-    }
-    return a.every(output => b.includes(output));
-}
-
-// The buttons whose outputs the user has changed, but not saved yet
-function changedButtons() {
-    return Object.keys(draftPreferences).filter(
-        button => !sameOutputs(draftPreferences[button], savedPreferences[button])
-    );
-}
-
-// "Gem": nothing changed -> just close. Otherwise ask "Er du sikker?" first.
-function onSavePressed() {
-    if (changedButtons().length === 0) {
-        closeDialog("preferences-dialog");
-        return;
-    }
-    askConfirm(savePreferences);
+    askForConfirmation(savePreferences);
 }
 
 // Sends every changed button to the server: one PUT per button (API-5.2)
