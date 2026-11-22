@@ -7,14 +7,22 @@
 #include <string>
 #include <vector>
 
+// Forward declarations to avoid including the full headers
+class Database;       // database/inc/database.h
+class DatabaseWorker; // server/inc/db/database_worker.h
+
+// Must be called once in main(), before the HTTP server starts.
+// Reads go straight to the database. Writes go through the database thread
+void connectApiToDatabase(Database &db, DatabaseWorker &worker);
+
 // The name of a home, e.g. "Bobs apartment" (DB-2.1)
 std::string homeName(int homeId);
 
 //=====================DEVICES=====================
 // A device defined in a home, e.g. a button or a light (DB-1.1)
 struct Device {
-  std::string deviceId;  // e.g. "light-1"
-  std::string type;      // "input" or "output"
+  std::string deviceId; // e.g. "light-1"
+  std::string type;     // "input" or "output"
 };
 
 // A vector of all devices in one home (DB-2.4)
@@ -22,10 +30,10 @@ std::vector<Device> devicesForHome(int homeId);
 //================================================
 
 //=====================PREFERENCES=====================
-// A preference 
+// A preference
 struct Preference {
-  std::string input;                 // the button, e.g. "button-1"
-  std::vector<std::string> outputs;  // the lights it controls
+  std::string input;                // the button, e.g. "button-1"
+  std::vector<std::string> outputs; // the lights it controls
 };
 
 // All button -> lights links in one home (DB-4.2)
@@ -37,11 +45,11 @@ void savePreference(int homeId, const std::string &input, const std::vector<std:
 //================================================
 
 //=====================READINGS=====================
-// A reading from a device 
+// A reading from a device
 struct Reading {
-  std::string deviceId;   // e.g. "button-1"
-  double value;           // button: 1 = pressed. light: 1 = on, 0 = off
-  std::string timestamp;  // ISO 8601, e.g. "2026-11-04T07:30:12"
+  std::string deviceId;  // e.g. "button-1"
+  double value;          // button: 1 = pressed. light: 1 = on, 0 = off
+  std::string timestamp; // ISO 8601, e.g. "2026-11-04T07:30:12"
 };
 
 // The newest readings from one home, newest first, at most `limit` (DB-3.2).

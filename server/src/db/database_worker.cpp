@@ -1,4 +1,4 @@
-#include "../../inc/db/database_worker.h"
+#include "inc/db/database_worker.h"
 
 #include <iostream>
 
@@ -56,4 +56,19 @@ void DatabaseWorker::handle(const ReadingData &reading) {
 // Handle a stop data message (StopData from database.h)
 void DatabaseWorker::handle(const StopData &stop) {
   running = false; // Set the running flag to false to stop the database thread
+}
+
+// Push a new preference into the queue
+void DatabaseWorker::addPreference(const std::string &input, const std::vector<std::string> &outputs) {
+  queue.push(DatabaseMessage{PreferenceData{input, outputs}});
+}
+
+// Handle a preference message: replace the button's lights in the database (DB-4.1)
+void DatabaseWorker::handle(const PreferenceData &preference) {
+  std::string timestamp = db.getTimestampNow(); // Get the current timestamp from the database
+
+  // Replace the preferences in the database and check if it was successful
+  if (!db.replacePreferences(preference.input, preference.outputs, timestamp)) {
+    std::cerr << "Failed to save preference for device: " << preference.input << std::endl;
+  }
 }
