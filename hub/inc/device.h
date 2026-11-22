@@ -1,25 +1,40 @@
+#include <vector>
 #include <string>
+#pragma once
 
-class Device
-{
-
-public:
-    Device(int id, std::string name, int at, int val);
-    virtual void setValue(int newValue); // light sensitivity, brightness etc..
-private:
-    int device_id;
-    std::string device_name;
-    int activationTime;
-    int value;
+class device {
+    public:
+        device(std::string id);
+        std::string getId();
+    private:
+        std::string id_;
 };
 
-// 
+class output_device : public device {
+     struct preferences {
+        int activationTime;
+        double value; //procent af brug, eks 0.7 -> 70% lys styrke for en lys sensor
+        std::string timestamp;
+    };
 
-
-/*
-struct Device
-{
-    int device_id;
-    std::string device_name;
+    public:
+        output_device(std::string id);
+        void addPref(int aT, double val);
+        preferences getPref();
+        
+    private:
+        preferences pref_;
 };
-*/
+
+class input_device : public device {
+    struct preferences {
+            std::vector<output_device*> output_devices;
+            std::string timestamp;
+    };
+    public:
+        input_device(std::string id);
+        void addPref(output_device& outDev);
+        preferences getPref();
+    private:
+        preferences pref_;
+};

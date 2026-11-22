@@ -1,13 +1,35 @@
-cmake_minimum_required(VERSION 3.15...4.11)
+# Builds the server program
+add_executable(server
 
-project(server VERSION 1.0
-               DESCRIPTION "Project 3 - Server"
-               LANGUAGES CXX)
+    # The server
+    src/main.cpp
+    src/tcp_server.cpp
 
+    # The API handlers, in src/api/
+    src/api/http_api.cpp      # API-2 to API-5: the router
+    src/api/http_helpers.cpp  # Shared helpers: sendJson, sendError, token
+    src/api/web_files.cpp     # API-2.2: the web page's files
+    src/api/login_api.cpp     # API-3: login and logout
+    src/api/token_storage.cpp # API-3.2: token -> home
+    src/api/preferences_api.cpp # API-5: preferences
+    src/api/data_api.cpp      # API-4: readings and devices
 
-set(CMAKE_CXX_FLAGS "-Wall")
-set(CMAKE_CXX_STANDARD 11)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/build/bin")
+    # TEMPORARY: test data, later exchange for the database
+    src/api_data.cpp        # Temporary test data, later the database
+)
 
-add_subdirectory(src)
+# std::thread needs the thread library
+find_package(Threads REQUIRED)
+
+# RESTinio: the HTTP library from KNP lesson 10. It needs fmt, so we find fmt first.
+find_package(fmt REQUIRED)
+find_package(restinio REQUIRED)
+
+# nlohmann/json: reads and writes JSON
+find_package(nlohmann_json REQUIRED) # we need this because RESTinio uses it for JSON responses
+
+# Link the libraries to the server program
+target_link_libraries(server PRIVATE
+    Threads::Threads
+    restinio::restinio
+    nlohmann_json::nlohmann_json)
