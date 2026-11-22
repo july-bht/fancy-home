@@ -4,6 +4,8 @@ add_executable(server
     # The server
     src/main.cpp
     src/tcp_server.cpp
+    src/message_check.cpp # SRV-1.2: checks one message from a hub
+    src/hub_reader.cpp    # SRV-1.3: reads messages from a hub
 
     # The API handlers, in src/api/
     src/api/http_api.cpp      # API-2 to API-5: the router
