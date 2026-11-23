@@ -1,21 +1,33 @@
 #include "../inc/server_connection.h"
 #include "../../interfaces/net/inc/message.h"
+#include "../inc/device_registry.h"
 #include <iostream>
+#include <arpa/inet.h>
 #include <fstream>
 #include <stdio.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <cstring>
 #include <cinttypes>
 #include <utility>
+#include <chrono>
+#include <typeinfo>
 
 serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
-    server = gethostbyname("100.88.31.94"); // MC's IP RPi
+    //server = gethostbyname("100.88.31.94"); // MC's IP RPi
+    server = gethostbyname("100.82.2.7");
 }
 
+
 serverConnection::~serverConnection() {
-    close(sockfd);
+    std::cout << "DESTRUCTOR called, sockfd is closed \n";
+
+    if(sockfd != -1) {
+        close(sockfd);
+        sockfd = -1;
+    }
     if (listenThread.joinable()) { // check Hvis thread er aktiv
         listenThread.join();
     }
@@ -23,66 +35,92 @@ serverConnection::~serverConnection() {
 
 // Listens for incoming messages from the server and handles them accordingly
 
+void serverConnection::manageRespond() {
+      
+}
+
 void serverConnection::connectToServer() {
     printf("Starting hub...\n");  
     
-    // Create a socket point
-    sockfd = socket(AF_INET, SOCK_STREAM, 0);
-    if (sockfd < 0) 
-        printf("ERROR opening socket");
+    // Create a socket point    
 
-    printf("Connecting to server...\n\n");
+    this->sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sockfd < 0) {
+        printf("ERROR opening socket");
+    } else {
+        printf("socket created SUCCESSFULLY\n");
+    }
+
+ 
     
-    bzero((char *) &serv_addr, sizeof(serv_addr));
+    memset(&serv_addr, 0, sizeof(serv_addr));
+
     serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(config::SERVER_PORT); //hub og server skal være på samme port for at det virker
+   
+    std::memcpy(&serv_addr.sin_addr.s_addr, server->h_addr, server->h_length);
+    // bcopy((char *)server->h_addr_list[0], (char *)&serv_addr.sin_addr.s_addr, server->h_length);
     
-    bcopy((char *)server->h_addr_list[0], (char *)&serv_addr.sin_addr.s_addr, server->h_length);
-    
-    serv_addr.sin_port = htons(config::HUB_PORT);
-    if (connect(sockfd,(struct sockaddr *) &serv_addr,sizeof(serv_addr)) < 0) 
-        printf("ERROR connecting");      
+    printf("Connecting to server...\n");
+    if (connect(this->sockfd,(struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
+        printf("ERROR connecting");
+        close(this->sockfd);
+        return; 
+    } else {
+        printf("connection established SUCCESSFULLY\n");
+    }
+             
 
     // Start listening for messages in a separate thread
+    //sendThread = std::thread(&serverConnection::manageRespond, this);
     listenThread = std::thread(&serverConnection::listen, this);
 }
 
 void serverConnection::listen() {
 
-    int n;
-    socklen_t len = sizeof(serv_addr);
-     
-
     printf("Listening for messages...\n\n");
-    while(true) {
-        uint8_t headerBuffer[BUFSIZE];
-        std::vector<char> payload;
+    int i = 0;
+    while(i == 0) {
+        std::cout << "inside while loop\n";
         MessageHeader header = {};
-        //int n = recvfrom(sockfd, buffer, BUFSIZE, MSG_WAITALL,
-         //            (struct sockaddr *)&serv_addr, &len); 
+        std::vector<char> payload;
+        
+        // headersize = 8
+        receiveHeader(this->sockfd, header);
 
-        receiveHeader(sockfd, header);
         if (!isHeaderValid(header)) {
             printf("Invalid header received. Payload size: %u\n", header.payload_size);
             continue; // Skip processing this message
         }
-        receivePayload(sockfd, header, payload);
+        payload.resize(header.payload_size);
+        receivePayload(this->sockfd, header, payload);
+
+        std::cout << "payload data: " << payload.data() << std::endl;
 
         try {
             if (header.command == CommandType::INPUT_PREFERENCES) {
-                InputPreference inputPref = parseInputPreference(header, payload);
-                for (auto& outputDev : inputPref.devices) {
-                    registry_.getInputDeviceById(inputPref.deviceID)->addPref(outputDev);
-                }
+                std::cout << "header command == INPUT_PREFERENCES \n";
+                const InputPreference inputPref = parseInputPreference(header, payload);
+                //std::cout << inputPref.output_devices_ids[0] << "\n";
+
+                for (const auto& id : inputPref.output_devices_ids) {
+                    std::cout << "Output id received: " << id << "\n";
+                    auto output_device_id = registry_.getOutputDeviceById(id);
+                    registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
+                    std::cout << "size: " << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size() << "\n";
+                } 
             } else if (header.command == CommandType::OUTPUT_PREFERENCES) {
+                std::cout << "header command == OUTPUT_PREFERENCES \n";
                 OutputPreference outputPref = parseOutputPreference(header, payload);
                 registry_.getOutputDeviceById(outputPref.deviceID)->addPref(outputPref.activationTime, outputPref.value);
             } else {
                 printf("Unknown command type received: %d\n", header.command);
+                return;
             }
         } catch (const std::exception& e) {
             printf("Error processing message: %s\n", e.what());
         }
-        
+        i++;        
     }  
 }
 
@@ -96,29 +134,62 @@ bool serverConnection::isHeaderValid(const MessageHeader& header) {
 }
 
 // Function to parse InputPreference from the received message
-InputPreference serverConnection::parseInputPreference(const MessageHeader &header, const std::vector<char> &payload) {
+InputPreference serverConnection::parseInputPreference(const MessageHeader &header, std::vector<char> &payload) {
     if (header.command != CommandType::INPUT_PREFERENCES) {
         throw std::invalid_argument("Invalid command type for InputPreference");
     }
 
     // Check if the payload size is sufficient for InputPreference
-    if (payload.size() < sizeof(InputPreferencesPayload)) {
-        std::cout << payload.size() << "\n" << sizeof(InputPreference) << "\n";
-        throw std::runtime_error("Payload size is smaller than expected for InputPreference");
+
+    // === Jules outcommented =================
+    // if (payload.size() > sizeof(InputPreferencesPayload)) {
+    //     std::cout << "payload.size(): " << payload.size() << "\n";
+    //     std::cout << "InputPreferencesPayload: " << sizeof(InputPreferencesPayload) << "\n";
+    //     throw std::runtime_error("Payload size is too big");
+    // }
+    // ======================
+
+
+    // Check if the payload size is valid for InputPreference
+    constexpr size_t idSize = 16;
+    if (payload.size() < idSize || (payload.size() - idSize) % idSize != 0) {
+        throw std::runtime_error("Payload size is not valid for InputPreference");
     }
+
+
     // Create an InputPreference object and copy the data from the payload
-   
+       std::cout << "payload data: " << payload.data() << "\n";
     InputPreferencesPayload inputPref;
-    std::memcpy(&inputPref, payload.data(), sizeof(InputPreferencesPayload));
+
+    //data gets corrputed because you cant use memcpy on std::string and vectors
+    //std::memcpy(&inputPref, payload.data(), payload.size()); 
+    std::memcpy(inputPref.device_id, payload.data(), idSize); // Copy the device ID from the payload
+    for (std::size_t offset = idSize; offset + idSize <= payload.size(); offset += idSize){
+        const char* outputId = payload.data() + offset; // Pointer to the current output device ID in the payload
+        const std::size_t length = strnlen(outputId, idSize); // Get the length of the output device ID, ensuring it's null-terminated
+        
+        // Only add the output device ID if it's not empty
+        if(length != 0){
+            inputPref.output_device_ids.emplace_back(outputId, length); // Copy each output device ID from the payload
+        }
+    }
+    
+
+    std::cout << "device_id after memcpy: " << inputPref.device_id << "\n";
+    std::cout << "payload data: " << payload.data() << "\n";
+    std::cout << "payload size: " << payload.size() << "\n";
+    std::cout << "inputPref size: " << sizeof(inputPref) << "\n";
+
 
     // Validate the device ID
     std::size_t length = strnlen(inputPref.device_id, sizeof(inputPref.device_id));
     if (length == 0 || length == sizeof(inputPref.device_id)) { // Check if the device ID is null-terminated or empty
         throw std::runtime_error("Device ID is not null-terminated or empty");
     }
-    
 
-    return InputPreference{header.command, inputPref.device_id, {inputPref.devices[0], inputPref.devices[1]} /*inputPref.devices*/};
+    std::cout << "right before Input Prefrence construction \n";
+    
+    return {header.command, inputPref.device_id, inputPref.output_device_ids};
 }
 
 // Function to parse OutputPreference from the received message

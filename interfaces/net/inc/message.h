@@ -4,7 +4,9 @@
 #include <cstdint>
 #include <vector>
 #include "../../../hub/inc/device.h"
-#include <memory>
+#include <algorithm>
+#include <cstring>
+#include <iostream>
 
 enum class CommandType : uint8_t {
     // Hub to server
@@ -22,15 +24,27 @@ struct EventPayload {
 };
 
 struct InputPreferencesPayload {
-    InputPreferencesPayload() = default;
     char device_id[16];
-    output_device devices[16];
+    std::vector<std::string> output_device_ids;
+    // char output_device_ids[16][16]; // char array of char arrays for 16 bytes, because memcpy  doesnt seem work with vector of strings
+
+    InputPreferencesPayload() {};
+    
+    void addDevice(const std::string& id) {
+        if (id.size() == 15) {
+            std::cout << "id recieved \n";
+            output_device_ids.push_back(id);
+        } else {
+            std::cout << "error id either too large or too small \n";
+        }
+    }
 };
 
 struct OutputPreferencesPayload {
     char device_id[16];
     uint32_t activation_time;
     double value;
+    OutputPreferencesPayload() {};
 };
 
 // The fixed message-header that get sent
@@ -43,13 +57,12 @@ struct MessageHeader {
 static_assert(sizeof(MessageHeader) == 8, "MessageHeader must be 8 bytes");
 static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
 
-
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload);
 void receiveHeader(int socket, const MessageHeader &header);
-void receivePayload(int socket, const MessageHeader &header, const std::vector<char> &payload);
+void receivePayload(int socket, const MessageHeader &header, std::vector<char> &payload);
 
 std::vector<char> payloadToVector(const EventPayload &payload);
-std::vector<char> payloadToVector(const InputPreferencesPayload &payload);
+std::vector<char> payloadToVector(const InputPreferencesPayload& payload);
 std::vector<char> payloadToVector(const OutputPreferencesPayload &payload);
  
 #endif

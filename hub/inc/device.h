@@ -12,9 +12,8 @@ class device {
 
 class output_device : public device {
      struct preferences {
-        //preferences() = default;
-        int activationTime;
-        double value; // procent of usage, e.g., 0.7 -> 70% light intensity for a light sensor
+        int activationTime{};
+        double value{}; // procent of usage, e.g., 0.7 -> 70% light intensity for a light sensor
         std::string timestamp;
     };
 
