@@ -119,3 +119,24 @@ bool Database::fetchPreferencesByInput(std::string input_id, std::vector<prefere
     sqlite3_finalize(stmt); // close the execution
     return rc == SQLITE_DONE; // false if error true if all good :)
 }
+
+bool Database::deletePreference(int pref_id) {
+    sqlite3_stmt* stmt; // prepared statement object
+    const char* sql = "DELETE FROM PREFERENCES WHERE pref_id = ?; "; // ? is for input id
+    if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
+        std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
+        return false;
+    }
+    sqlite3_bind_int(stmt, 1, pref_id); // sets the ? stmt as variable
+    int rc = sqlite3_step(stmt);
+    if (rc != SQLITE_DONE) {
+        std::cerr << "Failed to execute statement: " << sqlite3_errmsg(DB) << std::endl;
+    }
+    if (sqlite3_changes(DB) == 0) {
+        std::cerr << "Preference ID " << pref_id << " does not exist." << std::endl;
+        return false;
+    }
+
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_DONE;
+}

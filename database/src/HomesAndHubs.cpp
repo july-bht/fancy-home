@@ -117,6 +117,34 @@ bool Database::fetchDevicesByHomeID(int home_id, std::vector<device>& out) {
     return rc == SQLITE_DONE; // false if error true if all good :)
 }
 
+std::string Database::getHomeName(int home_id) {
+    sqlite3_stmt* stmt; // prepared statement object
+
+    const char* sql = "SELECT home_name FROM HOMES WHERE home_id = ?;";
+    if (sqlite3_prepare_v2(DB, sql, -1, &stmt, nullptr) != SQLITE_OK) { // prepare statement same as exec but better!
+        std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(DB) << std::endl;
+        return "Error";
+    }
+    sqlite3_bind_int(stmt, 1, home_id); // binds the int home id to the ? in the prepared statement.
+    int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) { // if it finds something by the id
+        std::string home_name = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0)));
+
+        sqlite3_finalize(stmt); // close the execution
+        return home_name; // found
+    }
+    else if (rc == SQLITE_DONE) { // didnt find element
+        sqlite3_finalize(stmt); // close the execution
+        return "Error not home by that name"; // not found :(
+    }
+    else {
+        sqlite3_finalize(stmt); // close the execution
+        return "Other SQL Error"; // some other error, note that it will be printed in the console
+    }
+
+}
+
+
 bool Database::fetchAdmin(std::string username, admin& admins) {
     sqlite3_stmt* stmt; // prepared statement object
     const char* sql = "SELECT admin_id, username, password, home_id FROM ADMINS WHERE username = ?;"; // ? is for home_id
