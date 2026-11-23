@@ -16,13 +16,14 @@
 #include <typeinfo>
 
 serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
-    //server = gethostbyname("100.88.31.94"); // MC's IP RPi
-    server = gethostbyname("100.82.2.7");
+    server = gethostbyname("100.88.31.94"); // MC's IP RPi
+    //server = gethostbyname("100.82.2.7");
 }
 
 
 serverConnection::~serverConnection() {
     std::cout << "DESTRUCTOR called, sockfd is closed \n";
+    running = false;
 
     if(sockfd != -1) {
         close(sockfd);
@@ -39,6 +40,10 @@ void serverConnection::manageRespond() {
       
 }
 
+bool serverConnection::getRunning() {
+    return running;
+}
+
 void serverConnection::connectToServer() {
     printf("Starting hub...\n");  
     
@@ -51,8 +56,6 @@ void serverConnection::connectToServer() {
         printf("socket created SUCCESSFULLY\n");
     }
 
- 
-    
     memset(&serv_addr, 0, sizeof(serv_addr));
 
     serv_addr.sin_family = AF_INET;
@@ -74,53 +77,65 @@ void serverConnection::connectToServer() {
     // Start listening for messages in a separate thread
     //sendThread = std::thread(&serverConnection::manageRespond, this);
     listenThread = std::thread(&serverConnection::listen, this);
+
+    listenThread.join();
+
 }
 
 void serverConnection::listen() {
 
     printf("Listening for messages...\n\n");
-    int i = 0;
-    while(i == 0) {
-        std::cout << "inside while loop\n";
+
+    while(running) {
+
+        // std::cout << "inside while loop\n";
         MessageHeader header = {};
         std::vector<char> payload;
+        bool headerIsReceived = false;
+
+        // Check if socket is still valid
+        if (sockfd < 0) {            
+            std::cout << "Socket error \n";
+            std::cout << "sockfd = " << sockfd << "\n";
+            return;   
+        }
         
         // headersize = 8
-        receiveHeader(this->sockfd, header);
+        headerIsReceived = receiveHeader(this->sockfd, header); // FEJL
 
         if (!isHeaderValid(header)) {
             printf("Invalid header received. Payload size: %u\n", header.payload_size);
             continue; // Skip processing this message
         }
-        payload.resize(header.payload_size);
-        receivePayload(this->sockfd, header, payload);
 
-        std::cout << "payload data: " << payload.data() << std::endl;
+        if (headerIsReceived) {
+            payload.resize(header.payload_size);
+            receivePayload(this->sockfd, header, payload);
 
-        try {
-            if (header.command == CommandType::INPUT_PREFERENCES) {
-                std::cout << "header command == INPUT_PREFERENCES \n";
-                const InputPreference inputPref = parseInputPreference(header, payload);
-                //std::cout << inputPref.output_devices_ids[0] << "\n";
+            std::cout << "payload data: " << payload.data() << std::endl;
 
-                for (const auto& id : inputPref.output_devices_ids) {
-                    std::cout << "Output id received: " << id << "\n";
-                    auto output_device_id = registry_.getOutputDeviceById(id);
-                    registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
-                    std::cout << "size: " << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size() << "\n";
-                } 
-            } else if (header.command == CommandType::OUTPUT_PREFERENCES) {
-                std::cout << "header command == OUTPUT_PREFERENCES \n";
-                OutputPreference outputPref = parseOutputPreference(header, payload);
-                registry_.getOutputDeviceById(outputPref.deviceID)->addPref(outputPref.activationTime, outputPref.value);
-            } else {
-                printf("Unknown command type received: %d\n", header.command);
-                return;
+            try {
+                if (header.command == CommandType::INPUT_PREFERENCES) {
+                    std::cout << "header command == INPUT_PREFERENCES \n";
+                    const InputPreference inputPref = parseInputPreference(header, payload);
+  
+                    for (const auto& id : inputPref.output_devices_ids) {
+                        std::cout << "Output id received: " << id << "\n";
+                        auto output_device_id = registry_.getOutputDeviceById(id);
+                        registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
+                        std::cout << "size: " << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size() << "\n";
+                    } 
+                } else if (header.command == CommandType::OUTPUT_PREFERENCES) {
+                    std::cout << "header command == OUTPUT_PREFERENCES \n";
+                    OutputPreference outputPref = parseOutputPreference(header, payload);
+                    registry_.getOutputDeviceById(outputPref.deviceID)->addPref(outputPref.activationTime, outputPref.value);
+                } else {
+                    printf("Unknown command type received: %d\n", header.command);
+                }
+            } catch (const std::exception& e) {
+                printf("Error processing message: %s\n", e.what());
             }
-        } catch (const std::exception& e) {
-            printf("Error processing message: %s\n", e.what());
         }
-        i++;        
     }  
 }
 
@@ -149,7 +164,7 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     // }
     // ======================
 
-
+    
     // Check if the payload size is valid for InputPreference
     constexpr size_t idSize = 16;
     if (payload.size() < idSize || (payload.size() - idSize) % idSize != 0) {

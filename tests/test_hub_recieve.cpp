@@ -58,7 +58,7 @@ int main() {
     }
 
     // results from the process
-    
+     
     std::cout << o_one.getId() << "\n"; // VIrker
     std::cout << o_one.getPref().activationTime << "\n"; // Virker
     std::cout << o_one.getPref().value << "\n"; // Virker

@@ -23,23 +23,24 @@ void sendMessage(int socket, const MessageHeader &header, const std::vector<char
     }
 }
 
-void receiveHeader(int socket, const MessageHeader &header) {
+bool receiveHeader(int socket, const MessageHeader &header) {
     // Receive the message header
     ssize_t bytes_received = recv(socket, (void*)&header, sizeof(header), 0);
-    std::cout << "header bytes: " << bytes_received << "\n";
     if(bytes_received < 0) {
         perror("recv()");
+        return false;
     }
 
     if (bytes_received != sizeof(header)) {
-        // Handle error
-        std::cout << "error \n";
-        return;
+        return false;
     }
+    std::cout << "header bytes: " << bytes_received << "\n";
+    return true;
 }
 
 void receivePayload(int socket, const MessageHeader &header, std::vector<char> &payload) {
     // Receive the payload
+    std::cout << "payload size RECEIVED:" << payload.size() << "\n";
     ssize_t received = 0;
         ssize_t bytes_received = recv(socket, payload.data(), header.payload_size, 0);
         std::cout << "payload bytes: " << bytes_received << "\n";
@@ -47,10 +48,9 @@ void receivePayload(int socket, const MessageHeader &header, std::vector<char> &
 
         
         if (bytes_received == -1) {
-            std::cerr << "recv error: " << strerror(errno)
-              << " (" << errno << ")\n";
-     
-            }
+            std::cout << "error \n";
+            return;
+        }
    
     
     

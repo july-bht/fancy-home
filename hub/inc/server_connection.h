@@ -54,6 +54,7 @@ class serverConnection {
         void connectToServer();
         void listen( /*const Message& msg*/);
         void manageRespond();
+        bool getRunning();
         //husk at gøre dem private efter test
         InputPreference parseInputPreference(const MessageHeader &header, std::vector<char> &payload);
         OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
@@ -65,7 +66,8 @@ class serverConnection {
         std::thread listenThread;
         bool isHeaderValid(const MessageHeader& header);
         std::thread sendThread;
-        bool turn{false};
+        //bool turn{false};
+        std::atomic<bool> running{true};
         std::condition_variable cv;
         std::mutex mut;
 };
