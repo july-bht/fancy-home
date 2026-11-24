@@ -12,7 +12,6 @@ function showLogin() {
     document.getElementById("overview-view").hidden = true; // true
     document.getElementById("username").focus();
     document.getElementById("menu").hidden = true; // true
-
 }
 
 // Shows the overview with the name of the home (WEB-1.2)
@@ -130,9 +129,6 @@ async function logout() {
 }
 
 
-
-
-
 // ---------- Modals ----------
 
 // Closes a <dialog> if it is open
@@ -181,13 +177,13 @@ if (confirmBtn) {
 
 
 // Toast function - TEST
-function toast() {
-    var x = document.getElementById('confirm-toast');
+// function toast() {
+//     var x = document.getElementById('confirm-toast');
 
-    x.classList.add("show");
+//     x.classList.add("show");
 
-    setTimeout(function () { x.classList.remove("show"); }, 3000);
-}
+//     setTimeout(function () { x.classList.remove("show"); }, 3000);
+// }
 
 // ---------- WEB-3: preferences ----------
 
