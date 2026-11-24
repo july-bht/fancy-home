@@ -1,7 +1,10 @@
+#ifndef DEVICE_REGISTRY_H
+#define DEVICE_REGISTRY_H
+
 #include "device.h"
 #include <vector>
 
-#pragma once
+
 
 class device_registry {
     public:
@@ -14,3 +17,5 @@ class device_registry {
         std::vector<input_device*> input_devices_;
         std::vector<output_device*> output_devices_; 
 };
+
+#endif
