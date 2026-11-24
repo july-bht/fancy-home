@@ -6,6 +6,7 @@
 
 enum class CommandType : uint8_t {
     // Hub to server
+    HUB_STARTUP = 0,
     INPUT_EVENT = 1,
     OUTPUT_EVENT = 2,
 
