@@ -44,8 +44,13 @@ int main() {
         else {
             std::cout << "No preferences found for target device" << std::endl;
         }
-
-
+        std::cout << "\n ========= TEST DELETE PREFERENCE #2 (might fail if already ran) ========= \n";
+        if (db.deletePreference(2)) {
+            std::cout << "\nSuccessfully deleted preference";
+        }
+        else {
+            std::cout << "\nCould not delete preference, does a preference with that id exist?";
+        }
 
 
         std::cout << "\n\n== All tests done ==" << std::endl;

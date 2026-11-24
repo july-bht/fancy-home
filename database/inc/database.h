@@ -57,7 +57,7 @@ public:
     bool addDevice(std::string device_id, std::string type, int hub_id, std::string device_name);
     bool appendReading(std::string device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
     bool appendPreference(std::string input_id, std::string output_id, std::string timestamp); // add NEW preference
-
+    bool deletePreference(int pref_id);
 
     // div helper functions:
     std::string getTimestampNow();
@@ -67,9 +67,10 @@ public:
     bool fetchPreferencesByHome(int hub_id, std::vector<preference>& out);
     bool fetchPreferencesByInput(std::string input_id, std::vector<preference>& out);
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
-    bool fetchAdmin(int home_id, admin& admins);
-    bool login(std::string username, std::string password, int home_id);
+    bool fetchAdmin(std::string username, admin& admins);
+    int login(std::string username, std::string password);
     int getHubIDbyHomeID(int home_id);
+    std::string getHomeName(int home_id);
 
 
 
