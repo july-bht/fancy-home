@@ -8,6 +8,7 @@
 #include "../../config/server_config.h"
 #include <atomic>
 #include <mutex>
+#include <iostream>
 #include <condition_variable>
 
 // The buffer size for receiving messages from the server
@@ -21,18 +22,7 @@ struct InputPreference {
 
     
     // Constructor to initialize the InputPreference struct with a command type, device ID, and a vector of output device IDs
-    InputPreference(CommandType header_, std::string deviceID_, std::vector<std::string> devices) {
-        header = header_;
-        std::cout << "copy header success \n";
-        deviceID = deviceID_;
-        std::cout << "copy id success \n";
-
-        for(auto& test :  devices) {
-            output_devices_ids.push_back(test);
-        }
-
-        std::cout << "copy array success (InputPreference) \n";
-    }
+    InputPreference(CommandType header_, std::string deviceID_, std::vector<std::string> devices);
     
    
 };

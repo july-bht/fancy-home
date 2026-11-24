@@ -15,6 +15,21 @@
 #include <chrono>
 #include <typeinfo>
 
+// Constructor for the InputPreference class, initializes the command type, device ID, and output device IDs
+InputPreference::InputPreference(CommandType header_, std::string deviceID_, std::vector<std::string> devices) {
+    header = header_;
+    //std::cout << "copy header success \n";
+    deviceID = deviceID_;
+   // std::cout << "copy id success \n";
+
+    for(auto& device :  devices) {
+        output_devices_ids.push_back(device);
+    }
+
+     //std::cout << "copy array success (InputPreference) \n";
+}
+
+
 // Constructor for the serverConnection class, initializes the device registry and sets up the server address
 serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
     server = gethostbyname("100.88.31.94"); // MC's IP RPi
@@ -63,7 +78,6 @@ void serverConnection::connectToServer() {
     serv_addr.sin_port = htons(config::SERVER_PORT); //hub og server skal være på samme port for at det virker
    
     std::memcpy(&serv_addr.sin_addr.s_addr, server->h_addr, server->h_length);
-    // bcopy((char *)server->h_addr_list[0], (char *)&serv_addr.sin_addr.s_addr, server->h_length);
     
     printf("Connecting to server...\n");
     if (connect(this->sockfd,(struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
@@ -136,6 +150,7 @@ void serverConnection::listen() {
                     registry_.getOutputDeviceById(outputPref.deviceID)->addPref(outputPref.activationTime, outputPref.value);
                 } else {
                     printf("Unknown command type received: %d\n", header.command);
+                    throw std::runtime_error("Unknown command type received");
                 }
             } catch (const std::exception& e) {
                 printf("Error processing message: %s\n", e.what());
@@ -170,8 +185,7 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     // Create an InputPreference object and copy the data from the payload
        std::cout << "payload data: " << payload.data() << "\n";
     InputPreferencesPayload inputPref;
-
-    //data gets corrputed because you cant use memcpy on std::string and vectors
+   
     std::memcpy(inputPref.device_id, payload.data(), idSize); // Copy the device ID from the payload
     for (std::size_t offset = idSize; offset + idSize <= payload.size(); offset += idSize){
         const char* outputId = payload.data() + offset; // Pointer to the current output device ID in the payload
@@ -184,10 +198,10 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     }
     
     // Debugging output to verify the copied data
-    std::cout << "device_id after memcpy: " << inputPref.device_id << "\n";
-    std::cout << "payload data: " << payload.data() << "\n";
-    std::cout << "payload size: " << payload.size() << "\n";
-    std::cout << "inputPref size: " << sizeof(inputPref) << "\n";
+    // std::cout << "device_id after memcpy: " << inputPref.device_id << "\n";
+    // std::cout << "payload data: " << payload.data() << "\n";
+    // std::cout << "payload size: " << payload.size() << "\n";
+    // std::cout << "inputPref size: " << sizeof(inputPref) << "\n";
 
 
     // Validate the device ID

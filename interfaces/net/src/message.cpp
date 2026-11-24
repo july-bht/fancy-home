@@ -1,11 +1,17 @@
 #include "../inc/message.h"
 #include <sys/socket.h>
-#include <fcntl.h>
 #include <cstring>
 #include <iostream>
-#include <iterator>
-#include <cstddef>
-#include <cerrno> // Include errno for error handling
+#include <algorithm>
+
+void InputPreferencesPayload::addDevice(const std::string& id) {
+    if (id.size() == 15) {
+        std::cout << "id recieved \n";
+            output_device_ids.push_back(id);
+    } else {
+            std::cout << "error id either too large or too small \n";
+    }
+}
 
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload) {
     // Send the message header
@@ -31,33 +37,39 @@ bool receiveHeader(int socket, const MessageHeader &header) {
         return false;
     }
 
+    std::cout << "header bytes received: " << bytes_received << "\n";
+
     if (bytes_received != sizeof(header)) {
+        std::cout << "error: didnt recieve enough bytes \n";
         return false;
     }
-    std::cout << "header bytes: " << bytes_received << "\n";
+
+    
     return true;
 }
 
 void receivePayload(int socket, const MessageHeader &header, std::vector<char> &payload) {
     // Receive the payload
-    std::cout << "payload size RECEIVED:" << payload.size() << "\n";
-    ssize_t received = 0;
-        ssize_t bytes_received = recv(socket, payload.data(), header.payload_size, 0);
-        std::cout << "payload bytes: " << bytes_received << "\n";
-        received += bytes_received;
+    //std::cout << "payload size RECEIVED:" << payload.size() << "\n";
 
+        // Bytes received from recv() is stored in bytes_received
+        ssize_t bytes_received = recv(socket, payload.data(), header.payload_size, 0);
+
+        // Check for errors in receiving the payload
+        if (bytes_received < 0) {
+            perror("recv()");
+            return;
+        }    
         
-        if (bytes_received == -1) {
-            std::cout << "error \n";
+        std::cout << "payload bytes received: " << bytes_received << "\n";
+
+
+        // Check if the number of bytes received matches the expected payload size
+        if (bytes_received != static_cast<ssize_t>(header.payload_size)) {
+            std::cout << "error: didnt receive enough bytes \n";
             return;
         }
-   
-    
-    
-    //     if (bytes_received != static_cast<ssize_t>(header.payload_size)) {
-        // Handle error
-     //   return;
-   // }
+        
 }
 
 std::vector<char> payloadToVector(const EventPayload &payload) {

@@ -1,10 +1,11 @@
+#ifndef DEVICE_REGISTRY_H
+#define DEVICE_REGISTRY_H
+
 #include "device.h"
 #include <vector>
 
-#pragma once
 
-// The device registry class is responsible for keeping track of all the devices that are connected to the hub. 
-// It allows for adding new devices, retrieving devices by their ID, and listing all devices.
+
 class device_registry {
     public:
         void addInputDevice(input_device* dev);
@@ -16,3 +17,5 @@ class device_registry {
         std::vector<input_device*> input_devices_;
         std::vector<output_device*> output_devices_; 
 };
+
+#endif

@@ -3,7 +3,7 @@
 #include "../hub/inc/server_connection.h"
 #include "../hub/inc/device_registry.h"
 #include "../interfaces/net/inc/message.h"
-#include <memory>
+#include <cstring>
 
 int main() {
 
@@ -36,9 +36,9 @@ int main() {
    payload_o.value = 0.5;
  
     // Server creates the header and converts the payload to a char vector
-    const MessageHeader header_o{CommandType::OUTPUT_PREFERENCES, sizeof(payload_o)};
+   
     std::vector<char> payloadVector_o = payloadToVector(payload_o);
-
+    const MessageHeader header_o{CommandType::OUTPUT_PREFERENCES, static_cast<std::uint32_t>(payloadVector_o.size())};
      // send message with header and payload over tcp with sendMessage()
      // hub recieves header and payload recvfrom()
      // Hub handles header and payload recieveHeader() recievePayload()
@@ -78,9 +78,8 @@ int main() {
     }
 
 
-    
-    const MessageHeader header_i{CommandType::INPUT_PREFERENCES, sizeof(payload_i)};
     std::vector<char> payloadVector_i = payloadToVector(payload_i);
+    const MessageHeader header_i{CommandType::INPUT_PREFERENCES, static_cast<std::uint32_t>(payloadVector_i.size())};
 
     try {
         if (header_i.command == CommandType::INPUT_PREFERENCES) {

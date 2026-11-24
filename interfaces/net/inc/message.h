@@ -3,10 +3,7 @@
 
 #include <cstdint>
 #include <vector>
-#include "../../../hub/inc/device.h"
-#include <algorithm>
-#include <cstring>
-#include <iostream>
+#include <string>
 
 // The command types for the messages
 enum class CommandType : uint8_t {
@@ -32,14 +29,7 @@ struct InputPreferencesPayload {
 
     InputPreferencesPayload() {};
     
-    void addDevice(const std::string& id) {
-        if (id.size() == 15) {
-            std::cout << "id recieved \n";
-            output_device_ids.push_back(id);
-        } else {
-            std::cout << "error id either too large or too small \n";
-        }
-    }
+    void addDevice(const std::string& id);
 };
 
 // The payload for an output preferences message

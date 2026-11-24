@@ -1,6 +1,9 @@
+#ifndef DEVICE_H
+#define DEVICE_H
+
 #include <vector>
 #include <string>
-#pragma once
+
 
 // The device class represents a generic device with an ID. It serves as a base class for input and output devices.
 class device {
@@ -43,3 +46,5 @@ class input_device : public device {
     private:
         preferences pref_;
 };
+
+#endif
