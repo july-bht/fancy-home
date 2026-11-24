@@ -1,7 +1,7 @@
 // Server side implementation of UDP client-server model
 #include "../inc/udp_listener.h"
-#include "device.h"
-#include "device_registry.h"
+#include "../inc/device.h"
+#include "../inc/device_registry.h"
 #include <bits/stdc++.h>
 #include <unistd.h>
 #include <iostream>
