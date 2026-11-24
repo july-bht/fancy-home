@@ -108,13 +108,13 @@ void UdpListener::run()
         {
             if (device_id.rfind("TEMP", 0) == 0 || device_id.rfind("BUTT", 0) == 0)
             {
-                input_device* new_input_device = new input_device(device_id);
-                device_registry_.addInputDevice(new_input_device);
+                input_device new_input_device{device_id};
+                device_registry_.addInputDevice(&new_input_device);
             }
             else if (device_id.rfind("LGHT", 0) == 0 || device_id.rfind("DISP", 0) == 0)
             {
-                output_device* new_output_device = new output_device(device_id);
-                device_registry_.addOutputDevice(new_output_device);
+                output_device new_output_device{device_id};
+                device_registry_.addOutputDevice(&new_output_device);
             }
         }
 

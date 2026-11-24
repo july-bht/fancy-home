@@ -1,5 +1,6 @@
 #include <arpa/inet.h>
 
+
 #include <array>
 #include <cassert>
 #include <cstdint>
@@ -11,7 +12,7 @@ int main()
     constexpr std::size_t value_size = 2;
     constexpr std::size_t packet_size = id_size + value_size;
 
-    const char id[] = "input-device-001";
+    const char id[] = "";
     const uint16_t expected_value = 513;
     const uint16_t network_value = htons(expected_value);
 
