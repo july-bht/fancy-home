@@ -1,8 +1,11 @@
 set(INC ../inc)
 
 # Here is where you put the source files
-set(SRC 
+set(SRC
     main.cpp
+    udp_listener.cpp      
+    device.cpp            
+    device_registry.cpp   
 )
 
 add_executable(hub ${SRC})
