@@ -9,15 +9,18 @@
 #include <atomic>
 #include <mutex>
 #include <condition_variable>
+
+// The buffer size for receiving messages from the server
 constexpr int BUFSIZE = 1000;
 
+// The server connection class handles the connection to the server, including sending and receiving messages, and managing the device registry.
 struct InputPreference {
     CommandType header;
     std::string deviceID;
     std::vector<std::string> output_devices_ids;
 
-    //InputPreference() {};
     
+    // Constructor to initialize the InputPreference struct with a command type, device ID, and a vector of output device IDs
     InputPreference(CommandType header_, std::string deviceID_, std::vector<std::string> devices) {
         header = header_;
         std::cout << "copy header success \n";
@@ -34,6 +37,7 @@ struct InputPreference {
    
 };
 
+// The OutputPreference struct represents the output preferences for a device, including the command type, device ID, activation time, and value.
 struct OutputPreference {
     CommandType header;
     std::string deviceID;
@@ -41,6 +45,7 @@ struct OutputPreference {
     double value;
 };
 
+// The serverConnection class manages the connection to the server, including sending and receiving messages, and managing the device registry.
 class serverConnection {
 
     public:
@@ -50,12 +55,12 @@ class serverConnection {
 
         device_registry getRegistry();
 
-        // Function to listen for incoming messoutput_device_ids[16]ages from the server and handle them accordingly
+        // Connects to the server using the specified host and port from the server_config.h file
         void connectToServer();
-        void listen( /*const Message& msg*/);
+        void listen();
         void manageRespond();
         bool getRunning();
-        //husk at gøre dem private efter test
+        
         InputPreference parseInputPreference(const MessageHeader &header, std::vector<char> &payload);
         OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
     private:

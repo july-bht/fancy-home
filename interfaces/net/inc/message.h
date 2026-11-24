@@ -8,6 +8,7 @@
 #include <cstring>
 #include <iostream>
 
+// The command types for the messages
 enum class CommandType : uint8_t {
     // Hub to server
     INPUT_EVENT = 1,
@@ -18,15 +19,16 @@ enum class CommandType : uint8_t {
     OUTPUT_PREFERENCES = 12
 };
 
+// The payload for an input event message
 struct EventPayload {
     char device_id[16];
     uint8_t action;
 };
 
+// The payload for an input preferences message
 struct InputPreferencesPayload {
     char device_id[16];
     std::vector<std::string> output_device_ids;
-    // char output_device_ids[16][16]; // char array of char arrays for 16 bytes, because memcpy  doesnt seem work with vector of strings
 
     InputPreferencesPayload() {};
     
@@ -40,6 +42,7 @@ struct InputPreferencesPayload {
     }
 };
 
+// The payload for an output preferences message
 struct OutputPreferencesPayload {
     char device_id[16];
     uint32_t activation_time;

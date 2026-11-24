@@ -7,8 +7,10 @@
 #include <iostream>
 #include <atomic>
 
+// Global atomic variable to control the running state of the server connection
 std::atomic<bool> running = true;
 
+// Function to print the output preferences of devices in the registry
 void printOuputPrefs(device_registry& registry) {
     while (running) {
         // Live data from registry
@@ -25,19 +27,21 @@ void printOuputPrefs(device_registry& registry) {
         } else {
             std::cout << "no output device connected \n";
         }
-        //std::cout << "no output devices yet \n";
+        
 
         std::this_thread::sleep_for(std::chrono::milliseconds(500));    
     }
      std::cout << "stopped \n";
 }
 
+// Function to run the server connection in a separate thread
 void runServer(serverConnection& sC) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
     std::cout << "server started running \n";
     sC.connectToServer();
 }
 
+// Main function to initialize the device registry, server connection, and manage the running state
 int main() {
     std::cout << "Starting test" << std::endl;  
     device_registry registry{};
@@ -58,6 +62,7 @@ int main() {
     registry.addOutputDevice(&o_two);
     registry.addOutputDevice(&o_three);
 
+    // Start the server connection in a separate thread
     std::thread manageRegistry(printOuputPrefs, std::ref(registry));
     sC.connectToServer();
 

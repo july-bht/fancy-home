@@ -15,12 +15,12 @@
 #include <chrono>
 #include <typeinfo>
 
+// Constructor for the serverConnection class, initializes the device registry and sets up the server address
 serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
     server = gethostbyname("100.88.31.94"); // MC's IP RPi
-    //server = gethostbyname("100.82.2.7");
 }
 
-
+// Destructor for the serverConnection class, closes the socket and joins the listening thread
 serverConnection::~serverConnection() {
     std::cout << "DESTRUCTOR called, sockfd is closed \n";
     running = false;
@@ -34,16 +34,17 @@ serverConnection::~serverConnection() {
     }
 }
 
-// Listens for incoming messages from the server and handles them accordingly
-
+// Function to manage responses from the server (currently empty)
 void serverConnection::manageRespond() {
       
 }
 
+// Function to check if the server connection is running
 bool serverConnection::getRunning() {
     return running;
 }
 
+// Function to connect to the server, create a socket, and start listening for messages
 void serverConnection::connectToServer() {
     printf("Starting hub...\n");  
     
@@ -75,20 +76,19 @@ void serverConnection::connectToServer() {
              
 
     // Start listening for messages in a separate thread
-    //sendThread = std::thread(&serverConnection::manageRespond, this);
     listenThread = std::thread(&serverConnection::listen, this);
 
     listenThread.join();
 
 }
 
+// Function to listen for incoming messages from the server and process them
 void serverConnection::listen() {
 
     printf("Listening for messages...\n\n");
 
     while(running) {
-
-        // std::cout << "inside while loop\n";
+        // Initialize the message header and payload
         MessageHeader header = {};
         std::vector<char> payload;
         bool headerIsReceived = false;
@@ -101,19 +101,21 @@ void serverConnection::listen() {
         }
         
         // headersize = 8
-        headerIsReceived = receiveHeader(this->sockfd, header); // FEJL
+        headerIsReceived = receiveHeader(this->sockfd, header); 
 
         if (!isHeaderValid(header)) {
             printf("Invalid header received. Payload size: %u\n", header.payload_size);
             continue; // Skip processing this message
         }
 
+        // Process the received message based on the command type
         if (headerIsReceived) {
             payload.resize(header.payload_size);
             receivePayload(this->sockfd, header, payload);
 
             std::cout << "payload data: " << payload.data() << std::endl;
 
+            // Process the message based on the command type
             try {
                 if (header.command == CommandType::INPUT_PREFERENCES) {
                     std::cout << "header command == INPUT_PREFERENCES \n";
@@ -125,7 +127,7 @@ void serverConnection::listen() {
                         registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
                         std::cout << "size: " << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size() << "\n";
                     } 
-                } else if (header.command == CommandType::OUTPUT_PREFERENCES) {
+                } else if (header.command == CommandType::OUTPUT_PREFERENCES) { 
                     std::cout << "header command == OUTPUT_PREFERENCES \n";
                     OutputPreference outputPref = parseOutputPreference(header, payload);
                     registry_.getOutputDeviceById(outputPref.deviceID)->addPref(outputPref.activationTime, outputPref.value);
@@ -139,6 +141,7 @@ void serverConnection::listen() {
     }  
 }
 
+// Function to get the device registry associated with the server connection
 device_registry serverConnection::getRegistry() {
     return registry_;
 }
@@ -154,17 +157,6 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
         throw std::invalid_argument("Invalid command type for InputPreference");
     }
 
-    // Check if the payload size is sufficient for InputPreference
-
-    // === Jules outcommented =================
-    // if (payload.size() > sizeof(InputPreferencesPayload)) {
-    //     std::cout << "payload.size(): " << payload.size() << "\n";
-    //     std::cout << "InputPreferencesPayload: " << sizeof(InputPreferencesPayload) << "\n";
-    //     throw std::runtime_error("Payload size is too big");
-    // }
-    // ======================
-
-    
     // Check if the payload size is valid for InputPreference
     constexpr size_t idSize = 16;
     if (payload.size() < idSize || (payload.size() - idSize) % idSize != 0) {
@@ -177,7 +169,6 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
     InputPreferencesPayload inputPref;
 
     //data gets corrputed because you cant use memcpy on std::string and vectors
-    //std::memcpy(&inputPref, payload.data(), payload.size()); 
     std::memcpy(inputPref.device_id, payload.data(), idSize); // Copy the device ID from the payload
     for (std::size_t offset = idSize; offset + idSize <= payload.size(); offset += idSize){
         const char* outputId = payload.data() + offset; // Pointer to the current output device ID in the payload
@@ -189,7 +180,7 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
         }
     }
     
-
+    // Debugging output to verify the copied data
     std::cout << "device_id after memcpy: " << inputPref.device_id << "\n";
     std::cout << "payload data: " << payload.data() << "\n";
     std::cout << "payload size: " << payload.size() << "\n";

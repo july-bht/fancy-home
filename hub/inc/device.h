@@ -2,6 +2,7 @@
 #include <string>
 #pragma once
 
+// The device class represents a generic device with an ID. It serves as a base class for input and output devices.
 class device {
     public:
         device(std::string id);
@@ -10,6 +11,7 @@ class device {
         std::string id_;
 };
 
+// The output_device class represents an output device, which inherits from the device class. It has preferences for activation time and value.
 class output_device : public device {
      struct preferences {
         int activationTime{};
@@ -27,6 +29,7 @@ class output_device : public device {
         preferences pref_;
 };
 
+// The input_device class represents an input device, which inherits from the device class. It has preferences for associated output devices.
 class input_device : public device {
     struct preferences {
             std::vector<output_device*> output_devices;

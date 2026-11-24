@@ -3,6 +3,8 @@
 
 #pragma once
 
+// The device registry class is responsible for keeping track of all the devices that are connected to the hub. 
+// It allows for adding new devices, retrieving devices by their ID, and listing all devices.
 class device_registry {
     public:
         void addInputDevice(input_device* dev);
