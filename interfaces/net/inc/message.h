@@ -50,7 +50,7 @@ struct OutputPreferencesPayload {
 // The fixed message-header that get sent
 struct MessageHeader {
     CommandType command;
-    uint32_t payload_size;
+    std::uint32_t payload_size;
 };
 
 // The maximum size of the payload in bytes (safety limit to prevent sending too much data)
