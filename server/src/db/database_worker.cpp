@@ -1,6 +1,7 @@
-#include "inc/db/database_worker.h"
+#include "../../inc/db/database_worker.h"
 
 #include <iostream>
+#include <algorithm>
 
 // CONSTRUCTOR that takes a reference to a Database object
 DatabaseWorker::DatabaseWorker(Database &db)

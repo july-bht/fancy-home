@@ -4,23 +4,21 @@
 
 #include "../inc/api_data.h"
 
-#include <map>
 #include <cctype>
+#include <map>
 #include <string>
 
 #include "../inc/db/database_worker.h"
 #include "database.h"
 
 namespace {
-
 Database *database = nullptr;     // Set by connectApiToDatabase() in main
 DatabaseWorker *worker = nullptr; // Set by connectApiToDatabase() in main
-
 } // namespace
 
-// The API functions are called from the HTTP thread. 
-// They must not access the database directly, because the database is not thread-safe. 
-// Instead, they call the database thread through the DatabaseWorker class. 
+// The API functions are called from the HTTP thread.
+// They must not access the database directly, because the database is not thread-safe.
+// Instead, they call the database thread through the DatabaseWorker class.
 // The database thread is created in main() before any hub can connect, so it is safe to use it here.
 void connectApiToDatabase(Database &db, DatabaseWorker &dbWorker) {
   database = &db;
@@ -30,8 +28,10 @@ void connectApiToDatabase(Database &db, DatabaseWorker &dbWorker) {
 // HOMENAME
 std::string homeName(int homeId) {
   // Fetch the home name from the database for the given homeId
-  std::string name;
-  if (!database->fetchHomeName(homeId, name)) {
+  std::string name = database->getHomeName(homeId);
+
+  // error handling for database->getHomeName
+  if (name == "Error" || name == "Error not home by that name" || name == "Other SQL Error") {
     return "";
   }
   return name;
@@ -42,12 +42,14 @@ std::vector<Device> devicesForHome(int homeId) {
 
   // Fetch the devices from the database for the given homeId
   std::vector<Database::device> rows;
-  database->fetchDevicesForHome(homeId, rows);
+  database->fetchDevicesByHomeID(homeId, rows);
 
   // Convert the database rows to the API Device struct
-  std::vector<Device> result;
+  std::vector<Device>result;
+
+  // Convert the database rows to the API Device struct
   for (const Database::device &row : rows) {
-    result.push_back({row.deviceId, row.type});
+    result.push_back({row.device_id, row.type});
   }
   return result;
 }
@@ -55,11 +57,12 @@ std::vector<Device> devicesForHome(int homeId) {
 // PREFERENCES
 std::vector<Preference> preferencesForHome(int homeId) {
   std::vector<Database::preference> rows; // The database gives one row per link (button -> light)
-  database->fetchPreferencesForHome(homeId, rows); // DB-4.2: fetch all button -> light links for this home
+  database->fetchPreferencesByHome(homeId, rows);
 
-   // The database gives one row per link (button -> light).
+  // The database gives one row per link (button -> light).
   // The API wants one entry per button with all its lights.
-  std::map<std::string, std::vector<std::string>> lightsPerButton;
+  std::map<std::string, std::vector<std::string>>
+      lightsPerButton;
   for (const Database::preference &row : rows) {
     lightsPerButton[row.input_id].push_back(row.output_id);
   }
@@ -71,9 +74,8 @@ std::vector<Preference> preferencesForHome(int homeId) {
   return result;
 }
 
-void savePreference(int homeId, const std::string &input,
-                    const std::vector<std::string> &outputs) {
-  (void)homeId; // The PUT handler has already checked that the devices are in this home
+void savePreference(int homeId, const std::string &input, const std::vector<std::string> &outputs) {
+  (void)homeId;                          // The PUT handler has already checked that the devices are in this home
   worker->addPreference(input, outputs); // Saved by the database thread
 }
 
@@ -82,7 +84,6 @@ void savePreference(int homeId, const std::string &input,
 int checkLogin(const std::string &username, const std::string &password) {
   return database->login(username, password);
 }
-
 
 // struct Admin {
 //   std::string password;
@@ -146,7 +147,7 @@ int checkLogin(const std::string &username, const std::string &password) {
 // // PREFERENCES
 // std::vector<Preference> preferencesForHome(int homeId) {
 //   std::vector<Preference> result; // The result vector that will be returned
-  
+
 //   for (const auto &[input, outputs] : preferences[homeId]) {
 //     result.push_back({input, outputs});
 //   }
@@ -175,7 +176,7 @@ int checkLogin(const std::string &username, const std::string &password) {
 
 // // LOGIN
 // // Checks the username and password in the database. Returns the home ID if OK, -1 if not.
-// int checkLogin(const std::string &username, const std::string &password) { 
+// int checkLogin(const std::string &username, const std::string &password) {
 //   auto it = admins.find(username);
 //   if (it == admins.end() || it->second.password != password) {
 //     return -1;

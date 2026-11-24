@@ -16,15 +16,7 @@ class DatabaseWorker; // server/inc/db/database_worker.h
 void connectApiToDatabase(Database &db, DatabaseWorker &worker);
 
 // The name of a home, e.g. "Bobs apartment" (DB-2.1)
-std::string homeName(int homeId)  {
-std::string name = database->getHomeName(homeId);
-
-  // error handling for database->getHomeName
-  if (name == "Error" || name == "Error not home by that name" || name == "Other SQL Error") {
-    return "";
-  }
-  return name;
-}
+std::string homeName(int homeId);
 
 //=====================DEVICES=====================
 // A device defined in a home, e.g. a button or a light (DB-1.1)
