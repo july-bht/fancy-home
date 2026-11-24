@@ -67,8 +67,26 @@ void DatabaseWorker::addPreference(const std::string &input, const std::vector<s
 void DatabaseWorker::handle(const PreferenceData &preference) {
   std::string timestamp = db.getTimestampNow(); // Get the current timestamp from the database
 
-  // Replace the preferences in the database and check if it was successful
-  if (!db.replacePreferences(preference.input, preference.outputs, timestamp)) {
-    std::cerr << "Failed to save preference for device: " << preference.input << std::endl;
+  // 1. Delete the links the user has removed
+  std::vector<Database::preference> oldLinks;
+  db.fetchPreferencesByInput(preference.input, oldLinks);
+
+  // 2. Delete the links that are no longer wanted
+  for (const Database::preference &link : oldLinks) {
+
+    // Check if the output_id is still in the new list of outputs
+    bool stillWanted = std::find(preference.outputs.begin(), preference.outputs.end(), link.output_id) != preference.outputs.end();
+    
+    // If the output_id is not in the new list, delete the link from the database
+    if (!stillWanted) {
+      db.deletePreference(link.pref_id);
+    }
+  }
+
+   // 2. Add the links the user wants. appendPreference() only updates the time if the link exists.
+  for (const std::string &output : preference.outputs) {
+    if (!db.appendPreference(preference.input, output, timestamp)) {
+      std::cerr << "Failed to save preference " << preference.input << " -> " << output << std::endl;
+    }
   }
 }
