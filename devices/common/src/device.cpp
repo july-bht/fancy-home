@@ -6,6 +6,7 @@
 #include <sys/socket.h> // socket, AF_INET, SOCK_DGRAM
 #include <arpa/inet.h>  // inet_pton, htons
 #include <unistd.h>     // close
+#include <sys/time.h>   // timeval, SO_RCVTIMEO
 
 namespace
 {
@@ -73,6 +74,14 @@ bool Device::bindPort(int port)
     local.sin_port = htons(port);
 
     return bind(udpSocket, reinterpret_cast<const sockaddr *>(&local), sizeof(local)) == 0;
+}
+
+bool Device::setReceiveTimeout(int seconds)
+{
+    timeval timeout{};
+    timeout.tv_sec = seconds;
+    timeout.tv_usec = 0;
+    return setsockopt(udpSocket, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0;
 }
 
 bool Device::receiveFromHub(uint32_t &value)

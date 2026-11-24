@@ -9,11 +9,12 @@ endif()
 
 add_executable(temperature_device
     src/temperature_main.cpp
-    src/BMI160.cpp
+    ../lib/src/BMI160.cpp
     src/temperature_device.cpp
 )
 target_include_directories(temperature_device PRIVATE
     ${DEVICE_CONFIG_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/inc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../lib/inc
 )
 target_link_libraries(temperature_device PRIVATE device_common)

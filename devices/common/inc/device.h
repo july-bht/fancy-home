@@ -5,6 +5,8 @@
 #include <netinet/in.h> // sockaddr_in
 #include <cstdint>
 
+constexpr uint32_t ACK_VALUE = 0xFFFFFFFE;
+
 class Device
 {
 public:
@@ -22,6 +24,9 @@ protected:
     bool receiveFromHub(uint32_t &value);
     // Binds the socket to a local port
     bool bindPort(int port);
+
+    // Sets the receive timeout for the socket
+    bool setReceiveTimeout(int seconds);
 
     std::string deviceId;
 

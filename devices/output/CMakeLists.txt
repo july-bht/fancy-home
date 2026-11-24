@@ -19,11 +19,12 @@ find_library(SSD1306_LIBRARY SSD1306_OLED_RPI)
 if(SSD1306_LIBRARY)
     add_executable(display_device
         src/display_main.cpp
-        src/I2Cdriver.cpp
+        ../lib/src/I2Cdriver.cpp 
         src/display.cpp
         src/output_device.cpp
         src/display_device.cpp
     )
+
     target_include_directories(display_device PRIVATE
         ${DEVICE_CONFIG_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/inc
