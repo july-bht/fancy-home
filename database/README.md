@@ -127,7 +127,7 @@ NOTE: *her kan vi godt støtte flere admins for et hjem, men per nu er det 1 adm
 
 Så skal du calle funktionen:
 ```
-bool fetchAdmin(int home_id, admin& admins);
+bool fetchAdmin(std::string, admin& admins);
 ```
 Der vil blive populeret en admin struct som ser slik ud:
 ```
@@ -138,18 +138,22 @@ struct admin {
         int home_id;
     };
 ```
-Så hvis du ønsker at f.eks hente administratorinfo for hjem 1 (f.eks for at lave noget login logikk) skal du skrive
+Så hvis du ønsker at f.eks hente administratorinfo for brugernavn DjSwaxy (f.eks for at lave noget login logikk) skal du skrive
 ```
 admin admin;
-fetchAdmin(1, admin); 
+fetchAdmin("DjSwaxy", admin); 
 ```
 
 Der 1 er hjem iden, så vil admin structen blive populert med:
 ```
 struct admin {
-    1, Emil, ElskerChristiansRøv, 3
+    1, DjSwaxy, ILoveMyDog1234, 1
 };
 ```
+Noter at det ikke er noget passord validering her, så hvis du bruger denne funktionen 
+skal du sjekke selv at admin.password matcher passordet brugeren har opgitt i web,
+ellers er den en meget fin login funktion nedenfor som gjør det for deg :P
+
 </details>
 
 <details>
@@ -157,38 +161,32 @@ struct admin {
 
 *Denne funktion er optional*
 *"Jeg vil logge ind! men uden at behandle data fra en struct.. 
-kan du ikke bare gi meg en true eller false om det er et gyldigt login?" -Server person sandsynligvis*
+kan du ikke bare gi meg et hjem_id om det er et gyldigt login?" -Server person sandsynligvis*
 
-Så fint, så kan du bruge min funktion
+Så fint, så kan du bruge min funktion, den returnerer **-1** hvis det er et ugyldigt login!
 
-```bool login(std::string username, std::string password, int home_id)```
+```int login(std::string username, std::string password)```
 
 Du gir et username og password og hjem_id og den vil returnere true hvis det er en gyldig admin for det hjemmet og false hvis ikke.
 Den er implementeret slik:
 ```
-bool Database::login(std::string username, std::string password, int home_id) {
-    admin admin1;
-    fetchAdmin(home_id, admin1);
-    if (admin1.username == username && admin1.password == password && admin1.home_id == home_id) {
-        return true;
+int Database::login(std::string username, std::string password) {
+    admin tmp {};
+    // if no admins initialized
+    if (!fetchAdmin(username, tmp)) return -1;
+    if (tmp.username == username && tmp.password == password) {
+        return tmp.home_id;
     }
-    else {
-        return false;
-    }
+    // if no matching username with right passwd and home id
+    return -1;
 }
 ```
 Jeg har lagt til en testbruger og caller den med:
 ```
- if (db.login("DjSwaxy", "ILoveMyDog1234", 1)) {
-            std::cout << "\n\n Login successful" << std::endl;
-        }
+std::cout << "Trying to login to djswaxy with ilovemydog password. Home for djswaxy admin:\n" << db.login("DjSwaxy", "ILoveMyDog1234")
 ```
-Så ser du 1 er admin_id, Emil er brugernavnet, ElskerChristiansRøv er passordet og 3 er hjem_id den admin tilhører.
-Og den giver login successfull!
-Det er testet i testfilen med en bruger med fejl brugernavn og den giver login failure.
 
-
-
+Her printer den **1** som er korrekt home id for den brugeren. Og som sagt tidligere -1 ved fejl.
 
 </details>
 
