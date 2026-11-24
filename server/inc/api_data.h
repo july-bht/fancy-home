@@ -11,7 +11,6 @@
 class Database;       // database/inc/database.h
 class DatabaseWorker; // server/inc/db/database_worker.h
 
-// Must be called once in main(), before the HTTP server starts.
 // Reads go straight to the database. Writes go through the database thread
 void connectApiToDatabase(Database &db, DatabaseWorker &worker);
 
