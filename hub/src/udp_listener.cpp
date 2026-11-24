@@ -71,7 +71,7 @@ void UdpListener::run()
             &address_length);
 
         if (received < 0)
-        {
+        { 
             if (running_)
             {
                 perror("recvfrom failed");

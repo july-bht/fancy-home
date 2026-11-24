@@ -1,7 +1,44 @@
 #ifndef DEVICE_MESSAGE_H
 #define DEVICE_MESSAGE_H
 
+#include <vector>
+#include <cstdint>
 
+//struct outputDataPayload {};
+
+enum class CommandType : uint8_t {
+    // Hub to server
+    INPUT_EVENT = 1,
+    INIT_OUTPUT_DEVICE = 2
+
+    //OUTPUT_EVENT = 2,
+};
+
+struct EventPayload {
+    char device_id[16];
+    uint8_t action;
+};
+
+struct initOutputDevicePayload { //på hub side lav et map med device_id som key og ip_adresse som value
+    char device_id[16];
+    char ip_adress[15];
+};
+
+struct MessageHeader {
+    CommandType command;
+    uint32_t payload_size;
+};
+
+static_assert(sizeof(MessageHeader) == 8, "MessageHeader must be 8 bytes");
+static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
+
+void sendMessage(int socket, const MessageHeader& header, std::vector<char> payload);
+bool receiveHeader(int socket, const MessageHeader &header);
+bool receivePayload(int socket, const MessageHeader &header, const std::vector<char> &payload);
+
+// input
+std::vector<char> payloadToVector(const EventPayload &payload);
+std::vector<char> payloadToVector(const initOutputDevicePayload &payload);
 
 //send()
 void sendAcknowledgement() {}
