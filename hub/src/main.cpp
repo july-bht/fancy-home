@@ -1,10 +1,12 @@
 #include <iostream>
 #include "udp_listener.h"
+#include "device_registry.h"
 
 int main()
 {
+    device_registry registry;
     // Start the udp thread.
-    UdpListener listener;
+    UdpListener listener{registry};
     if (!listener.start())
     {
         std::cerr << "Failed to start UDP listener\n";
