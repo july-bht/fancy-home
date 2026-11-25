@@ -32,11 +32,13 @@ int main() {
         db.addDevice("lys-00001","output", 1, "Lys i stuen"); // will get device id = 2
         db.addDevice("lys-00002","output", 1, "Lys i loftet"); // will get device id = 3
         db.addDevice("lys-00003","output", 2, "Altanlys"); // for hub 2
+                db.addDevice("knap-00002","input", 2, "Knapp i stuen"); // for hub 2
         // test add preference | STATUS: WORKS!
         std::cout << "Test add preferences" << std::endl;
         db.appendPreference("knap-00001", "lys-00001", db.getTimestampNow());
         db.appendPreference("knap-00001", "lys-00002", db.getTimestampNow());
         db.appendPreference("knap-00002", "lys-00002", db.getTimestampNow());
+                db.appendPreference("knap-00002", "lys-00003", db.getTimestampNow()); // both on hub 2
 
         // test add reading(log) | STATUS: WORKS!
         std::cout << "Test add readings" << std::endl;

@@ -22,6 +22,7 @@ std::string homeName(int homeId);
 struct Device {
   std::string deviceId; // e.g. "light-1"
   std::string type;     // "input" or "output"
+  int hubId = 0;        // SRV-3.2: the hub the device is connected to
 };
 
 // A vector of all devices in one home (DB-2.4)
