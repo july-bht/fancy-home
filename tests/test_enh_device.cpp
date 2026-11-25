@@ -11,10 +11,10 @@ int main() {
     char light_one_id[16] = "light-0001\0\0\0\0\0";
 
     // Creating new devices 
-    input_device button_one{button_id};
-    input_device button_two{"button-0002"};
-    output_device light_one{light_one_id};
-    output_device light_two{"light-0002"};
+    Input_device button_one{button_id};
+    Input_device button_two{"button-0002"};
+    Output_device light_one{light_one_id};
+    Output_device light_two{"light-0002"};
 
     // Adding devices to registry
     registry.addInputDevice(&button_one);

@@ -43,7 +43,7 @@ class serverConnection {
         serverConnection(device_registry& registry);
         ~serverConnection();
 
-        device_registry getRegistry();
+        device_registry& getRegistry();
 
         // Connects to the server using the specified host and port from the server_config.h file
         void connectToServer();

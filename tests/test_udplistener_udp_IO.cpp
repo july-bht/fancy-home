@@ -24,10 +24,10 @@ int main() {
      char id_o_three[16] = "output-30000000";
 
     // Hub only information - hub knows these devices thorugh UDP with IO
-    output_device o_one{id_o_one};
-    output_device o_two{id_o_two};
-    output_device o_three{id_o_three};
-    input_device i_one{id_i};
+    Output_device o_one{id_o_one};
+    Output_device o_two{id_o_two};
+    Output_device o_three{id_o_three};
+    Input_device i_one{id_i};
     registry.addInputDevice(&i_one);
     registry.addOutputDevice(&o_one);
     registry.addOutputDevice(&o_two);

@@ -161,7 +161,7 @@ void serverConnection::listen() {
 }
 
 // Function to get the device registry associated with the server connection
-device_registry serverConnection::getRegistry() {
+device_registry& serverConnection::getRegistry() {
     return registry_;
 }
 

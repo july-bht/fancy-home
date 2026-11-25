@@ -41,7 +41,7 @@ private:
     std::mutex mtx;
     std::condition_variable cv;
 
-    std::map<output_device*, std::string> idToIp;
+     std::map<Output_device*, std::string> idToIp;
 };
 
 #endif // UDP_LISTENER_H

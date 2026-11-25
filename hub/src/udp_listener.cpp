@@ -113,7 +113,7 @@ void UdpListener::run()
         sockaddr_in client_address{};
         socklen_t address_length = sizeof(client_address);
 
-        const MessageHeader header{};
+        MessageHeader header{};
         bool headerIsRecieved = false;
         std::vector<char> payload;
 
@@ -141,9 +141,12 @@ void UdpListener::run()
                     //mangler check hvis id findes i device_registry
                     std::memcpy(device_id, payload.data(), 16);
 
+                    // if (device_registry_.getOutputDeviceById(device_id) == nullptr) {
+                    //     Output_device device{device_id};
+                    //     device_registry_.addOutputDevice(&device);
+                    // }
                     if (device_registry_.getOutputDeviceById(device_id) == nullptr) {
-                        Output_device device{device_id};
-                        device_registry_.addOutputDevice(&device);
+                        device_registry_.addOutputDevice(device_id);
                     }
 
                     std::memcpy(ip_adress, payload.data()+16, 15);
@@ -158,9 +161,12 @@ void UdpListener::run()
                     std::memcpy(device_id, payload.data(), 16);
 
                     //mangler check hvis id findes i device_registry
+                    // if (device_registry_.getInputDeviceById(device_id) == nullptr) {
+                    //     Input_device device{device_id};
+                    //     device_registry_.addInputDevice(&device);
+                    // }
                     if (device_registry_.getInputDeviceById(device_id) == nullptr) {
-                        Input_device device{device_id};
-                        device_registry_.addInputDevice(&device);
+                        device_registry_.addInputDevice(device_id);
                     }
                     std::cout << "here 2 \n";
 
