@@ -16,6 +16,8 @@ struct ConnectedHubs {
 
     int getHubSocket(const int hubID) const;
     void addHub(int socket, const int hubID);
+    void removeHub(int socket);
+
 
     // Returns false if the hub is not connected, or an id is too long for the message.
     bool sendPreference(int hubID, const std::string &input, const std::vector<std::string> &outputs);

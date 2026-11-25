@@ -24,7 +24,7 @@
 // The function that handles a hub connection
 static void runHub(int hubSocket, DatabaseWorker &database, Database &db, ConnectedHubs &connectedHubs) {
   handleHubData(hubSocket, database, db, connectedHubs); // Returns when the hub disconnects
-            
+  connectedHubs.removeHub(hubSocket);          
   close(hubSocket);
 }
 

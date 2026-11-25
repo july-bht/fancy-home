@@ -33,6 +33,20 @@ void ConnectedHubs::addHub(int socket, const int hubID) {
   hubs.push_back({socket, hubID});
 }
 
+// Remove a hub from the list by its socket. Line if the hub has restarted it will have a new socket and should not be removed
+void ConnectedHubs::removeHub(int socket) {
+    std::lock_guard<std::mutex> lock(mutex);
+
+    // Only remove the hub if it still has this socket
+    // If it has restarted it has a new socket and needs to stay in the list
+    for (auto it = hubs.begin(); it != hubs.end(); ++it) {
+        if (it->socket == socket) {
+            hubs.erase(it);
+            return;
+        }
+    }
+}
+
 bool ConnectedHubs::sendPreference(int hubID, const std::string &input, const std::vector<std::string> &outputs) {
   InputPreferencesPayload payload{};
 
