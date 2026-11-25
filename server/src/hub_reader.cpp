@@ -89,14 +89,10 @@ bool sendPreferences(int hubSocket, Database &db, int hubID) {
   }
 }
 
-void handleHubData(int hubSocket, DatabaseWorker &database, Database &db) {
+void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, ConnectedHubs &connectedHubs) {
   while (true) {
     // 1. Read the fixed header
     MessageHeader header; // Create a MessageHeader object to hold the received header
-    if (!receiveHeader(hubSocket, header)) {
-      std::cerr << "Failed to receive header, closing connection" << std::endl;
-      return; // Skip processing this message and close the connection
-    }
     if (!receiveHeader(hubSocket, header)) {
       std::cerr << "Failed to receive header, closing connection" << std::endl;
       return; // Skip processing this message and close the connection
@@ -145,6 +141,8 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db) {
         if (hubID <= 0) {
           throw std::invalid_argument("Hub ID must be a positive decimal integer");
         }
+
+        
 
         if (!sendPreferences(hubSocket, db, hubID)) {
           throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));

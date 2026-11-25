@@ -91,3 +91,8 @@ std::vector<char> payloadToVector(const OutputPreferencesPayload &payload) {
     std::vector<char> buffer(begin, begin + sizeof(payload));
     return buffer;
 }
+std::vector<char> payloadToVector(const HubStartupPayload &payload) {
+    const char* begin = reinterpret_cast<const char*>(&payload);
+    std::vector<char> buffer(begin, begin + sizeof(payload));
+    return buffer;
+}
