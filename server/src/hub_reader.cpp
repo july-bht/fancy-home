@@ -1,4 +1,5 @@
 #include "../inc/hub_reader.h"
+#include "../../interfaces/net/inc/message.h" // MessageHeader, receiveHeader(), receivePayload()
 
 #include <sys/socket.h> // recv
 
@@ -39,7 +40,10 @@ void handleHubData(int hubSocket, DatabaseWorker &database) {
   while (true) {
     // 1. Read the fixed header
     MessageHeader header; // Create a MessageHeader object to hold the received header
-    receiveHeader(hubSocket, header); // Receive the header from the hub socket
+    if (!receiveHeader(hubSocket, header)) {
+      std::cerr << "Failed to receive header, closing connection" << std::endl;
+      return; // Skip processing this message and close the connection
+    }
 
     // 2. Close connection if payload_size is too big
     if (!isHeaderValid(header)) {
@@ -49,8 +53,8 @@ void handleHubData(int hubSocket, DatabaseWorker &database) {
 
     // 3. Read exactly payload_size bytes, so the next message starts in the right place
     std::vector<char> payload(header.payload_size); // Create a vector to hold the payload data
-    receivePayload(hubSocket, header, payload); // Receive the payload from the hub socket
-    if (payload.size() != header.payload_size) { // Check if the received payload size matches the expected size
+    receivePayload(hubSocket, header, payload);     // Receive the payload from the hub socket
+    if (payload.size() != header.payload_size) {    // Check if the received payload size matches the expected size
       std::cerr << "Payload size mismatch, closing connection" << std::endl;
       return; // Skip processing this message and close the connection
     }
@@ -58,13 +62,12 @@ void handleHubData(int hubSocket, DatabaseWorker &database) {
     // 4. Check the message. One bad message must not stop the server.
     try {
       if (header.command == CommandType::INPUT_EVENT || header.command == CommandType::OUTPUT_EVENT) { // Check if the command is an input or output event
-        Event event = checkEvent(header, payload); // Check the event based on the header and payload
-        std::cout << "Received: " << event.deviceId << " = " << int(event.action) << std::endl; // Print the received event information
+        Event event = checkEvent(header, payload);                                                     // Check the event based on the header and payload
+        std::cout << "Received: " << event.deviceId << " = " << int(event.action) << std::endl;        // Print the received event information
 
         // 5. handle the reading to the database thread
         database.add(event.deviceId, event.action); // Add the event to the database
       } else if (header.command == CommandType::HUB_STARTUP) {
-        
       }
 
     } catch (const std::exception &e) { // Catch any exceptions thrown during event checking
