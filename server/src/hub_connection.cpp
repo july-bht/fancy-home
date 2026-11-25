@@ -5,6 +5,7 @@
 
 #include "../../interfaces/net/inc/message.h" // InputPreferencesPayload, payloadToVector(), sendMessage()
 #include "../inc/message_check.h"             // MAX_PAYLOAD_SIZE
+#include "../inc/hub_connection.h"           // ConnectedHubs
 
 int ConnectedHubs::getHubSocket(const int hubID) {
 

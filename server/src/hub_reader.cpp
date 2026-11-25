@@ -113,11 +113,8 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
     }
 
     // 3. Read exactly payload_size bytes, so the next message starts in the right place
-    std::vector<char> payload;
-    if (!receivePayload(hubSocket, header, payload)) { // Returns false if the hub disconnected
-      std::cerr << "Failed to receive payload, closing connection" << std::endl;
-      return; // Skip processing this message and close the connection
-    }
+    std::vector<char> payload(header.payload_size); // Create a vector to hold the payload data
+    receivePayload(hubSocket, header, payload);
 
     // 4. Check the message. One bad message must not stop the server.
     try {
