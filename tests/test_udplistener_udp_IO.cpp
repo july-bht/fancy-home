@@ -36,6 +36,10 @@ int main() {
     i_one->addPref(*o_one);
     i_one->addPref(*o_two);
 
+    registry.getOutputDeviceById(o_one->getId())->addPref(5, 0.2);
+
+    
+
     //payload input device tryk --> forbundet outputdevices
     EventPayload event{};
     std::memcpy(event.device_id, id_i, 16);
@@ -47,12 +51,19 @@ int main() {
     //std::cout << i << "\n";
 
     // payload til init output
-    InitOutputDevicePayload payload_o;
-    char ip_adress[15] = "120.0.0.0.0";
-    std::memcpy(payload_o.ip_adress, ip_adress, sizeof(payload_o.ip_adress));
-    std::memcpy(payload_o.device_id, id_o_one, sizeof(payload_o.device_id));
-    std::vector<char> payload_o_vector = payloadToVector(payload_o);
-    MessageHeader header_o{CommandType::INIT_OUTPUT_DEVICE, static_cast<std::uint32_t>(payload_o_vector.size())};
+    
+        InitOutputDevicePayload payload_o;
+        char ip_adress[15] = "127.0.0.1";
+        std::memcpy(payload_o.ip_adress, ip_adress, sizeof(payload_o.ip_adress));
+        std::memcpy(payload_o.device_id, id_o_one, sizeof(payload_o.device_id));
+        std::vector<char> payload_o_vector = payloadToVector(payload_o);
+        MessageHeader header_o{CommandType::INIT_OUTPUT_DEVICE, static_cast<std::uint32_t>(payload_o_vector.size())};
+
+        InitOutputDevicePayload payload_o_2;
+        std::memcpy(payload_o_2.ip_adress, ip_adress, sizeof(payload_o.ip_adress));
+        std::memcpy(payload_o_2.device_id, id_o_two, sizeof(payload_o.device_id));
+        std::vector<char> payload_o_2_vector = payloadToVector(payload_o_2);
+        MessageHeader header_o_2{CommandType::INIT_OUTPUT_DEVICE, static_cast<std::uint32_t>(payload_o_2_vector.size())};
 
 
     udp.start();
@@ -72,11 +83,14 @@ int main() {
         return 1;
     }
 
+    
+    sendMessage(socketFD, header_o, payload_o_vector, hub);
+    sendMessage(socketFD, header_o_2, payload_o_2_vector, hub);
     sendMessage(socketFD, header, payload, hub);
-    //sendMessage(socketFD, header_o, payload_o_vector, hub);
-
-    //udp.stop();
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    
+    std::this_thread::sleep_for(std::chrono::milliseconds(10000));
+    udp.stop();
+    
 
     return 0;
    

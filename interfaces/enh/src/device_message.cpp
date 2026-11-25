@@ -37,7 +37,6 @@ void sendMessage(int socket, const MessageHeader& header, std::vector<char> payl
 
 bool receiveHeader(int socket, const MessageHeader &header) {
     // Receive the message header
-    std::cout << "started \n";
 
     ssize_t bytes_received = recv(socket, (void*)&header, sizeof(header), 0);
     if(bytes_received < 0) {
@@ -45,7 +44,6 @@ bool receiveHeader(int socket, const MessageHeader &header) {
         return false;
     }
 
-    std::cout << "started \n";
     std::cout << "header bytes received: " << bytes_received << "\n";
     
     if (bytes_received != sizeof(header)) {
@@ -95,8 +93,15 @@ std::vector<char> payloadToVector(const InitOutputDevicePayload &payload) {
 }
 
 std::vector<char> payloadToVector(const OutputPreference &payload) {
-    const char* begin = reinterpret_cast<const char*>(&payload);
-    std::vector<char> buffer(begin, begin + sizeof(payload));
 
+    // uint32_t = 4 bytes
+    // double = 8 bytes
+    // char[16] = 16 bytes 
+
+    std::vector<char> buffer(sizeof(payload)); 
+    std::memcpy(buffer.data(), payload.deviceID, sizeof(payload.deviceID));
+    std::memcpy(buffer.data()+16, &payload.activationTime, sizeof(payload.activationTime));
+    std::memcpy(buffer.data()+20, &payload.value, sizeof(payload.value));
+    
     return buffer;
 }

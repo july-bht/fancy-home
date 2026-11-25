@@ -49,7 +49,7 @@ bool UdpListener::start()
         return false;
     }
 
-    std::cout << "works \n";
+    std::cout << "Listening... \n";
 
    running_ = true;
 
@@ -69,30 +69,53 @@ void UdpListener::sendToOutputDevices() {
         if (!running_) {
             return;
         }
-        std::cout << "now running \n";
         std::string device_id = currentInputId;
-         /*/     
+              
         auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
         for (const auto& device : output_devices) {
-            if (idToIp.find(*device) != idToIp.end()) {
-
+            if (idToIp.find(device) != idToIp.end()) {
+    
                 OutputPreference payload;
                 auto id = device->getId();
-                std::memcpy(payload.deviceID, &id, 16);
+                
+                std::memcpy(payload.deviceID, id.c_str(), sizeof(payload.deviceID));
+                
                 payload.activationTime = device->getPref().activationTime;
                 payload.value = device->getPref().value;
-                                
-                std::string ip_adress = idToIp.at(*device);
-                std::vector<char> payloadVector = payloadToVector(payload);
-                std::cout.write(payloadVector.data(), payloadVector.size());
+
+            
+                std::string ip_adress = idToIp.at(device);
+                std::vector<char> payloadVector = payloadToVector(payload);;
+
+                sockaddr_in output_device = {};
+                
+                output_device.sin_family = AF_INET;
+                output_device.sin_port = htons(PORT);
+                output_device.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                if (inet_pton(AF_INET, ip_adress.c_str(), &output_device.sin_addr) <= 0) {
+                    std::cerr << "Invalid IP address\n";
+                    return;
+                }
+
+                MessageHeader header{CommandType::OUTPUT_EVENT, static_cast<std::uint32_t>(payloadVector.size())};;
+
+                sendMessage(socket_fd_ , header, payloadVector, output_device);
+
+                //get values back
+
+                //uint32_t unpackedTime;
+                //double unpackedValue;
+                //std::memcpy(&unpackedTime, buffer.data() + 16, sizeof(uint32_t));
+                //std::memcpy(&unpackedValue, buffer.data() + 20, sizeof(double));
+
+     
 
 
             } else {
                 std::cout << "ip adress of output device is not known \n";
             }
         }
-             */
-        
+                     
         
           
         send_ = false;    
@@ -134,7 +157,6 @@ void UdpListener::run()
             
             receivePayload(socket_fd_, header, payload);
 
-            std::cout << " HERE \n";
             try {
                 if (header.command == CommandType::INIT_OUTPUT_DEVICE) {
                     // handle init output _device
@@ -144,10 +166,7 @@ void UdpListener::run()
                     //mangler check hvis id findes i device_registry
                     std::memcpy(device_id, payload.data(), 16);
 
-                    // if (device_registry_.getOutputDeviceById(device_id) == nullptr) {
-                    //     Output_device device{device_id};
-                    //     device_registry_.addOutputDevice(&device);
-                    // }
+
                     if (device_registry_.getOutputDeviceById(device_id) == nullptr) {
                         device_registry_.addOutputDevice(device_id);
                     }
@@ -156,39 +175,28 @@ void UdpListener::run()
 
                     // bind device to ip adress
                     idToIp[device_registry_.getOutputDeviceById(device_id)] = ip_adress;
-
+                    std::cout << "id: " <<  device_registry_.getOutputDeviceById(device_id)->getId() 
+                    <<  " --> " << idToIp.at(device_registry_.getOutputDeviceById(device_id)) << "\n";
+                    
 
                 } else if (header.command == CommandType::INPUT_EVENT) {
                     std::cout << "command == INPUT_EVENT \n";
                     char device_id[16]{};
                     std::memcpy(device_id, payload.data(), 16);
 
-                    //mangler check hvis id findes i device_registry
-                    // if (device_registry_.getInputDeviceById(device_id) == nullptr) {
-                    //     Input_device device{device_id};
-                    //     device_registry_.addInputDevice(&device);
-                    // }
+
                     if (device_registry_.getInputDeviceById(device_id) == nullptr) {
                         device_registry_.addInputDevice(device_id);
                     }
-                    std::cout << "here 2 \n";
 
                     int action = payload[16];
 
-                     std::cout << "here 3 \n";
-
-                     std::cout << "device_id: " << device_id << "\n";
+                     std::cout << "recieved: device_id: " << device_id << "\n";
 
                     auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
                     
-                    std::cout << "size:" << output_devices.size() << "\n";
-
-                    std::cout << "here 4 \n";
-                    
-
                     if (!output_devices.empty()) {
 
-                        std::cout << "here 5 \n";
                         //awaken thread
                         currentInputId = device_id;
                     
