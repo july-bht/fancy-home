@@ -28,6 +28,7 @@ if(SSD1306_LIBRARY)
     target_include_directories(display_device PRIVATE
         ${DEVICE_CONFIG_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/inc
+        ${CMAKE_CURRENT_SOURCE_DIR}/../lib/inc
     )
     target_link_libraries(display_device PRIVATE device_common ${SSD1306_LIBRARY})
 else()
