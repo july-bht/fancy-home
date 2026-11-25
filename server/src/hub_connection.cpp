@@ -1,21 +1,68 @@
 #include "../inc/hub_connection.h"
 
+#include <cstring> // std::memcpy
+#include <iostream>
+
+#include "../../interfaces/net/inc/message.h" // InputPreferencesPayload, payloadToVector(), sendMessage()
+#include "../inc/message_check.h"             // MAX_PAYLOAD_SIZE
+
 int ConnectedHubs::getHubSocket(const int hubID) const {
-    for (const auto& hub : hubs) {
-        if (hub.hubID == hubID) {
-            return hub.socket;
-        }
+
+  for (const auto &hub : hubs) {
+    if (hub.hubID == hubID) {
+      return hub.socket;
     }
-    return -1; // Return -1 if the hubID is not found
+  }
+  return -1; // Return -1 if the hubID is not found
 }
 
 void ConnectedHubs::addHub(int socket, const int hubID) {
-    // Check if the hubID already exists
-    for (const auto& hub : hubs) {
-        if (hub.hubID == hubID) {
-            return; // Hub ID already exists, do not add it again
-        }
+  // Check if the hubID already exists
+  for (auto &hub : hubs) {
+    if (hub.hubID == hubID) {
+      hub.socket = socket; // Update the socket if the hubID already exists
+      return;              // Hub ID already exists, do not add it again
     }
-    // Add the new hub connection
-    hubs.push_back({socket, hubID});
+  }
+  // Add the new hub connection
+  hubs.push_back({socket, hubID});
+}
+
+bool ConnectedHubs::sendPreference(int hubID, const std::string &input, const std::vector<std::string> &outputs) {
+  InputPreferencesPayload payload{};
+
+  // 1. Every id must fit in 16 bytes with a '\0' at the end, so at most 15 characters
+  if (input.empty() || input.size() >= sizeof(payload.device_id)) {
+    std::cerr << "Input device ID does not fit the message: " << input << std::endl;
+    return false;
+  }
+  for (const std::string &output : outputs) {
+    if (output.empty() || output.size() >= sizeof(payload.device_id)) {
+      std::cerr << "Output device ID does not fit the message: " << output << std::endl;
+      return false;
+    }
+  }
+  // 2. The payload:
+  std::memset(payload.device_id, '\0', sizeof(payload.device_id)); // Clear the device_id array
+  std::memcpy(payload.device_id, input.data(), input.size());      // Copy the input device ID into the payload
+  payload.output_device_ids = outputs;                             // Copy the output device IDs into the payload
+
+  // 3. Convert the payload to a vector of chars
+  std::vector<char> payloadVector = payloadToVector(payload);
+  if (payloadVector.size() > MAX_PAYLOAD_SIZE) {
+    std::cerr << "Preferences for " << input << " are too big to send" << std::endl;
+    return false;
+  }
+  // Header for the message
+  const MessageHeader header{CommandType::INPUT_PREFERENCES, static_cast<std::uint32_t>(payloadVector.size())};
+
+  // 4. find the hub socket and send the message
+  for (const auto &hub : hubs) {
+    if (hub.hubID == hubID) {
+      sendMessage(hub.socket, header, payloadVector);
+      return true; // Successfully sent the message
+    }
+  }
+  std::cerr << "Hub ID " << hubID << " not found, cannot send message" << std::endl;
+  return false;
 }
