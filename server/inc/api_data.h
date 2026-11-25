@@ -10,9 +10,13 @@
 // Forward declarations to avoid including the full headers
 class Database;       // database/inc/database.h
 class DatabaseWorker; // server/inc/db/database_worker.h
+struct ConnectedHubs; // server/inc/hub_connection.h
 
 // Reads go straight to the database. Writes go through the database thread
 void connectApiToDatabase(Database &db, DatabaseWorker &worker);
+
+// SRV-3.2: the API sends new preferences to the hubs in this list
+void connectApiToHubs(ConnectedHubs &hubs);
 
 // The name of a home, e.g. "Bobs apartment" (DB-2.1)
 std::string homeName(int homeId);
@@ -42,6 +46,8 @@ std::vector<Preference> preferencesForHome(int homeId);
 // Replaces the list of lights for one button (DB-4.1).
 // The caller must check that the devices exist first (SRV-3.1).
 void savePreference(int homeId, const std::string &input, const std::vector<std::string> &outputs);
+
+bool sendPreferenceToHub(int hubId, const std::string &input, const std::vector<std::string> &outputs);
 //================================================
 
 //=====================READINGS=====================

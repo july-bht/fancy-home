@@ -120,8 +120,13 @@ static status_t handlePutPreference(const request_t &req, params_t params) {
   // Then save the preference and answer right away. Do not wait for the hub
   savePreference(homeId, input, outputs);
 
-  // SRV-3.2 / NET-3.1: send the new list to the hub here
-  return sendJson(req, restinio::status_ok(), {{"input", input}, {"outputs", outputs}});
+    // SRV-3.2 / NET-3.1: send the new list to the hub the button belongs to, and only that hub
+  const int hubId = deviceHub(homeId, input);
+  if (sendPreferenceToHub(hubId, input, outputs)) {
+    std::cout << "Sent preferences for " << input << " to hub " << hubId << std::endl;
+  } else {
+    std::cout << "Hub " << hubId << " is not connected. The preference is only saved" << std::endl;
+  }
 }
 
 // API-5: preferences
