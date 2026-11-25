@@ -127,6 +127,7 @@ static status_t handlePutPreference(const request_t &req, params_t params) {
   } else {
     std::cout << "Hub " << hubId << " is not connected. The preference is only saved" << std::endl;
   }
+    return sendJson(req, restinio::status_ok(), {{"input", input}, {"outputs", outputs}});
 }
 
 // API-5: preferences
