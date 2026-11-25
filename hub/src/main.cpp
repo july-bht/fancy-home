@@ -10,11 +10,11 @@
 std::atomic<bool> running = true;
 
 // Function to print the output preferences of devices in the registry
-void printOuputPrefs(device_registry& registry) {
+void printOuputPrefs(Device_registry& registry) {
     while (running) {
         // Devices are learned over UDP, so they may not exist yet
-        input_device *input = registry.getInputDeviceById("input-100000000");
-        output_device *output = registry.getOutputDeviceById("output-10000000");
+        Input_device *input = registry.getInputDeviceById("input-100000000");
+        Output_device *output = registry.getOutputDeviceById("output-10000000");
 
         if (output != nullptr) {
             auto test_2 = output->getPref();

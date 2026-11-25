@@ -8,14 +8,14 @@
 
 class device_registry {
     public:
-        void addInputDevice(input_device* dev);
-        void addOutputDevice(output_device* dev);
-        output_device* getOutputDeviceById(std::string id);
-        input_device* getInputDeviceById(std::string id);
+        void addInputDevice(Input_device* dev);
+        void addOutputDevice(Output_device* dev);
+        Output_device* getOutputDeviceById(std::string id);
+        Input_device* getInputDeviceById(std::string id);
         void listAllDevices();
     private:
-        std::vector<input_device*> input_devices_;
-        std::vector<output_device*> output_devices_; 
+        std::vector<Input_device*> input_devices_;
+        std::vector<Output_device*> output_devices_; 
 };
 
 #endif

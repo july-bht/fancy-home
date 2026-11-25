@@ -3,17 +3,17 @@
 #include <iostream>
 
 // Function to add an input device to the registry
-void device_registry::addInputDevice(input_device* dev) {
+void device_registry::addInputDevice(Input_device* dev) {
         input_devices_.emplace_back(dev);
 }
 
 // Function to add an output device to the registry
-void device_registry::addOutputDevice(output_device* dev) {
+void device_registry::addOutputDevice(Output_device* dev) {
         output_devices_.emplace_back(dev);
 }
 
 // Function to retrieve an input device by its ID from the registry
-input_device* device_registry::getInputDeviceById(std::string id) {
+Input_device* device_registry::getInputDeviceById(std::string id) {
     for (auto& i : input_devices_) {
         if (i->getId() == id) {
             return i;
@@ -25,7 +25,7 @@ input_device* device_registry::getInputDeviceById(std::string id) {
 
 
 // Function to retrieve an output device by its ID from the registry
-output_device* device_registry::getOutputDeviceById(std::string id) {
+Output_device* device_registry::getOutputDeviceById(std::string id) {
     for (auto& o : output_devices_) {
         if (o->getId() == id) {
             return o;
