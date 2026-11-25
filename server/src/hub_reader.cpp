@@ -4,9 +4,9 @@
 #include <sys/socket.h> // recv
 
 #include <algorithm> // std::find
-#include <charconv>
 #include <cerrno>    // errno, EINTR
-#include <cstdio>    // perror
+#include <charconv>
+#include <cstdio> // perror
 #include <cstring>
 #include <exception> // std::exception
 #include <iostream>
@@ -16,8 +16,8 @@
 #include <string>
 #include <vector>
 
-#include "../inc/message_check.h" // MessageHeader, isHeaderValid(), checkEvent()
 #include "../../interfaces/net/inc/message.h" // Event, HubStartupPayload, InputPreferencesPayload, payloadToVector()
+#include "../inc/message_check.h"             // MessageHeader, isHeaderValid(), checkEvent()
 
 /* bool reciveHubData(int hubSocket, void *buffer, size_t bufferSize) {
   char *bytes = static_cast<char *>(buffer); // Cast the buffer to a char pointer for byte-wise operations
@@ -44,12 +44,13 @@
   return true; // Successfully received the expected number of bytes
 } */
 
-bool sendPreferences(int hubSocket, Database &db, int hubID) {
+bool sendPreferences(ConnectedHubs &connectedHub, Database &db, int hubID) {
   Database::hub hub{};
+
   if (!db.fetchHubByID(hubID, hub)) {
     throw std::runtime_error("Hub ID not found or lookup failed: " + std::to_string(hubID));
   }
-  
+
   std::vector<Database::preference> preferences;
   if (!db.fetchPreferencesByHub(hubID, preferences)) {
     throw std::runtime_error("Failed to fetch preferences for hub " + std::to_string(hubID));
@@ -61,31 +62,36 @@ bool sendPreferences(int hubSocket, Database &db, int hubID) {
   }
 
   for (const auto &[inputId, outputIds] : preferencesByInput) {
-    InputPreferencesPayload preferencePayload{};
-    if (inputId.empty() ||
-        inputId.size() >= sizeof(preferencePayload.device_id)) {
-      throw std::runtime_error("Input device ID does not fit the protocol payload");
-    }
-    for (const std::string &outputId : outputIds) {
-      if (outputId.empty() ||
-          outputId.size() >= sizeof(preferencePayload.device_id)) {
-        throw std::runtime_error("Output device ID does not fit the protocol payload");
-      }
-    }
+    // InputPreferencesPayload preferencePayload{};
+    // if (inputId.empty() ||
+    //     inputId.size() >= sizeof(preferencePayload.device_id)) {
+    //   throw std::runtime_error("Input device ID does not fit the protocol payload");
+    // }
+    // for (const std::string &outputId : outputIds) {
+    //   if (outputId.empty() ||
+    //       outputId.size() >= sizeof(preferencePayload.device_id)) {
+    //     throw std::runtime_error("Output device ID does not fit the protocol payload");
+    //   }
+    // }
 
-    std::fill(std::begin(preferencePayload.device_id),
-              std::end(preferencePayload.device_id), '\0');
-    std::memcpy(preferencePayload.device_id, inputId.data(), inputId.size());
-    preferencePayload.output_device_ids = outputIds;
+    // std::fill(std::begin(preferencePayload.device_id),
+    //           std::end(preferencePayload.device_id), '\0');
+    // std::memcpy(preferencePayload.device_id, inputId.data(), inputId.size());
+    // preferencePayload.output_device_ids = outputIds;
 
-    std::vector<char> responsePayload = payloadToVector(preferencePayload);
-    if (responsePayload.size() > MAX_PAYLOAD_SIZE) {
-      throw std::runtime_error("Preferences payload exceeds the protocol limit");
+    // std::vector<char> responsePayload = payloadToVector(preferencePayload);
+    // if (responsePayload.size() > MAX_PAYLOAD_SIZE) {
+    //   throw std::runtime_error("Preferences payload exceeds the protocol limit");
+    // }
+    // const MessageHeader responseHeader{
+    //     CommandType::INPUT_PREFERENCES,
+    //     static_cast<std::uint32_t>(responsePayload.size())};
+    // sendMessage(hubSocket, responseHeader, responsePayload);
+
+    // Send the preferences to the hub using the ConnectedHubs class
+    if (!connectedHub.sendPreference(hubID, inputId, outputIds)) {
+      return false;
     }
-    const MessageHeader responseHeader{
-        CommandType::INPUT_PREFERENCES,
-        static_cast<std::uint32_t>(responsePayload.size())};
-    sendMessage(hubSocket, responseHeader, responsePayload);
   }
 
   return true; // Successfully sent all preferences
@@ -107,10 +113,9 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
     }
 
     // 3. Read exactly payload_size bytes, so the next message starts in the right place
-    std::vector<char> payload(header.payload_size); // Create a vector to hold the payload data
-    receivePayload(hubSocket, header, payload);     // Receive the payload from the hub socket
-    if (payload.size() != header.payload_size) {    // Check if the received payload size matches the expected size
-      std::cerr << "Payload size mismatch, closing connection" << std::endl;
+    std::vector<char> payload;
+    if (!receivePayload(hubSocket, header, payload)) { // Returns false if the hub disconnected
+      std::cerr << "Failed to receive payload, closing connection" << std::endl;
       return; // Skip processing this message and close the connection
     }
 
@@ -122,8 +127,7 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
 
         // 5. handle the reading to the database thread
         database.add(event.deviceId, event.action); // Add the event to the database
-      } 
-      else if (header.command == CommandType::HUB_STARTUP) {
+      } else if (header.command == CommandType::HUB_STARTUP) {
         std::cout << "Received HUB_STARTUP message" << std::endl;
 
         if (payload.size() != sizeof(HubStartupPayload)) {
@@ -149,7 +153,7 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
         if (!sendPreferences(hubSocket, db, hubID)) {
           throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));
         }
-        
+
       } else {
         std::cerr << "Unknown command " << static_cast<uint32_t>(header.command) << std::endl; // Print an error message for unknown commands
       }
