@@ -128,29 +128,40 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
         // 5. handle the reading to the database thread
         database.add(event.deviceId, event.action); // Add the event to the database
       } else if (header.command == CommandType::HUB_STARTUP) {
+        // std::cout << "Received HUB_STARTUP message" << std::endl;
+
+        // if (payload.size() != sizeof(HubStartupPayload)) {
+        //   throw std::invalid_argument("Wrong HUB_STARTUP payload size");
+        // }
+
+        // HubStartupPayload startup{};
+        // std::memcpy(&startup, payload.data(), sizeof(startup));
+        // // check if the hub_id is null-terminated
+        // const char *idEnd = std::find(std::begin(startup.hub_id), std::end(startup.hub_id), '\0');
+        // if (idEnd == std::end(startup.hub_id)) {
+        //   throw std::invalid_argument("Hub ID is not null-terminated");
+        // }
+
+        // // id == "hub--0000000001" -> hubId == 1
+        // int hubID = std::strtoll(startup.hub_id + 5, nullptr, 10);
+        // if (hubID <= 0) {
+        //   throw std::invalid_argument("Hub ID must be a positive decimal integer");
+        // }
+
+        // connectedHubs.addHub(hubSocket, hubID);
+
+        // if (!sendPreferences(hubSocket, db, hubID)) {
+        //   throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));
+        // }
+
         std::cout << "Received HUB_STARTUP message" << std::endl;
 
-        if (payload.size() != sizeof(HubStartupPayload)) {
-          throw std::invalid_argument("Wrong HUB_STARTUP payload size");
-        }
-
-        HubStartupPayload startup{};
-        std::memcpy(&startup, payload.data(), sizeof(startup));
-        // check if the hub_id is null-terminated
-        const char *idEnd = std::find(std::begin(startup.hub_id), std::end(startup.hub_id), '\0');
-        if (idEnd == std::end(startup.hub_id)) {
-          throw std::invalid_argument("Hub ID is not null-terminated");
-        }
-
-        // id == "hub--0000000001" -> hubId == 1
-        int hubID = std::strtoll(startup.hub_id + 5, nullptr, 10);
-        if (hubID <= 0) {
-          throw std::invalid_argument("Hub ID must be a positive decimal integer");
-        }
+        // The 5 checks are in message_check.cpp. "hub--0000000001" -> 1
+        int hubID = checkStartup(header, payload);
 
         connectedHubs.addHub(hubSocket, hubID);
 
-        if (!sendPreferences(hubSocket, db, hubID)) {
+        if (!sendPreferences(connectedHubs, db, hubID)) {
           throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));
         }
 
