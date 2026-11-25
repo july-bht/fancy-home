@@ -31,6 +31,8 @@ int main() {
     return 1;
   }
 
+  std::vector<int> hub_sockets; // Store the sockets for connected hubs
+
   // SRV-4.3: the only thread that writes to the database. Created before any hub can connect.
   DatabaseWorker database(db);
 
@@ -60,7 +62,7 @@ int main() {
     }
 
     // Handle the hub connection 
-    handleHubData(hubSocket, database);
+    handleHubData(hubSocket, database, db);
     close(hubSocket); // Close the hub socket after handling the data
   }
 

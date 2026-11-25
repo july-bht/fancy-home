@@ -21,6 +21,9 @@ add_executable(server
 
     # TEMPORARY: test data, later exchange for the database
     src/api_data.cpp        # Temporary test data, later the database
+
+    # The message system, in src/message/
+    ../interfaces/net/src/message.cpp
 )
 
 # std::thread needs the thread library

@@ -10,6 +10,6 @@
 bool receiveHubData(int hubSocket, void *buffer, size_t bufferSize);
 
 // Function to handle data received from a hub socket and pass it to the database worker
-void handleHubData(int hubSocket, DatabaseWorker &database);
+void handleHubData(int hubSocket, DatabaseWorker &database, Database &db);
 
 #endif // HUB_READER_H
