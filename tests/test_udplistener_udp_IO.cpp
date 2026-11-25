@@ -24,19 +24,15 @@ int main() {
      char id_o_three[16] = "output-30000000";
 
     // Hub only information - hub knows these devices thorugh UDP with IO
-    Output_device o_one{id_o_one};
-    Output_device o_two{id_o_two};
-    Output_device o_three{id_o_three};
-    Input_device i_one{id_i};
-    registry.addInputDevice(&i_one);
-    registry.addOutputDevice(&o_one);
-    registry.addOutputDevice(&o_two);
-    registry.addOutputDevice(&o_three);
+    Input_device  *i_one = registry.addInputDevice(id_i);
+    Output_device *o_one = registry.addOutputDevice(id_o_one);
+    Output_device *o_two = registry.addOutputDevice(id_o_two);
+    registry.addOutputDevice(id_o_three);
 
     std::vector<std::string> o_ids{id_o_one, id_o_two};
 
-    registry.getInputDeviceById(id_i)->addPref(o_one);
-    registry.getInputDeviceById(id_i)->addPref(o_two);
+    i_one->addPref(*o_one);
+    i_one->addPref(*o_two);
 
     //payload input device tryk --> forbundet outputdevices
     EventPayload event{};

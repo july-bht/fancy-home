@@ -17,10 +17,10 @@ int main() {
     Output_device light_two{"light-0002"};
 
     // Adding devices to registry
-    registry.addInputDevice(&button_one);
-    registry.addInputDevice(&button_two);
-    registry.addOutputDevice(&light_one);
-    registry.addOutputDevice(&light_two);
+    registry.addInputDevice(button_one.getId());
+    registry.addInputDevice(button_two.getId());
+    registry.addOutputDevice(light_one.getId());
+    registry.addOutputDevice(light_two.getId());
 
     // Testing getId() 
     std::cout << "\n";

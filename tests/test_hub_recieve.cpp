@@ -28,7 +28,7 @@ int main() {
   std::memcpy(payload_o.device_id, id_o_one, sizeof(payload_o.device_id));
   payload_o.activation_time = 10;
   payload_o.value = 0.5;
-
+  
   // Server creates the header and converts the payload to a char vector
 
   std::vector<char> payloadVector_o = payloadToVector(payload_o);
