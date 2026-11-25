@@ -13,6 +13,7 @@
 
 // API files
 #include "../inc/api/http_api.h"
+#include "../inc/api_data.h" // connectApiToDatabase()
 
 // Database files
 #include "../inc/db/database_worker.h" // SRV-4.3
@@ -31,8 +32,12 @@ int main() {
     return 1;
   }
 
+  std::vector<int> hub_sockets; // Store the sockets for connected hubs
+
   // SRV-4.3: the only thread that writes to the database. Created before any hub can connect.
   DatabaseWorker database(db);
+
+  connectApiToDatabase(db, database);
 
   // API-2: the web page and the API on port 8080, in its own thread.
   // runHttpServer() never returns, so it cannot run in main's thread together with the hub loop.
@@ -60,7 +65,7 @@ int main() {
     }
 
     // Handle the hub connection 
-    handleHubData(hubSocket, database);
+    handleHubData(hubSocket, database, db);
     close(hubSocket); // Close the hub socket after handling the data
   }
 
