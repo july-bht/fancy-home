@@ -18,7 +18,12 @@ add_executable(server
 
     # The database worker, in src/db/
     src/db/database_worker.cpp   # SRV-4.3: the only thread that writes to the database
-    src/api_data.cpp      
+
+    # TEMPORARY: test data, later exchange for the database
+    src/api_data.cpp        # Temporary test data, later the database
+
+    # The message system, in src/message/
+    ../interfaces/net/src/message.cpp
 )
 
 # std::thread needs the thread library
