@@ -6,7 +6,7 @@
 #include "../../interfaces/net/inc/message.h" // InputPreferencesPayload, payloadToVector(), sendMessage()
 #include "../inc/message_check.h"             // MAX_PAYLOAD_SIZE
 
-int ConnectedHubs::getHubSocket(const int hubID) const {
+int ConnectedHubs::getHubSocket(const int hubID) {
 
     std::lock_guard<std::mutex> lock(mutex); // Lock the mutex to ensure thread safety when accessing the hubs vector
 

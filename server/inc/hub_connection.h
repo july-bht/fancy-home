@@ -14,7 +14,7 @@ struct ConnectedHubs {
     std::vector<HubConnection> hubs;
     std::mutex mutex; // Only one thread may use the list at a time
 
-    int getHubSocket(const int hubID) const;
+    int getHubSocket(const int hubID);
     void addHub(int socket, const int hubID);
     void removeHub(int socket);
 
