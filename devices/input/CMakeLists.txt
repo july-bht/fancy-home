@@ -1,5 +1,5 @@
 if(TARGET gpio)
-    add_executable(button_device src/main.cpp src/button.cpp src/button_device.cpp)
+    add_executable(button_device src/button_main.cpp src/button.cpp src/button_device.cpp)
     target_include_directories(button_device PRIVATE
         ${DEVICE_CONFIG_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/inc

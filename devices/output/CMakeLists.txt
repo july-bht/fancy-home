@@ -1,7 +1,7 @@
 # The light program needs GPIO, so it only builds where libgpiod is installed
 if(TARGET gpio)
     add_executable(output_device
-        src/main.cpp
+        src/light_main.cpp
         src/light.cpp
         src/output_device.cpp
         src/light_device.cpp
