@@ -10,6 +10,7 @@
 // Server files
 #include "../inc/hub_reader.h" // SRV-1.3
 #include "../inc/tcp_server.h"
+#include "../inc/hub_connection.h" // ConnectedHubs
 
 // API files
 #include "../inc/api/http_api.h"
@@ -18,6 +19,7 @@
 // Database files
 #include "../inc/db/database_worker.h" // SRV-4.3
 #include "database.h"
+
 
 int main() {
   std::cout << "Starting" << std::endl;
@@ -32,7 +34,7 @@ int main() {
     return 1;
   }
 
-  std::vector<int> hub_sockets; // Store the sockets for connected hubs
+  ConnectedHubs connectedHubs;
 
   // SRV-4.3: the only thread that writes to the database. Created before any hub can connect.
   DatabaseWorker database(db);
@@ -65,8 +67,8 @@ int main() {
     }
 
     // Handle the hub connection 
-    handleHubData(hubSocket, database, db);
-    close(hubSocket); // Close the hub socket after handling the data
+    handleHubData(hubSocket, database, db, connectedHubs);
+    //close(hubSocket); // Close the hub socket after handling the data
   }
 
   httpThread.join(); // Wait for the HTTP server thread to finish (it won't, but it's good practice)
