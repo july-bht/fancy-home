@@ -18,8 +18,7 @@ enum class CommandType : uint8_t {
     // Hub to server
     INPUT_EVENT = 1,
     INIT_OUTPUT_DEVICE = 2,
-    OUTPUT_EVENT = 3,
-    ACK = 4
+    OUTPUT_EVENT = 3
 };
 
 struct EventPayload {

@@ -188,7 +188,7 @@ void UdpListener::run()
                         device_registry_.addInputDevice(device_id);
                     }
 
-                    int action = payload[16];
+                    // int action = payload[16]; ? 
 
                     std::cout << "recieved: device_id: " << device_id << "\n";
 
