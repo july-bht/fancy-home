@@ -19,8 +19,8 @@ int main() {
         db.addHome("The other stinky Red Home"); // will get id 12
         // test add admin | STATUS: WORKS!
         std::cout << "Test insert admins:" << std::endl;
-        db.addAdmin("DjSwaxy", "ILoveMyDog1234", 1);
-        db.addAdmin("Pooknuckle", "PingoFarm64", 2);
+        db.addAdmin("Bob", "123", 1);
+        db.addAdmin("Alice", "123", 2);
         // test add hubs | STATUS: WORKS!
         std::cout << "Test add hubs" << std::endl;
         db.addHub("My Cool Blue Hub", 1); // will get hub id = 1

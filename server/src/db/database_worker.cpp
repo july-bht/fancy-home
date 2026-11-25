@@ -1,6 +1,7 @@
 #include "../../inc/db/database_worker.h"
 
 #include <iostream>
+#include <algorithm>
 
 // CONSTRUCTOR that takes a reference to a Database object
 DatabaseWorker::DatabaseWorker(Database &db)
@@ -56,4 +57,37 @@ void DatabaseWorker::handle(const ReadingData &reading) {
 // Handle a stop data message (StopData from database.h)
 void DatabaseWorker::handle(const StopData &stop) {
   running = false; // Set the running flag to false to stop the database thread
+}
+
+// Push a new preference into the queue
+void DatabaseWorker::addPreference(const std::string &input, const std::vector<std::string> &outputs) {
+  queue.push(DatabaseMessage{PreferenceData{input, outputs}});
+}
+
+// Handle a preference message: replace the button's lights in the database (DB-4.1)
+void DatabaseWorker::handle(const PreferenceData &preference) {
+  std::string timestamp = db.getTimestampNow(); // Get the current timestamp from the database
+
+  // 1. Delete the links the user has removed
+  std::vector<Database::preference> oldLinks;
+  db.fetchPreferencesByInput(preference.input, oldLinks);
+
+  // 2. Delete the links that are no longer wanted
+  for (const Database::preference &link : oldLinks) {
+
+    // Check if the output_id is still in the new list of outputs
+    bool stillWanted = std::find(preference.outputs.begin(), preference.outputs.end(), link.output_id) != preference.outputs.end();
+    
+    // If the output_id is not in the new list, delete the link from the database
+    if (!stillWanted) {
+      db.deletePreference(link.pref_id);
+    }
+  }
+
+   // 2. Add the links the user wants. appendPreference() only updates the time if the link exists.
+  for (const std::string &output : preference.outputs) {
+    if (!db.appendPreference(preference.input, output, timestamp)) {
+      std::cerr << "Failed to save preference " << preference.input << " -> " << output << std::endl;
+    }
+  }
 }
