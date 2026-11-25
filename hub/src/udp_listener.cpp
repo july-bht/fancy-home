@@ -143,7 +143,7 @@ void UdpListener::run()
                     std::memcpy(device_id, payload.data(), 16);
 
                     if (device_registry_.getOutputDeviceById(device_id) == nullptr) {
-                        output_device device{device_id};
+                        Output_device device{device_id};
                         device_registry_.addOutputDevice(&device);
                     }
 
@@ -160,7 +160,7 @@ void UdpListener::run()
 
                     //mangler check hvis id findes i device_registry
                     if (device_registry_.getInputDeviceById(device_id) == nullptr) {
-                        input_device device{device_id};
+                        Input_device device{device_id};
                         device_registry_.addInputDevice(&device);
                     }
                     std::cout << "here 2 \n";
