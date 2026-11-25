@@ -5,3 +5,7 @@ CMakeLists.txt linguist-detectable=false
 # Hide Markdown files
 *.md linguist-detectable=false
 *.markdown linguist-detectable=false
+
+#Hide lib folder and test folder
+lib/** linguist-detectable=false
+tests/** linguist-detectable=false
