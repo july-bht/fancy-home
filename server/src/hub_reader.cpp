@@ -142,7 +142,7 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
           throw std::invalid_argument("Hub ID must be a positive decimal integer");
         }
 
-        
+        connectedHubs.addHub(hubSocket, hubID);
 
         if (!sendPreferences(hubSocket, db, hubID)) {
           throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));
