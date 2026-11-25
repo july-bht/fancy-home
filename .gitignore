@@ -14,6 +14,7 @@ build/
 .vscode/
 .idea/
 .DS_Store
+.cache/
 
 # Local config with real addresses or passwords
 config/*.local.conf
