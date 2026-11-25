@@ -29,7 +29,7 @@ private:
 
     device_registry &device_registry_;
 
-    std::atomic<bool> running_{true};
+    std::atomic<bool> running_{false};
     bool send_ = false;
 
     int socket_fd_{-1};

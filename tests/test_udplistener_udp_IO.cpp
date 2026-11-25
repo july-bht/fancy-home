@@ -9,7 +9,7 @@
 #include <iostream>
 #include <cstring>
 // compile kommand
-//g++ hub/src/device.cpp hub/src/device_registry.cpp hub/src/udp_listener.cpp inetfaces/enh/src/device_message.cpp tests/test_udplistener_udp_IO.cpp -o test_udplistener_IO
+//g++ hub/src/device.cpp hub/src/device_registry.cpp hub/src/udp_listener.cpp interfaces/enh/src/device_message.cpp tests/test_udplistener_udp_IO.cpp -o test_udplistener_IO
 
 constexpr int PORT = 8008;
 
@@ -74,8 +74,8 @@ int main() {
         return 1;
     }
 
-    //sendMessage(socketFD, header, payload, hub);
-    sendMessage(socketFD, header_o, payload_o_vector, hub);
+    sendMessage(socketFD, header, payload, hub);
+    //sendMessage(socketFD, header_o, payload_o_vector, hub);
 
     //udp.stop();
 

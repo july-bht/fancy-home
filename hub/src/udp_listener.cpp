@@ -51,21 +51,21 @@ bool UdpListener::start()
 
     std::cout << "works \n";
 
-//   running_ = true;
+   running_ = true;
 
     worker_ = std::thread(&UdpListener::run, this);
-   // send_worker_ = std::thread(&UdpListener::sendToOutputDevices, this);
-    std::cout << "joined \n";
+    send_worker_ = std::thread(&UdpListener::sendToOutputDevices, this);
+   // std::cout << "joined \n";
 
-    worker_.join();
+    //worker_.join();
 
     return true;
 }
 
 void UdpListener::sendToOutputDevices() {
 
-//        std::unique_lock<std::mutex> lock(mtx);
- //       cv.wait(lock, [this] { return send_; });
+        std::unique_lock<std::mutex> lock(mtx);
+        cv.wait(lock, [this] { return send_; });
         std::cout << "now running \n";
         std::string device_id = currentInputId;
          /*/     
@@ -88,12 +88,11 @@ void UdpListener::sendToOutputDevices() {
                 std::cout << "ip adress of output device is not known \n";
             }
         }
+             */
         
-        {
-            std::unique_lock<std::mutex> lock(mtx);
-            send_ = false; 
-        }
-            */
+        
+          
+        send_ = false;    
             
 }
 
@@ -106,9 +105,9 @@ void UdpListener::run()
   //running_
     
 
-  while (true) {
+  while (running_) {
 
-    std::cout << "test \n";
+    //std::cout << "test \n";
         // Receive one extra byte so oversized datagrams can be rejected.
         unsigned char buffer[PACKET_SIZE + 1];
         sockaddr_in client_address{};
@@ -118,10 +117,10 @@ void UdpListener::run()
         bool headerIsRecieved = false;
         std::vector<char> payload;
 
-        std::cout << "test \n";
+       // std::cout << "test \n";
         headerIsRecieved = receiveHeader(socket_fd_, header);
 
-        std::cout << "test \n";
+       // std::cout << "test \n";
         //if (!isHeaderValid(header)) {
         //    printf("Invalid header received. Payload size: %u\n", header.payload_size);
         //    continue; // Skip processing this message
@@ -184,11 +183,11 @@ void UdpListener::run()
                         //awaken thread
                         currentInputId = device_id;
                     
-         //               {
-         //                   std::unique_lock<std::mutex> lock(mtx);
-         //                   send_ = true;
-          //              }
-           //             cv.notify_one();
+                        {
+                            std::unique_lock<std::mutex> lock(mtx);
+                            send_ = true;
+                        }
+                        cv.notify_one();
                         
 
                     } else {
