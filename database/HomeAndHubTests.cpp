@@ -12,7 +12,14 @@ int main() {
         std::cout << "Database initialized" << std::endl;
         std::cout << "=== GET TESTS FROM DATABASE === \n\n";
 
+        std::cout << "\n========= TEST SEARCH FOR HOME NAME OF HOME ID 1 ========= \n";
+        std::cout << "\nHome name of home id 1: \n" << db.getHomeName(1);
+        std::cout << "\nHome name of home id 2: \n" << db.getHomeName(2);
+
+
+
         std::cout << "\n========= TEST SEARCH FOR REAL EXISTING HUB! ========= \n";
+
 
         Database::hub h1 {};
         if (db.fetchHubByID(1, h1)) {
