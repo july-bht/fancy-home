@@ -37,7 +37,7 @@ int main() {
         std::cout << "Test add preferences" << std::endl;
         db.appendPreference("knap-00001", "lys-00001", db.getTimestampNow());
         db.appendPreference("knap-00001", "lys-00002", db.getTimestampNow());
-        db.appendPreference("knap-00002", "lys-00002", db.getTimestampNow());
+        db.appendPreference("knap-00002", "lys-00003", db.getTimestampNow());
 
         // test add reading(log) | STATUS: WORKS!
         std::cout << "Test add readings" << std::endl;
