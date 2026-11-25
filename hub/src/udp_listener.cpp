@@ -65,7 +65,10 @@ bool UdpListener::start()
 void UdpListener::sendToOutputDevices() {
 
         std::unique_lock<std::mutex> lock(mtx);
-        cv.wait(lock, [this] { return send_; });
+            cv.wait(lock, [this] { return send_ || !running_; });
+        if (!running_) {
+            return;
+        }
         std::cout << "now running \n";
         std::string device_id = currentInputId;
          /*/     
@@ -277,6 +280,7 @@ void UdpListener::run()
 void UdpListener::stop()
 {
     running_ = false;
+    cv.notify_all();   // wakes send_worker_ so it can finish
 
     // Closing the socket releases a worker blocked inside recvfrom().
     if (socket_fd_ >= 0)
@@ -288,6 +292,11 @@ void UdpListener::stop()
     if (worker_.joinable())
     {
         worker_.join();
+    }
+
+    if (send_worker_.joinable())
+    {
+        send_worker_.join();
     }
 }
 

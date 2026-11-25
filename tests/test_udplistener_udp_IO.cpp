@@ -8,6 +8,8 @@
 #include "../interfaces/enh/inc/device_message.h"
 #include <iostream>
 #include <cstring>
+#include <thread>
+#include <chrono>
 // compile kommand
 //g++ hub/src/device.cpp hub/src/device_registry.cpp hub/src/udp_listener.cpp interfaces/enh/src/device_message.cpp tests/test_udplistener_udp_IO.cpp -o test_udplistener_IO
 
@@ -74,7 +76,9 @@ int main() {
     //sendMessage(socketFD, header_o, payload_o_vector, hub);
 
     //udp.stop();
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
     return 0;
+   
     
 }
