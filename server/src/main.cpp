@@ -11,6 +11,7 @@
 #include "../inc/hub_reader.h" // SRV-1.3
 #include "../inc/tcp_server.h"
 #include "../inc/hub_connection.h" // ConnectedHubs
+#include "../inc/hub_reader.h"
 
 // API files
 #include "../inc/api/http_api.h"
@@ -20,6 +21,12 @@
 #include "../inc/db/database_worker.h" // SRV-4.3
 #include "database.h"
 
+// The function that handles a hub connection
+static void runHub(int hubSocket, DatabaseWorker &database, Database &db, ConnectedHubs &connectedHubs) {
+  handleHubData(hubSocket, database, db, connectedHubs); // Returns when the hub disconnects
+            
+  close(hubSocket);
+}
 
 int main() {
   std::cout << "Starting" << std::endl;
@@ -40,6 +47,7 @@ int main() {
   DatabaseWorker database(db);
 
   connectApiToDatabase(db, database);
+    connectApiToHubs(connectedHubs); // SRV-3.2: the API can send to the hubs
 
   // API-2: the web page and the API on port 8080, in its own thread.
   // runHttpServer() never returns, so it cannot run in main's thread together with the hub loop.
@@ -67,8 +75,11 @@ int main() {
     }
 
     // Handle the hub connection 
-    handleHubData(hubSocket, database, db, connectedHubs);
+    // handleHubData(hubSocket, database, db, connectedHubs);
     //close(hubSocket); // Close the hub socket after handling the data
+
+    // Run the hub handling in a separate thread
+      std::thread(runHub, hubSocket, std::ref(database), std::ref(db), std::ref(connectedHubs)).detach();
   }
 
   httpThread.join(); // Wait for the HTTP server thread to finish (it won't, but it's good practice)
