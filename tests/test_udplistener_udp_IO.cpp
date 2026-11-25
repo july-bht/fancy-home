@@ -1,0 +1,84 @@
+
+#include<sys/socket.h>
+#include<netinet/in.h>
+#include<arpa/inet.h>
+#include "../hub/inc/device.h"
+#include "../hub/inc/udp_listener.h"
+#include "../hub/inc/device_registry.h"
+#include "../interfaces/enh/inc/device_message.h"
+#include <iostream>
+#include <cstring>
+// compile kommand
+//g++ hub/src/device.cpp hub/src/device_registry.cpp hub/src/udp_listener.cpp inetfaces/enh/src/device_message.cpp tests/test_udplistener_udp_IO.cpp -o test_udplistener_IO
+
+constexpr int PORT = 8008;
+
+
+int main() {
+    device_registry registry{};
+    UdpListener udp{registry};
+
+     char id_i[16] = "input-100000000"; //syntax gør at \0 sættes til sidst [16]
+     char id_o_one[16] = "output-10000000";
+     char id_o_two[16] = "output-20000000";
+     char id_o_three[16] = "output-30000000";
+
+    // Hub only information - hub knows these devices thorugh UDP with IO
+    output_device o_one{id_o_one};
+    output_device o_two{id_o_two};
+    output_device o_three{id_o_three};
+    input_device i_one{id_i};
+    registry.addInputDevice(&i_one);
+    registry.addOutputDevice(&o_one);
+    registry.addOutputDevice(&o_two);
+    registry.addOutputDevice(&o_three);
+
+    std::vector<std::string> o_ids{id_o_one, id_o_two};
+
+    registry.getInputDeviceById(id_i)->addPref(o_one);
+    registry.getInputDeviceById(id_i)->addPref(o_two);
+
+    //payload input device tryk --> forbundet outputdevices
+    EventPayload event{};
+    std::memcpy(event.device_id, id_i, 16);
+    event.action = 1;
+    std::vector<char> payload = payloadToVector(event);
+    MessageHeader header{CommandType::INPUT_EVENT, static_cast<std::uint32_t>(payload.size())};
+    
+    //int i =  payload[16];
+    //std::cout << i << "\n";
+
+    // payload til init output
+    InitOutputDevicePayload payload_o;
+    char ip_adress[15] = "120.0.0.0.0";
+    std::memcpy(payload_o.ip_adress, ip_adress, sizeof(payload_o.ip_adress));
+    std::memcpy(payload_o.device_id, id_o_one, sizeof(payload_o.device_id));
+    std::vector<char> payload_o_vector = payloadToVector(payload_o);
+    MessageHeader header_o{CommandType::INIT_OUTPUT_DEVICE, static_cast<std::uint32_t>(payload_o_vector.size())};
+
+
+    udp.start();
+
+    int socketFD = socket(AF_INET, SOCK_DGRAM, 0);
+    if (socketFD < 0) {
+        perror("socket creation failed");
+        return -1;
+    }
+
+    sockaddr_in hub = {};
+    hub.sin_family = AF_INET;
+    hub.sin_port = htons(PORT);
+    hub.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (inet_pton(AF_INET, "100.75.238.47", &hub.sin_addr) <= 0) {
+        std::cerr << "Invalid IP address\n";
+        return 1;
+    }
+
+    //sendMessage(socketFD, header, payload, hub);
+    sendMessage(socketFD, header_o, payload_o_vector, hub);
+
+    //udp.stop();
+
+    return 0;
+    
+}

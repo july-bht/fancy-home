@@ -137,11 +137,12 @@ void serverConnection::listen() {
                 if (header.command == CommandType::INPUT_PREFERENCES) {
                     std::cout << "header command == INPUT_PREFERENCES \n";
                     const InputPreference inputPref = parseInputPreference(header, payload);
-  
+                    // clear vector for new prefs
+                    registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.clear();
+
                     for (const auto& id : inputPref.output_devices_ids) {
                         std::cout << "Output id received: " << id << "\n";
-                        auto output_device_id = registry_.getOutputDeviceById(id);
-                        registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
+                        auto output_device_id = registry_.getOutputDeviceById(id);                        registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
                         std::cout << "size: " << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size() << "\n";
                     } 
                 } else if (header.command == CommandType::OUTPUT_PREFERENCES) { 

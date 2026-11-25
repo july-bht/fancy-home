@@ -3,8 +3,16 @@
 
 #include <vector>
 #include <cstdint>
-
+#include "../../../hub/inc/udp_listener.h"
 //struct outputDataPayload {};
+#include <netinet/in.h>
+
+
+struct OutputPreference {
+    char deviceID[16]{};
+    uint32_t activationTime;
+    double value;
+};
 
 enum class CommandType : uint8_t {
     // Hub to server
@@ -16,10 +24,10 @@ enum class CommandType : uint8_t {
 
 struct EventPayload {
     char device_id[16];
-    uint8_t action;
+    std::uint8_t action;
 };
 
-struct initOutputDevicePayload { //på hub side lav et map med device_id som key og ip_adresse som value
+struct InitOutputDevicePayload { //på hub side lav et map med device_id som key og ip_adresse som value
     char device_id[16];
     char ip_adress[15];
 };
@@ -32,16 +40,17 @@ struct MessageHeader {
 static_assert(sizeof(MessageHeader) == 8, "MessageHeader must be 8 bytes");
 static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
 
-void sendMessage(int socket, const MessageHeader& header, std::vector<char> payload);
+void sendMessage(int socket, const MessageHeader& header, std::vector<char> payload, sockaddr_in& destAddr);
 bool receiveHeader(int socket, const MessageHeader &header);
-bool receivePayload(int socket, const MessageHeader &header, const std::vector<char> &payload);
+void receivePayload(int socket, const MessageHeader &header, std::vector<char> &payload);
 
 // input
 std::vector<char> payloadToVector(const EventPayload &payload);
-std::vector<char> payloadToVector(const initOutputDevicePayload &payload);
+std::vector<char> payloadToVector(const InitOutputDevicePayload &payload);
+std::vector<char> payloadToVector(const OutputPreference &payload);
 
 //send()
-void sendAcknowledgement() {}
+//void sendAcknowledgement() {}
 
 
 //recv()

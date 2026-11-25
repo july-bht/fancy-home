@@ -2,6 +2,7 @@
 #include "../inc/udp_listener.h"
 #include "../inc/device.h"
 #include "../inc/device_registry.h"
+#include "../../interfaces/enh/inc/device_message.h"
 #include <bits/stdc++.h>
 #include <unistd.h>
 #include <iostream>
@@ -9,6 +10,7 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <fcntl.h>
+
 
 #define PORT 8008
 #define ID_SIZE 16
@@ -47,21 +49,163 @@ bool UdpListener::start()
         return false;
     }
 
-    running_ = true;
+    std::cout << "works \n";
+
+//   running_ = true;
+
     worker_ = std::thread(&UdpListener::run, this);
+   // send_worker_ = std::thread(&UdpListener::sendToOutputDevices, this);
+    std::cout << "joined \n";
+
+    worker_.join();
+
     return true;
+}
+
+void UdpListener::sendToOutputDevices() {
+
+//        std::unique_lock<std::mutex> lock(mtx);
+ //       cv.wait(lock, [this] { return send_; });
+        std::cout << "now running \n";
+        std::string device_id = currentInputId;
+         /*/     
+        auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
+        for (const auto& device : output_devices) {
+            if (idToIp.find(*device) != idToIp.end()) {
+
+                OutputPreference payload;
+                auto id = device->getId();
+                std::memcpy(payload.deviceID, &id, 16);
+                payload.activationTime = device->getPref().activationTime;
+                payload.value = device->getPref().value;
+                                
+                std::string ip_adress = idToIp.at(*device);
+                std::vector<char> payloadVector = payloadToVector(payload);
+                std::cout.write(payloadVector.data(), payloadVector.size());
+
+
+            } else {
+                std::cout << "ip adress of output device is not known \n";
+            }
+        }
+        
+        {
+            std::unique_lock<std::mutex> lock(mtx);
+            send_ = false; 
+        }
+            */
+            
 }
 
 void UdpListener::run()
 {
     // recvfrom() blocks here until a UDP datagram arrives or the listener stops.
-    while (running_)
-    {
+
+    //std::unique_lock<std::mutex> lock(mtx);
+    //cv.wait(lock, [this] {return !send_; });
+  //running_
+    
+
+  while (true) {
+
+    std::cout << "test \n";
         // Receive one extra byte so oversized datagrams can be rejected.
         unsigned char buffer[PACKET_SIZE + 1];
         sockaddr_in client_address{};
         socklen_t address_length = sizeof(client_address);
 
+        const MessageHeader header{};
+        bool headerIsRecieved = false;
+        std::vector<char> payload;
+
+        std::cout << "test \n";
+        headerIsRecieved = receiveHeader(socket_fd_, header);
+
+        std::cout << "test \n";
+        //if (!isHeaderValid(header)) {
+        //    printf("Invalid header received. Payload size: %u\n", header.payload_size);
+        //    continue; // Skip processing this message
+       // }
+
+        if (headerIsRecieved) {
+            payload.resize(header.payload_size);
+            
+            receivePayload(socket_fd_, header, payload);
+
+            std::cout << " HERE \n";
+            try {
+                if (header.command == CommandType::INIT_OUTPUT_DEVICE) {
+                    // handle init output _device
+                    char device_id[16]{};
+                    char ip_adress[15]{};
+
+                    //mangler check hvis id findes i device_registry
+                    std::memcpy(device_id, payload.data(), 16);
+
+                    if (device_registry_.getOutputDeviceById(device_id) == nullptr) {
+                        output_device device{device_id};
+                        device_registry_.addOutputDevice(&device);
+                    }
+
+                    std::memcpy(ip_adress, payload.data()+16, 15);
+
+                    // bind device to ip adress
+                    idToIp[device_registry_.getOutputDeviceById(device_id)] = ip_adress;
+
+
+                } else if (header.command == CommandType::INPUT_EVENT) {
+                    std::cout << "command == INPUT_EVENT \n";
+                    char device_id[16]{};
+                    std::memcpy(device_id, payload.data(), 16);
+
+                    //mangler check hvis id findes i device_registry
+                    if (device_registry_.getInputDeviceById(device_id) == nullptr) {
+                        input_device device{device_id};
+                        device_registry_.addInputDevice(&device);
+                    }
+                    std::cout << "here 2 \n";
+
+                    int action = payload[16];
+
+                     std::cout << "here 3 \n";
+
+                     std::cout << "device_id: " << device_id << "\n";
+
+                    auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
+                    
+                    std::cout << "size:" << output_devices.size() << "\n";
+
+                    std::cout << "here 4 \n";
+                    
+
+                    if (!output_devices.empty()) {
+
+                        std::cout << "here 5 \n";
+                        //awaken thread
+                        currentInputId = device_id;
+                    
+         //               {
+         //                   std::unique_lock<std::mutex> lock(mtx);
+         //                   send_ = true;
+          //              }
+           //             cv.notify_one();
+                        
+
+                    } else {
+                        std::cout << "this input device is not connected to any output devices\n";
+                    }
+
+                } else {
+                    std::cout << "error unknown command type \n";
+                }
+
+            } 
+            catch (const std::exception& e) {
+                std::cout << "Error: " << e.what() << std::endl;
+            }
+
+        }
+/*
         const int received = recvfrom(
             socket_fd_,
             buffer,
@@ -120,8 +264,9 @@ void UdpListener::run()
 
         // print out deviceId + value
         std::cout << "Received: " << device_id << " " << value << "\n";
-
+*///  break;
     }
+        
 }
 
 void UdpListener::stop()
@@ -143,5 +288,11 @@ void UdpListener::stop()
 
 UdpListener::~UdpListener()
 {
+    std::cout << "destructor called \n";
     stop();
 }
+
+
+//bool UdpListener::isHeaderValid(const MessageHeader& header) {
+//    return (header.payload_size <= PACKET_SIZE);
+//}
