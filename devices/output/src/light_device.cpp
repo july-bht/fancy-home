@@ -19,6 +19,9 @@ LightDevice::LightDevice(const std::string &hubIp, int hubPort)
 
 void LightDevice::run()
 {
+    // Register the light device with the hub
+    announceToHub();
+    
     std::cout << "Light device " << deviceId << " listening on port "
               << config::OUTPUT_UDP_PORT << std::endl;
 
@@ -28,6 +31,11 @@ void LightDevice::run()
         if (!receiveFromHub(value))
         {
             throw std::runtime_error("Failed to receive from hub");
+        }
+
+        if (value == ACK_VALUE)
+        {
+            continue; // late hello acknowledgment
         }
 
         if (value != LIGHT_ON_VALUE && value != LIGHT_OFF_VALUE)

@@ -18,6 +18,8 @@ DisplayDevice::DisplayDevice(const std::string &hubIp, int hubPort)
 
 void DisplayDevice::run()
 {
+    announceToHub();
+
     std::cout << "Display device " << deviceId << " listening on port "
               << config::OUTPUT_UDP_PORT << std::endl;
 
@@ -29,6 +31,10 @@ void DisplayDevice::run()
             throw std::runtime_error("Failed to receive from hub");
         }
 
+        if (value == ACK_VALUE)
+        {
+            continue; // late hello acknowledgment
+        }
         if (value == DISPLAY_CLEAR_VALUE)
         {
             display.clear();
