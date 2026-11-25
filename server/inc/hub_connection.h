@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <mutex> // Only one thread may use the list at a time
 
 struct HubConnection {
     int socket;
@@ -11,6 +12,7 @@ struct HubConnection {
 
 struct ConnectedHubs {
     std::vector<HubConnection> hubs;
+    std::mutex mutex; // Only one thread may use the list at a time
 
     int getHubSocket(const int hubID) const;
     void addHub(int socket, const int hubID);

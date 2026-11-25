@@ -8,6 +8,8 @@
 
 int ConnectedHubs::getHubSocket(const int hubID) const {
 
+    std::lock_guard<std::mutex> lock(mutex); // Lock the mutex to ensure thread safety when accessing the hubs vector
+
   for (const auto &hub : hubs) {
     if (hub.hubID == hubID) {
       return hub.socket;
@@ -17,6 +19,9 @@ int ConnectedHubs::getHubSocket(const int hubID) const {
 }
 
 void ConnectedHubs::addHub(int socket, const int hubID) {
+
+    std::lock_guard<std::mutex> lock(mutex);
+
   // Check if the hubID already exists
   for (auto &hub : hubs) {
     if (hub.hubID == hubID) {
@@ -57,6 +62,7 @@ bool ConnectedHubs::sendPreference(int hubID, const std::string &input, const st
   const MessageHeader header{CommandType::INPUT_PREFERENCES, static_cast<std::uint32_t>(payloadVector.size())};
 
   // 4. find the hub socket and send the message
+  std::lock_guard<std::mutex> lock(mutex);
   for (const auto &hub : hubs) {
     if (hub.hubID == hubID) {
       sendMessage(hub.socket, header, payloadVector);
