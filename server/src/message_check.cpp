@@ -60,7 +60,28 @@ int checkStartup(const MessageHeader &header, const std::vector<char> &payload) 
     throw std::invalid_argument("Wrong HUB_STARTUP payload size " + std::to_string(payload.size()));
   }
 
-  // 3. check: the bub id must be text that ends with '\0' inside the 16 bytes
+  HubStartupPayload hubStartup; // Create a HubStartupPayload object to hold the payload data
+  std::memcpy(                  // Copy the payload data into the HubStartupPayload struct.
+      &hubStartup,
+      payload.data(),
+      sizeof(hubStartup));
+
+  // 3. check: the hub id must be text that ends with '\0' inside the 16 bytes
+  std::size_t length = strnlen(hubStartup.hub_id, sizeof(hubStartup.hub_id));
+  if (length == sizeof(hubStartup.hub_id)) {
+    throw std::invalid_argument("Hub ID is not null-terminated");
+  }
+
+  // 4. check: it must start with "hub--"
+  if (std::strncmp(hubStartup.hub_id, "hub--", 5) != 0) {
+    throw std::invalid_argument("Hub ID must start with hub--");
+  }
+
+  // 5. check: the number after "hub--" must be 1 or more. ("hub--0000000001" -> 1)
+  int hubId = std::atoi(hubStartup.hub_id + 5);
+  if (hubId <= 0) {
+    throw std::invalid_argument("Hub ID must end with a number from 1");
+  }
 
   return hubId;
 }
