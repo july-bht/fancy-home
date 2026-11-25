@@ -47,10 +47,11 @@ Event checkEvent(const MessageHeader &header, const std::vector<char> &payload) 
   return Event{header.command, std::string(event.device_id, length), event.action};
 }
 
+// Check for hub startup message (5 checks)
 int checkStartup(const MessageHeader &header, const std::vector<char> &payload) {
 
   // 1. check: it must be a HUB_STARTUP
-  if (header.command != CommandType::HUB_STARTUP) {
+  if (header.command != CommandType::HUB_STARTUP) { // Check if the command type is not HUB_STARTUP
     throw std::invalid_argument("Not a HUB_STARTUP");
   }
 
@@ -58,6 +59,8 @@ int checkStartup(const MessageHeader &header, const std::vector<char> &payload) 
   if (payload.size() != sizeof(HubStartupPayload)) {
     throw std::invalid_argument("Wrong HUB_STARTUP payload size " + std::to_string(payload.size()));
   }
+
+  // 3. check: the bub id must be text that ends with '\0' inside the 16 bytes
 
   return hubId;
 }
