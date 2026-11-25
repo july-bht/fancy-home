@@ -87,6 +87,8 @@ bool sendPreferences(int hubSocket, Database &db, int hubID) {
         static_cast<std::uint32_t>(responsePayload.size())};
     sendMessage(hubSocket, responseHeader, responsePayload);
   }
+
+  return true; // Successfully sent all preferences
 }
 
 void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, ConnectedHubs &connectedHubs) {
