@@ -1,4 +1,5 @@
 #include "../inc/hub_reader.h"
+#include "../../interfaces/net/inc/message.h" // MessageHeader, receiveHeader(), receivePayload()
 
 #include <sys/socket.h> // recv
 
@@ -51,6 +52,10 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db) {
       std::cerr << "Failed to receive header, closing connection" << std::endl;
       return; // Skip processing this message and close the connection
     }
+    if (!receiveHeader(hubSocket, header)) {
+      std::cerr << "Failed to receive header, closing connection" << std::endl;
+      return; // Skip processing this message and close the connection
+    }
 
     // 2. Close connection if payload_size is too big
     if (!isHeaderValid(header)) {
@@ -60,8 +65,8 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db) {
 
     // 3. Read exactly payload_size bytes, so the next message starts in the right place
     std::vector<char> payload(header.payload_size); // Create a vector to hold the payload data
-    receivePayload(hubSocket, header, payload); // Receive the payload from the hub socket
-    if (payload.size() != header.payload_size) { // Check if the received payload size matches the expected size
+    receivePayload(hubSocket, header, payload);     // Receive the payload from the hub socket
+    if (payload.size() != header.payload_size) {    // Check if the received payload size matches the expected size
       std::cerr << "Payload size mismatch, closing connection" << std::endl;
       return; // Skip processing this message and close the connection
     }
