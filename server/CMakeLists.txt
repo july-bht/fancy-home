@@ -4,6 +4,8 @@ add_executable(server
     # The server
     src/main.cpp
     src/tcp_server.cpp
+    src/message_check.cpp # SRV-1.2: checks one message from a hub
+    src/hub_reader.cpp    # SRV-1.3: reads messages from a hub
 
     # The API handlers, in src/api/
     src/api/http_api.cpp      # API-2 to API-5: the router
@@ -14,8 +16,9 @@ add_executable(server
     src/api/preferences_api.cpp # API-5: preferences
     src/api/data_api.cpp      # API-4: readings and devices
 
-    # TEMPORARY: test data, later exchange for the database
-    src/api_data.cpp        # Temporary test data, later the database
+    # The database worker, in src/db/
+    src/db/database_worker.cpp   # SRV-4.3: the only thread that writes to the database
+    src/api_data.cpp      
 )
 
 # std::thread needs the thread library
@@ -30,6 +33,7 @@ find_package(nlohmann_json REQUIRED) # we need this because RESTinio uses it for
 
 # Link the libraries to the server program
 target_link_libraries(server PRIVATE
+    Project::Database # Link to the database library
     Threads::Threads
     restinio::restinio
     nlohmann_json::nlohmann_json)
