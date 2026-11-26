@@ -19,7 +19,7 @@ input_device* device_registry::getInputDeviceById(std::string id) {
             return i;
         }
     }
-    std::cout << "Error device not found" << std::endl;
+    std::cout << "Error input-device not found" << std::endl;
     return nullptr;
 }
 
@@ -31,7 +31,7 @@ output_device* device_registry::getOutputDeviceById(std::string id) {
             return o;
         }
     }
-    std::cout << "Error device not found" << std::endl;
+    std::cout << "Error output-device not found" << std::endl;
     return nullptr;
 }
 
