@@ -128,6 +128,7 @@ void UdpListener::run()
 
     while (running_)
     {
+        std::cout << "test \n";
 
 
         unsigned char buffer[PACKET_SIZE + 1];

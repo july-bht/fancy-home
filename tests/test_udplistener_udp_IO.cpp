@@ -15,6 +15,12 @@
 
 constexpr int PORT = 8008;
 
+void test(UdpListener& udp) {
+
+    udp.start();
+
+}
+
 
 int main() {
     device_registry registry{};
@@ -83,8 +89,9 @@ int main() {
 
   */
 
-    udp.start();
+    std::thread worker(test, std::ref(udp));
 
+/*
     int socketFD = socket(AF_INET, SOCK_DGRAM, 0);
     if (socketFD < 0) {
         perror("socket creation failed");
@@ -100,10 +107,10 @@ int main() {
         return 1;
     }
 
-    sendMessage(socketFD, payloadVector_on_one, hub);
-    sendMessage(socketFD, payloadVector_in, hub);
-
-       std::this_thread::sleep_for(std::chrono::seconds(2));
+    //sendMessage(socketFD, payloadVector_on_one, hub);
+    //sendMessage(socketFD, payloadVector_in, hub);
+*/
+    std::this_thread::sleep_for(std::chrono::seconds(5));
     udp.stop();
     /*
 
