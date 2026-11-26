@@ -32,7 +32,7 @@ InputPreference::InputPreference(CommandType header_, std::string deviceID_, std
 
 // Constructor for the serverConnection class, initializes the device registry and sets up the server address
 serverConnection::serverConnection(device_registry& registry) : registry_(registry) {
-    server = gethostbyname("100.88.31.94"); // MC's IP RPi
+    server = gethostbyname("100.111.38.67"); // Magnes IP address
 }
 
 // Destructor for the serverConnection class, closes the socket and joins the listening thread
@@ -89,8 +89,8 @@ void serverConnection::connectToServer() {
     }
 
     // Sending hub ID to the server med null termination
-    // const char* hubID = "HUB_001"; // Example hub ID, should be unique for each hub
-    // send(this->sockfd, hubID, strlen(hubID), 0);
+    const char hubID[16] = "outp-0000000001"; // Example hub ID, should be unique for each hub
+    send(this->sockfd, hubID, sizeof(hubID), 0);
 
     // Start listening for messages in a separate thread
     listenThread = std::thread(&serverConnection::listen, this);

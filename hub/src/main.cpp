@@ -13,7 +13,13 @@ std::atomic<bool> running = true;
 // Function to print the output preferences of devices in the registry
 void printOuputPrefs(device_registry& registry) {
     while (running) {
+        
+        auto test_o = registry.getOutputDeviceById("LGHT-J03Z1GIrfc")->getPref();
+        std::cout << "test_o_live activation time: " << test_o.activationTime << "\n";
+        std::cout << "test_o_live value: " << test_o.value << "\n";
+
         // Live data from registry
+        /*         
         auto test_1 = registry.getInputDeviceById("input-100000000")->getPref();
         auto test_2 = registry.getOutputDeviceById("output-10000000")->getPref();
 
@@ -26,8 +32,11 @@ void printOuputPrefs(device_registry& registry) {
             }
         } else {
             std::cout << "no output device connected \n";
-        }
-        
+        } 
+        */
+
+        // Testing input device        
+
 
         std::this_thread::sleep_for(std::chrono::milliseconds(500));    
     }
@@ -47,27 +56,30 @@ int main() {
     device_registry registry{};
     serverConnection sC{std::ref(registry)};
 
+    
     char id_i[16] = "input-100000000"; //syntax gør at \0 sættes til sidst [16]
      char id_o_one[16] = "output-10000000";
      char id_o_two[16] = "output-20000000";
      char id_o_three[16] = "output-30000000";
-
+    char id_o_test[16] = "LGHT-J03Z1GIrfc";
     // Hub only information - hub knows these devices thorugh UDP with IO
     output_device o_one{id_o_one};
     output_device o_two{id_o_two};
+    output_device o_test{id_o_test};
     output_device o_three{id_o_three};
     input_device i_one{id_i};
     registry.addInputDevice(&i_one);
     registry.addOutputDevice(&o_one);
     registry.addOutputDevice(&o_two);
     registry.addOutputDevice(&o_three);
+    registry.addOutputDevice(&o_test);
 
     // Start the server connection in a separate thread
     std::thread manageRegistry(printOuputPrefs, std::ref(registry));
     sC.connectToServer();
-
-    std::this_thread::sleep_for(std::chrono::seconds(2));
-    running = false;
+    
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+    //running = false;
 
     manageRegistry.join();
     return 0;
