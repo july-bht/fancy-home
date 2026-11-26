@@ -12,7 +12,6 @@ function showLogin() {
     document.getElementById("overview-view").hidden = true; // true
     document.getElementById("username").focus();
     document.getElementById("menu").hidden = true; // true
-
 }
 
 // Shows the overview with the name of the home (WEB-1.2)
@@ -130,9 +129,6 @@ async function logout() {
 }
 
 
-
-
-
 // ---------- Modals ----------
 
 // Closes a <dialog> if it is open
@@ -155,23 +151,39 @@ if (cancelBtn) {
     });
 }
 
+
+// === with only one confirm button type ====
+
+let confirmAction = null; // The function to call when the user confirms. Set by showConfirmDialog()
+
+function askForConfirmation(action) {
+    confirmAction = action; // Save the action to call later
+    document.getElementById('confirm-dialog').showModal(); // Show the dialog
+}
+
 // If "forsæt" is clicked the dialog will close
 if (confirmBtn) {
     confirmBtn.addEventListener('click', () => {
-        toast();
+        // toast();
         closeDialog('confirm-dialog');
+
+        // ADDED: Call the action that was saved when the dialog was shown
+        if (confirmAction){
+            confirmAction();
+            confirmAction = null; // Clear the action after calling it
+        }
     });
 }
 
 
 // Toast function - TEST
-function toast() {
-    var x = document.getElementById('confirm-toast');
+// function toast() {
+//     var x = document.getElementById('confirm-toast');
 
-    x.classList.add("show");
+//     x.classList.add("show");
 
-    setTimeout(function () { x.classList.remove("show"); }, 3000);
-}
+//     setTimeout(function () { x.classList.remove("show"); }, 3000);
+// }
 
 // ---------- WEB-3: preferences ----------
 
@@ -325,6 +337,67 @@ async function loadPreferences() {
     showOutputs();
 }
 
+// ---------- WEB-3.2: save the preferences ----------
+
+// True if two lists have the same outputs, in any order
+function sameOutputs(a, b) {
+    if (a.length !== b.length) {
+        return false;
+    }
+    return a.every(output => b.includes(output));
+}
+
+// The buttons whose outputs the user has changed, but not saved yet
+function changedButtons() {
+    return Object.keys(draftPreferences).filter(
+        button => !sameOutputs(draftPreferences[button], savedPreferences[button])
+    );
+}
+
+// "Gem": nothing changed -> just close. Otherwise ask "Er du sikker?" first.
+function onSavePressed() {
+    if (changedButtons().length === 0) {
+        closeDialog("preferences-dialog");
+        return;
+    }
+    askForConfirmation(savePreferences);
+}
+
+// Sends every changed button to the server: one PUT per button (API-5.2)
+async function savePreferences() {
+    const errorText = document.getElementById("preferences-error");
+    const saveButton = document.getElementById("save-preferences");
+    errorText.textContent = "";  // Clear any previous error
+    saveButton.disabled = true;  // So the user cannot save twice while waiting
+
+    for (const button of changedButtons()) {
+        // PUT /api/preferences/<button> with {"outputs": [...]}.
+        // encodeURIComponent() makes the id safe to put in an address.
+        const result = await callApi("PUT", "/api/preferences/" + encodeURIComponent(button),
+            { outputs: draftPreferences[button] });
+
+        if (result.status === 401) {
+            // Logged out (callApi() already shows the login page)
+            closeDialog("preferences-dialog");
+            saveButton.disabled = false;
+            return;
+        }
+        if (!result.ok) {
+            // 400 or 404: the server says why in data.error. Keep the dialog open (WEB-3.3)
+            const reason = result.data && result.data.error ? result.data.error : "Ukendt fejl";
+            errorText.textContent = "Kunne ikke gemme " + button + ": " + reason;
+            saveButton.disabled = false;
+            return;
+        }
+        savedPreferences[button] = [...draftPreferences[button]]; // This button is saved now
+    }
+
+    saveButton.disabled = false;
+    closeDialog("preferences-dialog");
+    document.getElementById("overview-message").textContent = "Præferencerne er gemt"; // WEB-3.3
+}
+
+
 // ---------- Load the page ----------
 
 // When the page is loaded, set up the event listener for the login form
@@ -342,3 +415,8 @@ document.getElementById("logout-button").addEventListener("click", logout);
 
 // WEB-3.1: the settings button opens the preferences, and the dropdown shows the outputs
 document.getElementById("settings-button").addEventListener("click", openPreferences);
+
+// WEB-3.2: "Gem" saves the changes. "Annuller" closes without saving.
+// The changes are forgotten, because openPreferences() gets fresh data next time.
+document.getElementById("save-preferences").addEventListener("click", onSavePressed);
+document.getElementById("close-preferences").addEventListener("click", () => closeDialog("preferences-dialog"));

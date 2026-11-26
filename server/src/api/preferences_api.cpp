@@ -2,6 +2,7 @@
 
 #include "../../inc/api/preferences_api.h"
 
+#include <iostream>
 #include <set>
 #include <string>
 #include <vector>
@@ -44,6 +45,16 @@ static std::string deviceType(int homeId, const std::string &deviceId) {
   return ""; // Not found
 }
 
+// SRV-3.2: the hub a device is connected to (0 if the device is not in this home)
+static int deviceHub(int homeId, const std::string &deviceId) {
+  for (const Device &d : devicesForHome(homeId)) {
+    if (d.deviceId == deviceId) {
+      return d.hubId;
+    }
+  }
+  return 0;
+}
+
 // PUT /api/preferences/:input with {"outputs": ["lys-1", ...]} (API-5.2)
 // Replaces the list of lights for one button.
 static status_t handlePutPreference(const request_t &req, params_t params) {
@@ -56,7 +67,7 @@ static status_t handlePutPreference(const request_t &req, params_t params) {
 
   // ============= 2. CHECK: 400 ==============
   // if the body is valid JSON with an "outputs" list of strings.
-  json body; // {"outputs": [...]}? 
+  json body; // {"outputs": [...]}?
 
   // Parse the request body as JSON, and catch any parse errors to return a 400 Bad Request
   try {
@@ -80,10 +91,10 @@ static status_t handlePutPreference(const request_t &req, params_t params) {
 
   // ============= 4. CHECK: 400 ==============
   // if every light is an output in the home, and listed only once?
-  
+
   // Prepare to check the lights in the "outputs" list by creating a new list and a set to track duplicates
   std::vector<std::string> outputs; // The new list of lights for this button
-  std::set<std::string> seen; // The lights we have already checked
+  std::set<std::string> seen;       // The lights we have already checked
 
   // Loop through each item in the "outputs" list from the request body
   for (const json &item : body["outputs"]) {
@@ -109,8 +120,14 @@ static status_t handlePutPreference(const request_t &req, params_t params) {
   // Then save the preference and answer right away. Do not wait for the hub
   savePreference(homeId, input, outputs);
 
-  // SRV-3.2 / NET-3.1: send the new list to the hub here
-  return sendJson(req, restinio::status_ok(), {{"input", input}, {"outputs", outputs}});
+    // SRV-3.2 / NET-3.1: send the new list to the hub the button belongs to, and only that hub
+  const int hubId = deviceHub(homeId, input);
+  if (sendPreferenceToHub(hubId, input, outputs)) {
+    std::cout << "Sent preferences for " << input << " to hub " << hubId << std::endl;
+  } else {
+    std::cout << "Hub " << hubId << " is not connected. The preference is only saved" << std::endl;
+  }
+    return sendJson(req, restinio::status_ok(), {{"input", input}, {"outputs", outputs}});
 }
 
 // API-5: preferences
