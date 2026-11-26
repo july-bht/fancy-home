@@ -64,5 +64,6 @@ void receivePayload(int socket, const MessageHeader &header, std::vector<char> &
 std::vector<char> payloadToVector(const EventPayload &payload);
 std::vector<char> payloadToVector(const InputPreferencesPayload& payload);
 std::vector<char> payloadToVector(const OutputPreferencesPayload &payload);
+std::vector<char> payloadToVector(const HubStartupPayload &payload);
  
 #endif
