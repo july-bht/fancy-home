@@ -5,6 +5,71 @@
 #include <netinet/in.h>
 #include <iostream>
 #include <cstring>
+#include <arpa/inet.h>
+
+
+
+void sendMessage(int socket, const std::vector<char>& payload, sockaddr_in& destinationAddr) {
+
+        ssize_t bytes_send = sendto(socket, payload.data(), payload.size(), 0, (sockaddr*)&destinationAddr, sizeof(destinationAddr));
+
+        if (bytes_send < 0) {
+            perror("error recv()");
+        }
+
+        if (bytes_send != payload.size()) {
+            std::cout << "error could not send the entire payload \n";
+        }
+
+        std::cout << "bytes send: " << bytes_send << "\n";
+}
+
+ssize_t recieveMessage(int socket,std::vector<char>& payload, sockaddr_in& senderAddr) {
+
+    socklen_t adress_length = sizeof(senderAddr);
+
+    ssize_t bytes_recieved = recvfrom(socket, payload.data(), payload.size(), 0, (sockaddr*)&senderAddr, &adress_length);
+
+    if (bytes_recieved < 0) {
+            perror("error recvfrom()");
+    }
+
+    if (bytes_recieved != payload.size()) {
+        std::cout << "error could not recieve the entire payload \n";
+    }
+
+    std::cout << "bytes recieved: " << bytes_recieved << "\n";
+
+
+    return bytes_recieved;
+
+}
+
+std::vector<char> toVector(const IOmessage& message) {
+
+    // uint32_t = 4 bytes
+    // double = 8 bytes
+    // char[16] = 16 bytes 
+
+
+    // convert to uin32_t
+
+    // 16 + 4 = 20 bytes 
+
+    auto value = message.value;
+    value = static_cast<uint32_t>(message.value);
+
+    std::vector<char> buffer(sizeof(message)); 
+    std::memcpy(buffer.data(), message.deviceID, 16);
+    std::memcpy(buffer.data()+16, &value, sizeof(value));
+
+
+    return buffer;
+
+}
+
+
+/*
 
 void sendMessage(int socket, const MessageHeader& header, std::vector<char> payload, sockaddr_in& destAddr) {
 
@@ -35,6 +100,33 @@ void sendMessage(int socket, const MessageHeader& header, std::vector<char> payl
         }
 }
 
+
+void receivePayload(int socket, std::vector<char> &payload) {
+ 
+
+        ssize_t bytes_received = recvfrom(socket, payload.data(), header.payload_size, 0);
+        // Check for errors in receiving the payload
+        if (bytes_received < 0) {
+            perror("recv()");
+            return;
+        }    
+        
+        std::cout << "payload bytes received: " << bytes_received << "\n";
+
+
+        // Check if the number of bytes received matches the expected payload size
+        if (bytes_received != static_cast<ssize_t>(header.payload_size)) {
+            std::cout << "error: didnt receive enough bytes \n";
+            return;
+        }
+        
+}
+
+
+
+//evnetuelt lave det om til en template så den tager imod const T &payload
+/*
+
 bool receiveHeader(int socket, const MessageHeader &header) {
     // Receive the message header
 
@@ -55,28 +147,8 @@ bool receiveHeader(int socket, const MessageHeader &header) {
     return true;
 }
 
-void receivePayload(int socket, const MessageHeader &header, std::vector<char> &payload) {
- 
-
-        ssize_t bytes_received = recv(socket, payload.data(), header.payload_size, 0);
-        // Check for errors in receiving the payload
-        if (bytes_received < 0) {
-            perror("recv()");
-            return;
-        }    
-        
-        std::cout << "payload bytes received: " << bytes_received << "\n";
 
 
-        // Check if the number of bytes received matches the expected payload size
-        if (bytes_received != static_cast<ssize_t>(header.payload_size)) {
-            std::cout << "error: didnt receive enough bytes \n";
-            return;
-        }
-        
-}
-
-//evnetuelt lave det om til en template så den tager imod const T &payload
 
 std::vector<char> payloadToVector(const EventPayload &payload) {
     const char* begin = reinterpret_cast<const char*>(&payload);
@@ -105,3 +177,5 @@ std::vector<char> payloadToVector(const OutputPreference &payload) {
     
     return buffer;
 }
+
+*/

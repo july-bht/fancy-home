@@ -20,10 +20,10 @@ int main() {
     device_registry registry{};
     UdpListener udp{registry};
 
-     char id_i[16] = "input-100000000"; //syntax gør at \0 sættes til sidst [16]
-     char id_o_one[16] = "output-10000000";
-     char id_o_two[16] = "output-20000000";
-     char id_o_three[16] = "output-30000000";
+     char id_i[16] = "BUTN-1000000000"; //syntax gør at \0 sættes til sidst [16]
+     char id_o_one[16] = "LGHT-1000000000";
+     char id_o_two[16] = "LGHT-2000000000";
+     char id_o_three[16] = "LGHT-3000000000";
 
     // Hub only information - hub knows these devices thorugh UDP with IO
     Input_device  *i_one = registry.addInputDevice(id_i);
@@ -39,7 +39,23 @@ int main() {
     registry.getOutputDeviceById(o_one->getId())->addPref(5, 0.2);
 
     
+    IOmessage output_test;
+    std::memcpy(output_test.deviceID, id_o_one, sizeof(output_test.deviceID));
+    output_test.value = 1;
+    std::vector<char> payloadVector_on_one = toVector(output_test); 
+   
+    
+    IOmessage input_test;
+    std::memcpy(input_test.deviceID, id_i, sizeof(input_test.deviceID));
+    input_test.value = 1;
+    std::vector<char> payloadVector_in = toVector(input_test); 
 
+    
+
+
+
+    
+/*
     //payload input device tryk --> forbundet outputdevices
     EventPayload event{};
     std::memcpy(event.device_id, id_i, 16);
@@ -65,6 +81,7 @@ int main() {
         std::vector<char> payload_o_2_vector = payloadToVector(payload_o_2);
         MessageHeader header_o_2{CommandType::INIT_OUTPUT_DEVICE, static_cast<std::uint32_t>(payload_o_2_vector.size())};
 
+  */
 
     udp.start();
 
@@ -83,15 +100,21 @@ int main() {
         return 1;
     }
 
-    
-    sendMessage(socketFD, header_o, payload_o_vector, hub);
-    sendMessage(socketFD, header_o_2, payload_o_2_vector, hub);
-    sendMessage(socketFD, header, payload, hub);
-    
-    std::this_thread::sleep_for(std::chrono::milliseconds(10000));
-    udp.stop();
-    
+    sendMessage(socketFD, payloadVector_on_one, hub);
+    sendMessage(socketFD, payloadVector_in, hub);
 
+       std::this_thread::sleep_for(std::chrono::seconds(2));
+    udp.stop();
+    /*
+
+    
+   // sendMessage(socketFD, header_o, payload_o_vector, hub);
+    //sendMessage(socketFD, header_o_2, payload_o_2_vector, hub);
+     sendMessage(socketFD, header, payload, hub);
+    
+ 
+    
+    */
     return 0;
    
     
