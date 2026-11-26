@@ -8,6 +8,7 @@
 // The command types for the messages
 enum class CommandType : uint8_t {
     // Hub to server
+    HUB_STARTUP = 0,
     INPUT_EVENT = 1,
     OUTPUT_EVENT = 2,
 
@@ -20,6 +21,11 @@ enum class CommandType : uint8_t {
 struct EventPayload {
     char device_id[16];
     uint8_t action;
+};
+
+// The payload for a hub startup message
+struct HubStartupPayload {
+    char hub_id[16];
 };
 
 // The payload for an input preferences message
@@ -49,6 +55,7 @@ struct MessageHeader {
 // The maximum size of the payload in bytes (safety limit to prevent sending too much data)
 static_assert(sizeof(MessageHeader) == 8, "MessageHeader must be 8 bytes");
 static_assert(sizeof(EventPayload) == 17, "EventPayload must be 17 bytes");
+static_assert(sizeof(HubStartupPayload) == 16, "HubStartupPayload must be 16 bytes");
 
 void sendMessage(int socket, const MessageHeader &header, const std::vector<char> &payload);
 bool receiveHeader(int socket, const MessageHeader &header);
