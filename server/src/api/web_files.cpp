@@ -65,3 +65,4 @@ void addWebFileRoutes(router_t &router) {
   router.http_get("/js/main.js", [](auto req, auto) {
     return sendWebFile(req, "js/main.js", "text/javascript; charset=utf-8");
   });
+}
