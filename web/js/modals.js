@@ -48,10 +48,24 @@ if (confirmBtn) {
 
 
 // Toast function - TEST
+let toastTimer = null;
+
 function toast() {
-    var x = document.getElementById('confirm-toast');
+    const x = document.getElementById('confirm-toast');
 
-    x.classList.add("show");
+    x.classList.remove('hidden');
 
-    setTimeout(function () { x.classList.remove("show"); }, 3000);
+    x.classList.add("flex");
+
+    // setTimeout(function () { x.classList.remove("flex"); }, 3000);
+    
+    toastTimer = setTimeout(hideToast, 3000);
+
 }
+
+function hideToast() {
+    const x = document.getElementById('confirm-toast');
+    x.classList.add('hidden');
+    x.classList.remove("flex");
+}
+
