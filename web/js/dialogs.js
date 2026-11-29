@@ -39,7 +39,7 @@ if (confirmBtn) {
         closeDialog('confirm-dialog');
 
         // ADDED: Call the action that was saved when the dialog was shown
-        if (confirmAction){
+        if (confirmAction) {
             confirmAction();
             confirmAction = null; // Clear the action after calling it
         }
@@ -48,10 +48,10 @@ if (confirmBtn) {
 
 
 // Toast function - TEST
-// function toast() {
-//     var x = document.getElementById('confirm-toast');
+function toast() {
+    var x = document.getElementById('confirm-toast');
 
-//     x.classList.add("show");
+    x.classList.add("show");
 
-//     setTimeout(function () { x.classList.remove("show"); }, 3000);
-// }
+    setTimeout(function () { x.classList.remove("show"); }, 3000);
+}
