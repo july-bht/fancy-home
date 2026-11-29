@@ -56,8 +56,8 @@ void addWebFileRoutes(router_t &router) {
   router.http_get("/js/api.js", [](auto req, auto) {
     return sendWebFile(req, "js/api.js", "text/javascript; charset=utf-8");
   });
-  router.http_get("/js/dialogs.js", [](auto req, auto) {
-    return sendWebFile(req, "js/dialogs.js", "text/javascript; charset=utf-8");
+  router.http_get("/js/modals.js", [](auto req, auto) {
+    return sendWebFile(req, "js/modals.js", "text/javascript; charset=utf-8");
   });
   router.http_get("/js/preferences.js", [](auto req, auto) {
     return sendWebFile(req, "js/preferences.js", "text/javascript; charset=utf-8");

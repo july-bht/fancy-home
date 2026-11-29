@@ -35,7 +35,7 @@ function askForConfirmation(action) {
 // If "forsæt" is clicked the dialog will close
 if (confirmBtn) {
     confirmBtn.addEventListener('click', () => {
-        // toast();
+        toast();
         closeDialog('confirm-dialog');
 
         // ADDED: Call the action that was saved when the dialog was shown
