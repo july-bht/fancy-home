@@ -3,7 +3,7 @@
 
 /* The files Tailwind looks in for class names */
 @source "./index.html";
-@source "./app.js";
+@source "./js/";
 
 body {
   font-family: sans-serif;
