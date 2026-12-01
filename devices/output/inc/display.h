@@ -19,6 +19,9 @@ public:
     // Shows the value as digits on the screen
     void showValue(uint32_t value);
 
+    // Shows a temperature as degrees C from a value in centi-degrees
+    void showDegrees(int32_t centiDegrees);
+
 private:
     I2CDriver i2cDriver;
     SSD1306 oled;

@@ -17,6 +17,7 @@ public:
 
 private:
     Display display;
+    uint32_t pressCount = 0; // counts button events received from the hub
 };
 
 #endif // DISPLAY_DEVICE_H

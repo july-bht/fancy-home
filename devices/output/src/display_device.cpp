@@ -42,9 +42,18 @@ void DisplayDevice::run()
         }
         else
         {
-            // Shows the value on the screen
-            display.showValue(value);
-            std::cout << "Displayed " << value << std::endl;
+            // Button events always carry the value 1 (see the wire format):
+            // each one counts the local counter up. Every other value is a
+            // measurement in centi-degrees and is shown as degrees C.
+            if (value == 1)
+            {
+                pressCount++;
+                display.showValue(pressCount);
+            }
+            else
+            {
+                display.showDegrees(static_cast<int32_t>(value));
+            }
         }
     }
 }

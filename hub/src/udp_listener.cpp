@@ -85,6 +85,8 @@ void UdpListener::sendToOutputDevices()
 
                 if (device->getId().rfind("DISP", 0) == 0)
                 {
+                    // The hub forwards the event value unchanged: the display
+                    // device owns the formatting
                     message.value = currentInputValue;
                 }
                 else
