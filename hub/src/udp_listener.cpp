@@ -57,71 +57,79 @@ bool UdpListener::start()
 
 void UdpListener::sendToOutputDevices()
 {
-
-    std::unique_lock<std::mutex> lock(mtx); // take lock
-    cv.wait(lock, [this] { return send_ || !running_; });
-    if (!running_)
+    // while loop to send multiple messages to output devices as long as running_ is true
+    while (running_)
     {
-        return;
-    }
-    std::string device_id = currentInputId;
+        // Sleeps until an input event sets send_ or stop() clears running_.
+        std::unique_lock<std::mutex> lock(mtx); // take lock
+        cv.wait(lock, [this] { return send_ || !running_; });
 
-    auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
-    for (const auto &device : output_devices)
-    {
+        // stop() requested: leave the loop so join() in stop() completes
+        if (!running_)
+        {
+            return;
+        }
+        std::string device_id = currentInputId;
 
-        if (idToIp.find(device) != idToIp.end())
+        auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
+        for (const auto &device : output_devices)
         {
 
-            IOmessage message;
-            auto id = device->getId();
-
-            std::memcpy(message.deviceID, id.c_str(), sizeof(message.deviceID));
-
-            if (device->getId().rfind("DISP", 0) == 0)
+            if (idToIp.find(device) != idToIp.end())
             {
-                message.value = currentInputValue;
+
+                IOmessage message;
+                auto id = device->getId();
+
+                std::memcpy(message.deviceID, id.c_str(), sizeof(message.deviceID));
+
+                if (device->getId().rfind("DISP", 0) == 0)
+                {
+                    message.value = currentInputValue;
+                }
+                else
+                {
+                    message.value =
+                        static_cast<uint32_t>(device->getPref().value > 0.0
+                                                  ? 1
+                                                  : 0); // Converts the double value to uint32_t (1 for ON, 0 for OFF)
+                }
+
+                std::string ip_adress = idToIp.at(device);
+
+                std::vector<char> payloadVector = toVector(message);
+
+                sockaddr_in output_device = {};
+
+                output_device.sin_family = AF_INET;
+                output_device.sin_port = htons(config::OUTPUT_UDP_PORT);
+                output_device.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                if (inet_pton(AF_INET, ip_adress.c_str(), &output_device.sin_addr) <= 0)
+                {
+                    std::cerr << "Invalid IP address\n";
+                    return;
+                }
+
+                std::cout << "from: " << currentInputId << " to " << device->getId() << " ip: " << ip_adress << "\n";
+
+                sendMessage(socket_fd_, payloadVector, output_device);
+
+                // get values back
+
+                // uint32_t unpackedTime;
+                // double unpackedValue;
+                // std::memcpy(&unpackedTime, buffer.data() + 16, sizeof(uint32_t));
+                // std::memcpy(&unpackedValue, buffer.data() + 20, sizeof(double));
             }
             else
             {
-                message.value = static_cast<uint32_t>(
-                    device->getPref().value > 0.0 ? 1
-                                                  : 0); // Converts the double value to uint32_t (1 for ON, 0 for OFF)
+                std::cout << "ip adress of output device is not known \n";
             }
-
-            std::string ip_adress = idToIp.at(device);
-
-            std::vector<char> payloadVector = toVector(message);
-
-            sockaddr_in output_device = {};
-
-            output_device.sin_family = AF_INET;
-            output_device.sin_port = htons(config::OUTPUT_UDP_PORT);
-            output_device.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-            if (inet_pton(AF_INET, ip_adress.c_str(), &output_device.sin_addr) <= 0)
-            {
-                std::cerr << "Invalid IP address\n";
-                return;
-            }
-
-            std::cout << "from: " << currentInputId << " to " << device->getId() << " ip: " << ip_adress << "\n";
-
-            sendMessage(socket_fd_, payloadVector, output_device);
-
-            // get values back
-
-            // uint32_t unpackedTime;
-            // double unpackedValue;
-            // std::memcpy(&unpackedTime, buffer.data() + 16, sizeof(uint32_t));
-            // std::memcpy(&unpackedValue, buffer.data() + 20, sizeof(double));
         }
-        else
-        {
-            std::cout << "ip adress of output device is not known \n";
-        }
+
+        // Event handled: clear the flag so the next input event can set it again
+        send_ = false;
     }
-
-    send_ = false;
 }
 
 void UdpListener::run()
