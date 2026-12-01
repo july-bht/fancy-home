@@ -1,6 +1,12 @@
 // This file contains the JavaScript code for the dashboard page, which displays the status of all inputs and outputs in the system.
 
 
+async function loadDashboard() {
+    homeName();
+    outputs();
+    inputs();
+}
+
 function homeName() {
     const name = sessionStorage.getItem("homeName");
     if (name) {

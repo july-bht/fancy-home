@@ -49,12 +49,14 @@
   <!-- WEB-1.2: the overview. Shown after a successful login. -->
   <section id="overview-view" hidden> <!-- hidden -->
     <h2>Oversigt</h2>
-    <p>Hjem: <strong id="home-name"></strong></p>
+    <p>Hjem: <strong id="home-name"></strong></p> 
     <!-- WEB-3.3: "Præferencerne er gemt" after saving -->
     <p id="overview-message" role="status"></p>
+<div>
 
+</div>
     <!-- WEB-2 adds readings and devices here -->
-    <div>
+    <div class="">
       <h3>Inputs</h3>
       <ul id="dashboard-input-list" class="dashboard-input-list"></ul>
     </div>
@@ -121,6 +123,7 @@
   <!-- JavaScript for functionality -->
   <script src="/js/pages.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
   <script src="/js/modals.js"></script>
   <script src="/js/preferences.js"></script>
   <script src="/js/main.js"></script> <!-- main.js has to be last because it depends on the other scripts -->
