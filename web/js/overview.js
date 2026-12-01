@@ -27,9 +27,10 @@ async function loadOverview() {
 
     for (const device of devicesResponse.data) {
         if (device.type === "input") {
-            inputList.appendChild(createDeviceRow(device.deviceId, INPUT_ICONS[device.type]));
+            // Look up the icon by the device id, and use the default icon if there is no match
+            inputList.appendChild(createDeviceRow(device.deviceId, INPUT_ICONS[device.deviceId] ?? INPUT_ICONS["Knap"]));
         } else if (device.type === "output") {
-            outputList.appendChild(createDeviceRow(device.deviceId, OUTPUT_ICONS[device.type]));
+            outputList.appendChild(createDeviceRow(device.deviceId, OUTPUT_ICONS[device.deviceId] ?? OUTPUT_ICONS["Lys"]));
         }
     }
 
