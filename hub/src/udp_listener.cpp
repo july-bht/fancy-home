@@ -89,10 +89,11 @@ void UdpListener::sendToOutputDevices()
                 }
                 else
                 {
-                    message.value =
-                        static_cast<uint32_t>(device->getPref().value > 0.0
-                                                  ? 1
-                                                  : 0); // Converts the double value to uint32_t (1 for ON, 0 for OFF)
+                    // to toggle the light on/off when button is pressed multiple times, we need to remember what was
+                    // sent last time
+                    uint32_t last = lastSentValues_[id]; // default 0 = off on first event
+                    message.value = (last == 1) ? 0 : 1;
+                    lastSentValues_[id] = message.value; // store last sent value
                 }
 
                 std::string ip_adress = idToIp.at(device);

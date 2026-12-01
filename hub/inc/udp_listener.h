@@ -31,6 +31,8 @@ class UdpListener
 
     std::string currentInputId;
     uint32_t currentInputValue{0};
+    std::map<std::string, uint32_t>
+        lastSentValues_; // store last sent message to toggle light on/off when button is pressed multiple times
 
     std::thread send_worker_;
     std::thread worker_;
