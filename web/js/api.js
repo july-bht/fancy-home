@@ -16,39 +16,38 @@ async function login(event) {
     showLoginError(""); // Clear any previous error message
     button.disabled = true;  // So the user cannot send the same login twice
 
+    // Axios
     try {
-        // POST /api/login (API-3.1). fetch() is used directly here, not callApi(), 
-        // because 401 means "wrong password" on this page, not "logged out".
-        const response = await fetch("/api/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: username, password: passwordField.value })
+            const response = await axios.post("/api/login", {
+            username: username,
+            password: passwordField.value
         });
-        if (response.ok) { // if the response status is 200, the login was successful
-            // then save the token for the other API calls, and show the overview (WEB-1.2)
-            const data = await response.json(); // { token: "...", home: { name: "..." } }
+        // Axios gets here if the status is 2xx. response.data is already a JavaScript object.
+         const data = response.data; // { token: "...", home: { name: "..." } }
 
-            // Save the token and home name in sessionStorage, which is cleared when the tab is closed
-            sessionStorage.setItem("token", data.token);
-            sessionStorage.setItem("homeName", data.home.name);
-            passwordField.value = ""; // Clear the password field for security reasons
+        // Save the token and home name in sessionStorage, which is cleared when the tab is closed
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("homeName", data.home.name);
+        passwordField.value = ""; // Clear the password field for security reasons
 
-            // Show the overview page with the name of the home
-            showOverview(data.home.name);
-
-        } else if (response.status === 401) {
+        // Show the overview page with the name of the home
+        showOverview(data.home.name);
+        
+    } catch (error) {
+        // Axios throws for every status that is not 2xx, and when the server cannot be reached
+        if (!error.response) {
+            // No answer at all: the server is not running, or the address is wrong
+            showLoginError("Kan ikke få forbindelse til serveren");
+        } else if (error.response.status === 401) {
             // 401: wrong username or password. Stay on the login page (WEB-1.3)
             showLoginError("Forkert brugernavn eller kodeord");
-            passwordField.value = ""; // Clear the password field 
+            passwordField.value = ""; // Clear the password field
             passwordField.focus(); // Focus the password field so the user can try again
-        } else if (response.status === 400) {
+        } else if (error.response.status === 400) {
             showLoginError("Udfyld både brugernavn og kodeord");
         } else {
             showLoginError("Noget gik galt. Prøv igen.");
         }
-    } catch (error) {
-        // fetch() throws if the server cannot be reached at all
-        showLoginError("Kan ikke få forbindelse til serveren");
     } finally {
         button.disabled = false;
     }
@@ -59,34 +58,30 @@ async function login(event) {
 // Sends a request to the API with the token (API-1.2, API-3.2)
 async function callApi(method, url, body) {
 
-    // The token is stored in sessionStorage, which is cleared when the tab is closed.
-    const options = {
-        method: method,
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + sessionStorage.getItem("token")
-        }
-    };
-    // If there is a body, add it to the request. It will be converted to JSON.
-    if (body !== undefined) {
-        options.body = JSON.stringify(body);
-    }
-
-    // Send the request to the server and wait for the response
     try {
-        const response = await fetch(url, options);
-        const data = await response.json().catch(() => null);  // null if there is no JSON
+        // One Axios call for GET, POST, PUT and DELETE.
+        // data: the body. Axios turns it into JSON. It is left out for GET.
+        const response = await axios({
+            method: method,
+            url: url,
+            data: body,
+            headers: { "Authorization": "Bearer " + sessionStorage.getItem("token") }
+        });
 
-        // If the server says 401, the token is no longer valid
-        if (response.status === 401) {
-            forgetLogin();
-        }
-        // Return the response status and data to the caller
-        return { ok: response.ok, status: response.status, data: data }; // { ok, status, data }
+        // 2xx: response.data is the JSON from the server, already as a JavaScript object
+        return { ok: true, status: response.status, data: response.data };
 
-    // The server cannot be reached at all
     } catch (error) {
-        return { ok: false, status: 0, data: { error: "Kan ikke få forbindelse til serveren" } };
+        // No answer at all: the server cannot be reached
+        if (!error.response) {
+            return { ok: false, status: 0, data: { error: "Kan ikke få forbindelse til serveren" } };
+        }
+
+        // The server answered with an error, e.g. 400, 401 or 404
+        if (error.response.status === 401) {
+            forgetLogin(); // The token is no longer valid
+        }
+        return { ok: false, status: error.response.status, data: error.response.data };
     }
 }
 

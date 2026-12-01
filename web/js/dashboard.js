@@ -1,19 +1,22 @@
 // This file contains the JavaScript code for the dashboard page, which displays the status of all inputs and outputs in the system.
 
+const INPUT_ICONS = {
+    "Knap": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>',
+    "Sensor": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>'
+};
 
-async function loadDashboard() {
-    homeName();
-    outputs();
-    inputs();
-}
+const OUTPUT_ICONS = {
+    "Lys": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>',
+    "Skærm": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>'
+};
 
-function homeName() {
-    const name = sessionStorage.getItem("homeName");
-    if (name) {
-        document.getElementById("home-name").textContent = name;
-    } else {
-        document.getElementById("home-name").textContent = "Ukendt hjem";
-    }
+async function loadOverview() {
+    const inputList = document.getElementById("overview-input-list");
+    const outputList = document.getElementById("overview-output-list");
+
+    // Clear the lists before loading new data
+    inputList.textContent = "";
+    outputList.textContent = "";
 }
 
 

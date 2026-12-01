@@ -16,8 +16,7 @@ function showOverview(homeName) {
     document.getElementById("overview-view").hidden = false;
     document.getElementById("menu").hidden = false;
 
-    loadDashboard(); // Load the dashboard data when showing the overview
-
+    loadOverview(); // Load the overview data when showing the overview
 }
 
 // Shows a message under the login form (WEB-1.3). "" removes it.
