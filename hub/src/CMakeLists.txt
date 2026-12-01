@@ -8,6 +8,7 @@ set(SRC
     device_registry.cpp
     server_connection.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../interfaces/net/src/message.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../interfaces/enh/src/device_message.cpp
 )
 
 add_executable(hub ${SRC})

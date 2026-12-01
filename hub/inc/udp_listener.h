@@ -1,30 +1,25 @@
 #ifndef UDP_LISTENER_H
 #define UDP_LISTENER_H
 
-#include <atomic>
-#include <thread>
 #include "device_registry.h"
+#include <atomic>
+#include <condition_variable>
 #include <map>
 #include <mutex>
-#include <condition_variable>
-
-
-
+#include <thread>
 
 class UdpListener
 {
-public:
+  public:
     ~UdpListener();
     explicit UdpListener(device_registry &device_registry);
 
     void sendToOutputDevices();
-    //bool isHeaderValid(const MessageHeader& header);
+    // bool isHeaderValid(const MessageHeader& header);
     bool start();
     void stop();
 
-    
-
-private:
+  private:
     void run();
 
     device_registry &device_registry_;
@@ -35,13 +30,14 @@ private:
     int socket_fd_{-1};
 
     std::string currentInputId;
+    uint32_t currentInputValue{0};
 
     std::thread send_worker_;
     std::thread worker_;
     std::mutex mtx;
     std::condition_variable cv;
 
-     std::map<Output_device*, std::string> idToIp;
+    std::map<Output_device *, std::string> idToIp;
 };
 
 #endif // UDP_LISTENER_H
