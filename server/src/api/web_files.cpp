@@ -1,6 +1,6 @@
 // The web page (API-2.2).
 // When a browser opens the server's address, it asks for three files:
-// index.html, style.css and app.js. This file sends them from the web folder.
+// index.html, style.css and javascript files. This file sends them from the web folder.
 
 #include "../../inc/api/web_files.h" // addWebFileRoutes(), and request_t, status_t, router_t
 
@@ -49,8 +49,20 @@ void addWebFileRoutes(router_t &router) {
     return sendWebFile(req, "style.css", "text/css; charset=utf-8");
   });
 
-  // GET /app.js 
-  router.http_get("/app.js", [](auto req, auto) {
-    return sendWebFile(req, "app.js", "text/javascript; charset=utf-8");
+  // GET /js/pages.js (and the other JavaScript files)
+  router.http_get("/js/pages.js", [](auto req, auto) {
+    return sendWebFile(req, "js/pages.js", "text/javascript; charset=utf-8");
+  });
+  router.http_get("/js/api.js", [](auto req, auto) {
+    return sendWebFile(req, "js/api.js", "text/javascript; charset=utf-8");
+  });
+  router.http_get("/js/modals.js", [](auto req, auto) {
+    return sendWebFile(req, "js/modals.js", "text/javascript; charset=utf-8");
+  });
+  router.http_get("/js/preferences.js", [](auto req, auto) {
+    return sendWebFile(req, "js/preferences.js", "text/javascript; charset=utf-8");
+  });
+  router.http_get("/js/main.js", [](auto req, auto) {
+    return sendWebFile(req, "js/main.js", "text/javascript; charset=utf-8");
   });
 }
