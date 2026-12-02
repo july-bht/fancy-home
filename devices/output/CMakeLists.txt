@@ -1,16 +1,16 @@
 # The light program needs GPIO, so it only builds where libgpiod is installed
 if(TARGET gpio)
-    add_executable(output_device
+    add_executable(light_device
         src/light_main.cpp
         src/light.cpp
         src/output_device.cpp
         src/light_device.cpp
     )
-    target_include_directories(output_device PRIVATE
+    target_include_directories(light_device PRIVATE
         ${DEVICE_CONFIG_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/inc
     )
-    target_link_libraries(output_device PRIVATE gpio device_common)
+    target_link_libraries(light_device PRIVATE gpio device_common)
 endif()
 
 # The display program uses I2C and the SSD1306_OLED_RPI library
