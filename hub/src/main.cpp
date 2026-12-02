@@ -44,9 +44,10 @@ void runServer(serverConnection& sC) {
     sC.connectToServer();
 }
 
-int main()
+int main(int argc, char *argv[])
 {
-    std::cout << "Starting hub" << std::endl;
+    const std::string serverAddress = (argc > 1) ? argv[1] : "server.local";
+    std::cout << "Starting hub, server: " << serverAddress << std::endl;
 
     device_registry registry{};
 

@@ -33,9 +33,9 @@ InputPreference::InputPreference(CommandType header_, std::string deviceID_, std
 }
 
 // Constructor for the serverConnection class, initializes the device registry and sets up the server address
-serverConnection::serverConnection(device_registry &registry) : registry_(registry)
+serverConnection::serverConnection(device_registry &registry, const std::string &serverAddress) : registry_(registry)
 {
-    server = gethostbyname("100.88.31.94"); // MC's IP RPi
+    server = gethostbyname(serverAddress.c_str()); // An IP ("192.168.8.44") or a name ("server.local")
 }
 
 // Destructor for the serverConnection class, closes the socket and joins the listening thread
@@ -87,6 +87,13 @@ void serverConnection::connectToServer()
 
     serv_addr.sin_family = AF_INET;
     serv_addr.sin_port = htons(config::SERVER_PORT); // hub og server skal være på samme port for at det virker
+
+    // The server's address could not be found (wrong IP or name)
+    if (server == nullptr) {
+        printf("ERROR: unknown server address\n");
+        close(this->sockfd);
+        return;
+    }
 
     std::memcpy(&serv_addr.sin_addr.s_addr, server->h_addr, server->h_length);
 

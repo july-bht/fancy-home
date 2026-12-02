@@ -10,6 +10,7 @@
 #include <mutex>
 #include <iostream>
 #include <condition_variable>
+#include <string>
 
 // The buffer size for receiving messages from the server
 constexpr int BUFSIZE = 1000;
@@ -40,7 +41,7 @@ class serverConnection {
 
     public:
         //Constructor
-        serverConnection(device_registry& registry);
+        serverConnection(device_registry& registry, const std::string& serverAddress);
         ~serverConnection();
 
         device_registry& getRegistry();
