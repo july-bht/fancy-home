@@ -51,6 +51,7 @@ class serverConnection {
         void listen();
         void manageRespond();
         bool getRunning();
+        void eventToServer(const std::string& deviceId, uint8_t action, bool isInput);
         
         InputPreference parseInputPreference(const MessageHeader &header, std::vector<char> &payload);
         OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
@@ -66,6 +67,10 @@ class serverConnection {
         std::atomic<bool> running{true};
         std::condition_variable cv;
         std::mutex mut;
+
+        // Flag to indicate if the send thread is ready to send messages
+        std::atomic<bool> connected_{false};
+        std::mutex sendMutex;
 };
 
 #endif

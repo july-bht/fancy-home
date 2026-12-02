@@ -120,6 +120,9 @@ void serverConnection::connectToServer()
     };
     
     sendMessage(this->sockfd, header, payloadToVector(startup));
+
+    // Set the connected flag to true after a successful connection
+    connected_ = true;
  
     // Start listening for messages in a separate thread
     listenThread = std::thread(&serverConnection::listen, this);
@@ -132,6 +135,9 @@ void serverConnection::listen()
 {
 
     printf("Listening for messages...\n\n");
+
+    int numberOfInputdevices = 0;
+    int numberOfOutputdevices = 0;
 
     while (running)
     {
@@ -147,6 +153,24 @@ void serverConnection::listen()
             std::cout << "sockfd = " << sockfd << "\n";
             return;
         }
+
+        // Sender kun devices en gang 
+
+        //implementer registry.GetOutputdevices() og input --> returner output_devices_ og input_devices_
+
+       // if (numberOfOutputdevices < registry_ /*.get output devices.size()*/) {
+            
+            /*auto id = registry.getOutputdevices()[numberOfOutputdevices]->getId()*/
+            /*send id*/
+       //     numberOfOutputdevices++;
+       // }
+        
+      //  if (numberOfInputdevices < registry_ /*.get input devices.size()*/) {
+            
+            /*auto id = registry.getOutputdevices()[numberOfInputdevices]->getId()*/
+            /*send id*/
+        //    numberOfInputdevices++;
+        //} 
 
         // headersize = 8
         headerIsReceived = receiveHeader(this->sockfd, header);
@@ -328,4 +352,30 @@ OutputPreference serverConnection::parseOutputPreference(const MessageHeader &he
 
     // Return the OutputPreference object
     return OutputPreference{header.command, outputPref.device_id, outputPref.activation_time, outputPref.value};
+}
+
+// Function to send an event to the server with the specified device ID, action, and input flag
+void serverConnection::eventToServer(const std::string &deviceId, uint8_t action, bool isInput)
+{
+    // Check if the connection is established before sending the event
+    if (!connected_)
+    {
+        std::cout << "Cannot send event: not connected to server\n";
+        return;
+    }
+    
+    // Create an EventPayload object to hold the event data
+    EventPayload event = {}; // Create an EventPayload object to hold the event data
+    memcpy(event.device_id, deviceId.c_str(), std::min(deviceId.size(), sizeof(event.device_id) - 1));
+    event.action = action; // Set the action in the event payload
+
+
+    // Create a message header for the event, specifying the command type and payload size
+    MessageHeader header{};
+    header.command = isInput ? CommandType::INPUT_EVENT : CommandType::OUTPUT_EVENT;
+    header.payload_size = sizeof(event);
+
+    // Send the message to the server
+    std::lock_guard<std::mutex> lock(sendMutex); // Lock the mutex to ensure thread safety during sending
+    sendMessage(this->sockfd, header, payloadToVector(event));
 }

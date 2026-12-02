@@ -2,6 +2,8 @@
 #define UDP_LISTENER_H
 
 #include "device_registry.h"
+#include "server_connection.h"
+
 #include <atomic>
 #include <condition_variable>
 #include <map>
@@ -12,7 +14,7 @@ class UdpListener
 {
   public:
     ~UdpListener();
-    explicit UdpListener(device_registry &device_registry);
+    UdpListener(device_registry &device_registry, serverConnection &server);
 
     void sendToOutputDevices();
     // bool isHeaderValid(const MessageHeader& header);
@@ -23,6 +25,7 @@ class UdpListener
     void run();
 
     device_registry &device_registry_;
+    serverConnection &server_;
 
     std::atomic<bool> running_{false};
     bool send_ = false;
