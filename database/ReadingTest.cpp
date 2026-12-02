@@ -37,11 +37,6 @@ int main() {
         else {
             std::cout << "No readings found for target home" << std::endl;
         }
-
-
-
-
-
         return 0;
     }
 }

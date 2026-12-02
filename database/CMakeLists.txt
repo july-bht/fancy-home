@@ -32,8 +32,8 @@ target_link_libraries(DatabaseLib PUBLIC
 #add_executable(LoginAdminsTests loginAndAdministrationTests.cpp)
 #target_link_libraries(LoginAdminsTests PRIVATE Project::Database)
 
-#add_executable(AddExampleDataToDB AddExampleDataToDatabase.cpp)
-#target_link_libraries(AddExampleDataToDB PRIVATE Project::Database)
+add_executable(AddExampleDataToDB AddExampleDataToDatabase.cpp)
+target_link_libraries(AddExampleDataToDB PRIVATE Project::Database)
 
 #add_executable(PreferenceTests PreferenceTests.cpp)
 #target_link_libraries(PreferenceTests PRIVATE Project::Database)
