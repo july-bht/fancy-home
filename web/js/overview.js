@@ -34,7 +34,7 @@ async function loadOverview() {
         }
     }
 
-// tell user if the list is empty
+    // tell user if the list is empty
     if (inputList.childElementCount === 0) {
         inputList.appendChild(createEmptyRow("Ingen inputs fundet"));
     }
