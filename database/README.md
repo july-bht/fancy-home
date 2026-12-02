@@ -3,6 +3,7 @@ Sist redigeret av Emil Østberg, 12/11/2026 kl 13:31
 ## Status Table:
 | Funktion                                             | Implementeret? | Funktion                                                                     |
 |------------------------------------------------------|----------------|------------------------------------------------------------------------------|
+| Hente readings for home                              | ✅             | `bool getReadingsByHome(int home_id, std::vector& out);`                     |
 | Hente preferencer for home                           | ✅             | `bool fetchPreferencesByHome(int home_id, std::vector& out);`                |
 | Hente preferencer for hub                            | ✅             | `bool fetchPreferencesByHub(int hub_id, std::vector& out);`                  |
 | Hente preferencer for enkelt enhed                   | ✅             | `bool fetchPreferencesByInput(int input_id, std::vector& out);`              |
@@ -25,12 +26,55 @@ køre executable med navn GetFetchOtherFunctionsTest! Der vil gi fejl om du prø
 **Nedenfor er dokumentasjon for de funktionene server/API kan kanlde for at tilgå databasedata:**
 
 <details>
+<summary>======== Hente alle readings for et home ========</summary>
+Funktionen for at hente readings er: 
+
+`bool getReadingsByHome(int home_id, std::vector<Reading>& out);`
+
+Her vil du få en vektor med structen reading. En reading er definert som: 
+
+```
+struct Reading {
+        std::string device_id;
+        double value;
+        std::string timestamp;
+    };
+```
+
+Så når du caller readings for et hjem får du som eksempel:
+
+```
+out = {
+    Reading
+        {lys-00002, 1, 2026-11-12T10:36:36},
+    Reading
+        {lys-00002, 0, 2026-11-12T10:36:36}
+```
+
+Så du skal definere din egen f.eks som dette:
+
+`myReadings = std::vector<Reading> out;`
+
+Før du caller
+
+`if (getReadingsByHome(1,myReadings)) {
+// do something with myReadings
+}`
+
+Den returner false på error.
+
+</details>
+
+
+<details>
 <summary>======== Hente alle preferencer for et home ========</summary>
 `std::vector<preference> out;`
 
 `bool fetchPreferencesByHome(int home_id, std::vector<preference>& out);`
 
 Her vil du få en vector med alle preferencer til hub nummer 1. Den vil se slik ud hvis der er 2 preferencer til devicesene på hub 1:
+
+
 
 ```
 out = {

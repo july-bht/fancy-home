@@ -39,3 +39,6 @@ target_link_libraries(PreferenceTests PRIVATE Project::Database)
 
 add_executable(HomeAndHubsTest HomeAndHubTests.cpp)
 target_link_libraries(HomeAndHubsTest PRIVATE Project::Database)
+
+add_executable(ReadingsTest ReadingTest.cpp)
+target_link_libraries(ReadingsTest PRIVATE Project::Database)
