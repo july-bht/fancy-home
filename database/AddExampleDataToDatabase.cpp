@@ -27,11 +27,27 @@ int main() {
         db.addHub("My ugly Red Hub", 2); // will get hub id = 2
         // test add device | STATUS: WORKS!
         std::cout << "Test add devices" << std::endl;
-        db.addDevice("knap-00001","input", 1, "Knapp i stuen"); // will get device id = 1
-        db.addDevice("knap-00002","input", 2, "Knapp i stuen"); // will get device id = 1
-        db.addDevice("lys-00001","output", 1, "Lys i stuen"); // will get device id = 2
-        db.addDevice("lys-00002","output", 1, "Lys i loftet"); // will get device id = 3
-        db.addDevice("lys-00003","output", 2, "Altanlys"); // for hub 2
+        
+        // hardcoded device ids
+        // buttons
+        db.addDevice("BUTN-87EfA5ZqvJ", "input", 1, "Knap i stuen");
+        db.addDevice("BUTN-6Hyw1jrugZ", "input", 1, "Knap i gangen");
+        db.addDevice("BUTN-J03Z1GIrfc", "input", 1, "Knap i køkkenet");
+        // lights
+        db.addDevice("LGHT-87EfA5ZqvJ", "output", 1, "Lys i stuen");
+        db.addDevice("LGHT-6Hyw1jrugZ", "output", 1, "Lys i gangen");
+        db.addDevice("LGHT-J03Z1GIrfc", "output", 1, "Lys i køkkenet");
+        // displays
+        db.addDevice("DISP-87EfA5ZqvJ", "output", 1, "Display i stuen");
+        db.addDevice("DISP-6Hyw1jrugZ", "output", 1, "Display i gangen");
+        db.addDevice("DISP-J03Z1GIrfc", "output", 1, "Display i køkkenet");
+        // temperature sensors
+        db.addDevice("TEMP-87EfA5ZqvJ", "input", 1, "Temperatur sensor i stuen");
+        db.addDevice("TEMP-6Hyw1jrugZ", "input", 1, "Temperatur sensor i gangen");
+        db.addDevice("TEMP-J03Z1GIrfc", "input", 1, "Temperatur sensor i køkkenet");
+
+
+
 
         // test add preference | STATUS: WORKS!
         std::cout << "Test add preferences" << std::endl;
