@@ -16,8 +16,9 @@
 #define VALUE_SIZE 4
 #define PACKET_SIZE (ID_SIZE + VALUE_SIZE) // in bytes
 
-UdpListener::UdpListener(device_registry &device_registry) : device_registry_(device_registry)
+UdpListener::UdpListener(device_registry &device_registry, serverConnection &server) : device_registry_(device_registry), server_(server)
 {
+
 }
 
 bool UdpListener::start()
@@ -117,6 +118,11 @@ void UdpListener::sendToOutputDevices()
 
                 sendMessage(socket_fd_, payloadVector, output_device);
 
+                if (id.rfind("LGHT", 0)==0)
+            {
+                server_.eventToServer(id, message.value == 1 ? 1 : 0, false);
+            }
+
                 // get values back
 
                 // uint32_t unpackedTime;
@@ -183,6 +189,10 @@ void UdpListener::run()
             {
                 device_registry_.addInputDevice(device_id);
             }
+            if (id.substr(0, 4) == "BUTN"){
+                server_.eventToServer(device_id, value == 1 ? 1 : 0, true);
+            }
+
             auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
 
             if (!output_devices.empty())
@@ -218,6 +228,7 @@ void UdpListener::run()
             std::memcpy(ack.deviceID, device_id, sizeof(ack.deviceID));
             ack.value = 0xFFFFFFFE;
             sendMessage(socket_fd_, toVector(ack), client_address);
+
         }
         else
         {

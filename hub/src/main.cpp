@@ -51,16 +51,17 @@ int main(int argc, char *argv[])
 
     device_registry registry{};
 
+    // The server connection pulls preferences from the central server
+    serverConnection sC{registry, serverAddress};
+
     // The UDP listener learns devices as they send hello and events
-    UdpListener listener{registry};
+    UdpListener listener{registry, sC};
     if (!listener.start())
     {
         std::cerr << "Failed to start UDP listener\n";
         return 1;
     }
 
-    // The server connection pulls preferences from the central server
-    serverConnection sC{registry, serverAddress};
     std::thread serverThread(runServer, std::ref(sC));
 
     std::thread manageRegistry(printOuputPrefs, std::ref(registry));
