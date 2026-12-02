@@ -1,7 +1,6 @@
 #include "display.h"
 
-Display::Display()
-    : oled(128, 32, i2cDriver)
+Display::Display() : oled(128, 32, i2cDriver)
 {
     if (!i2cDriver.isOpen())
     {
@@ -37,6 +36,24 @@ void Display::showValue(uint32_t value)
 
     char text[16] = {};
     snprintf(text, sizeof(text), "%u", value);
+    oled.print(text);
+
+    oled.OLEDupdate();
+}
+
+void Display::showDegrees(int32_t centiDegrees)
+{
+    oled.OLEDclearBuffer();
+    oled.setTextColor(WHITE);
+    oled.setTextSize(2);
+    oled.setCursor(0, 8);
+
+    // Splits centi-degrees into whole degrees and hundredths, keeping the sign
+    const bool negative = centiDegrees < 0;
+    const uint32_t magnitude = negative ? -static_cast<uint32_t>(centiDegrees) : static_cast<uint32_t>(centiDegrees);
+
+    char text[16] = {};
+    snprintf(text, sizeof(text), "%s%u.%02u C", negative ? "-" : "", magnitude / 100, magnitude % 100);
     oled.print(text);
 
     oled.OLEDupdate();

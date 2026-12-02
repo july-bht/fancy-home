@@ -1,37 +1,40 @@
-#include "../inc/server_connection.h"
-#include "../inc/device_registry.h"
-#include "../inc/device.h"
-#include "../../interfaces/net/inc/message.h"
-#include <thread>
+#include <atomic>
 #include <chrono>
 #include <iostream>
-#include <atomic>
+#include <thread>
 
-// Global atomic variable to control the running state of the server connection
+#include "udp_listener.h"
+#include "server_connection.h"
+
+// Global atomic variable to control the running state of the registry printer
 std::atomic<bool> running = true;
 
 // Function to print the output preferences of devices in the registry
 void printOuputPrefs(device_registry& registry) {
     while (running) {
-        // Live data from registry
-        auto test_1 = registry.getInputDeviceById("input-100000000")->getPref();
-        auto test_2 = registry.getOutputDeviceById("output-10000000")->getPref();
+        // Devices are learned over UDP, so they may not exist yet
+        Input_device *input = registry.getInputDeviceById("input-100000000");
+        Output_device *output = registry.getOutputDeviceById("output-10000000");
 
-        //std::cout << test_1.output_devices.size();
-        std::cout << "test_2_live activation time: " << test_2.activationTime << "\n";
-        std::cout << "test_2_live value: " << test_2.value << "\n";
-        if (test_1.output_devices.size() > 0) {
-            for (const auto& ids : test_1.output_devices) {
-                std::cout <<  "live connected output devices time_1: " << ids->getId() << "\n";
+        if (output != nullptr) {
+            auto test_2 = output->getPref();
+            std::cout << "test_2_live activation time: " << test_2.activationTime << "\n";
+            std::cout << "test_2_live value: " << test_2.value << "\n";
+        }
+        if (input != nullptr) {
+            auto test_1 = input->getPref();
+            if (test_1.output_devices.size() > 0) {
+                for (const auto& ids : test_1.output_devices) {
+                    std::cout << "live connected output devices time_1: " << ids->getId() << "\n";
+                }
             }
         } else {
             std::cout << "no output device connected \n";
         }
-        
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));    
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
-     std::cout << "stopped \n";
+    std::cout << "stopped \n";
 }
 
 // Function to run the server connection in a separate thread
@@ -41,34 +44,33 @@ void runServer(serverConnection& sC) {
     sC.connectToServer();
 }
 
-// Main function to initialize the device registry, server connection, and manage the running state
-int main() {
-    std::cout << "Starting test" << std::endl;  
+int main()
+{
+    std::cout << "Starting hub" << std::endl;
+
     device_registry registry{};
-    serverConnection sC{std::ref(registry)};
 
-    char id_i[16] = "input-100000000"; //syntax gør at \0 sættes til sidst [16]
-     char id_o_one[16] = "output-10000000";
-     char id_o_two[16] = "output-20000000";
-     char id_o_three[16] = "output-30000000";
+    // The UDP listener learns devices as they send hello and events
+    UdpListener listener{registry};
+    if (!listener.start())
+    {
+        std::cerr << "Failed to start UDP listener\n";
+        return 1;
+    }
 
-    // Hub only information - hub knows these devices thorugh UDP with IO
-    output_device o_one{id_o_one};
-    output_device o_two{id_o_two};
-    output_device o_three{id_o_three};
-    input_device i_one{id_i};
-    registry.addInputDevice(&i_one);
-    registry.addOutputDevice(&o_one);
-    registry.addOutputDevice(&o_two);
-    registry.addOutputDevice(&o_three);
+    // The server connection pulls preferences from the central server
+    serverConnection sC{registry};
+    std::thread serverThread(runServer, std::ref(sC));
 
-    // Start the server connection in a separate thread
     std::thread manageRegistry(printOuputPrefs, std::ref(registry));
-    sC.connectToServer();
 
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+    std::cout << "Hub started. Press Enter to stop...\n";
+    std::cin.get();
+
     running = false;
-
     manageRegistry.join();
+    serverThread.join();
+    listener.stop();
+    std::cout << "Hub stopped.\n";
     return 0;
 }

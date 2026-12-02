@@ -6,16 +6,16 @@
 
 
 // The device class represents a generic device with an ID. It serves as a base class for input and output devices.
-class device {
+class Device {
     public:
-        device(std::string id);
+        Device(std::string id);
         std::string getId();
     private:
         std::string id_;
 };
 
 // The output_device class represents an output device, which inherits from the device class. It has preferences for activation time and value.
-class output_device : public device {
+class Output_device : public Device {
      struct preferences {
         int activationTime{};
         double value{}; // procent of usage, e.g., 0.7 -> 70% light intensity for a light sensor
@@ -23,8 +23,8 @@ class output_device : public device {
     };
 
     public:
-        output_device();
-        output_device(std::string id);
+        Output_device();
+        Output_device(std::string id);
         void addPref(int aT, double val);
         preferences getPref();
         
@@ -33,15 +33,15 @@ class output_device : public device {
 };
 
 // The input_device class represents an input device, which inherits from the device class. It has preferences for associated output devices.
-class input_device : public device {
+class Input_device : public Device {
     struct preferences {
-            std::vector<output_device*> output_devices;
+            std::vector<Output_device*> output_devices;
             std::string timestamp;
     };
     public:
-        input_device();
-        input_device(std::string id);
-        void addPref(output_device& outDev);
+        Input_device();
+        Input_device(std::string id);
+        void addPref(Output_device& outDev);
         preferences getPref();
     private:
         preferences pref_;
