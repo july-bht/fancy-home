@@ -60,8 +60,7 @@ int main(int argc, char *argv[])
     }
 
     // The server connection pulls preferences from the central server
-    std::string serverIp = "100.87.113.44"; 
-    serverConnection sC{registry, serverIp};
+    serverConnection sC{registry, serverAddress};
     std::thread serverThread(runServer, std::ref(sC));
 
     std::thread manageRegistry(printOuputPrefs, std::ref(registry));

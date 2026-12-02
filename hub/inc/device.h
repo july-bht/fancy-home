@@ -26,6 +26,7 @@ class Output_device : public Device {
         Output_device();
         Output_device(std::string id);
         void addPref(int aT, double val);
+        void clearPrefs();
         preferences getPref();
         
     private:
@@ -42,6 +43,7 @@ class Input_device : public Device {
         Input_device();
         Input_device(std::string id);
         void addPref(Output_device& outDev);
+        void clearPrefs();
         preferences getPref();
     private:
         preferences pref_;

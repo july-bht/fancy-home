@@ -44,3 +44,7 @@ void Input_device::addPref(Output_device& outDev) {
 Input_device::preferences Input_device::getPref() {
     return pref_;
 }
+
+void Input_device::clearPrefs() {
+    pref_.output_devices.clear();
+}
