@@ -14,6 +14,7 @@ Kør fra roden af repoet:
 ```bash
 cmake -S . -B build
 cmake --build build
+./build/server/server
 ```
 
 De færdige programmer ligger bagefter i `build/`.
@@ -32,6 +33,10 @@ Hvis noget mærkeligt sker, så slet `build/` og byg igen:
 rm -rf build
 cmake -S . -B build
 cmake --build build
+rm -f ../TestingDatabase.db*
+./build/database/AddExampleDataToDB
+./build/server/server
+
 ```
 
 ## Mappestruktur

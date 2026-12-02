@@ -31,4 +31,7 @@ bool isHeaderValid(const MessageHeader &header); // returns true if header.paylo
 // If all checks pass, it returns an Event object containing the command type, device ID, and action. If any check fails, it throws a std::invalid_argument exception with an appropriate error message.
 Event checkEvent(const MessageHeader &header, const std::vector<char> &payload); // vector<char> is used to represent the payload, allowing for flexible handling of the incoming data.
 
+// Check for hub startup message
+int checkStartup(const MessageHeader &header, const std::vector<char> &payload);
+
 #endif // MESSAGE_CHECK_H

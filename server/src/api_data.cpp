@@ -10,10 +10,12 @@
 
 #include "../inc/db/database_worker.h"
 #include "database.h"
+#include "../inc/hub_connection.h" // SRV-3.2: ConnectedHubs
 
 namespace {
 Database *database = nullptr;     // Set by connectApiToDatabase() in main
 DatabaseWorker *worker = nullptr; // Set by connectApiToDatabase() in main
+ConnectedHubs *connectedHubs = nullptr; // SRV-3.2: set by connectApiToHubs() in main
 } // namespace
 
 // The API functions are called from the HTTP thread.
@@ -24,6 +26,12 @@ void connectApiToDatabase(Database &db, DatabaseWorker &dbWorker) {
   database = &db;
   worker = &dbWorker;
 }
+
+
+void connectApiToHubs(ConnectedHubs &hubs) {
+  connectedHubs = &hubs;
+}
+
 
 // HOMENAME
 std::string homeName(int homeId) {
@@ -45,11 +53,11 @@ std::vector<Device> devicesForHome(int homeId) {
   database->fetchDevicesByHomeID(homeId, rows);
 
   // Convert the database rows to the API Device struct
-  std::vector<Device>result;
+  std::vector<Device> result;
 
   // Convert the database rows to the API Device struct
   for (const Database::device &row : rows) {
-    result.push_back({row.device_id, row.type});
+    result.push_back({row.device_id, row.type, row.hub_id}); // SRV-3.2: {row.device_id, row.type}
   }
   return result;
 }
@@ -77,6 +85,10 @@ std::vector<Preference> preferencesForHome(int homeId) {
 void savePreference(int homeId, const std::string &input, const std::vector<std::string> &outputs) {
   (void)homeId;                          // The PUT handler has already checked that the devices are in this home
   worker->addPreference(input, outputs); // Saved by the database thread
+}
+
+bool sendPreferenceToHub(int hubId, const std::string &input, const std::vector<std::string> &outputs) {
+  return connectedHubs->sendPreference(hubId, input, outputs);
 }
 
 // LOGIN

@@ -1,6 +1,9 @@
 // lytter efter hubs
+#include <vector>
+
 #ifndef TCP_SERVER_H
 #define TCP_SERVER_H
+
 
 class TcpServer {
 
