@@ -49,11 +49,21 @@
   <!-- WEB-1.2: the overview. Shown after a successful login. -->
   <section id="overview-view" hidden> <!-- hidden -->
     <h2>Oversigt</h2>
-    <p>Hjem: <strong id="home-name"></strong></p>
+    <p>Hjem: <strong id="home-name"></strong></p> 
     <!-- WEB-3.3: "Præferencerne er gemt" after saving -->
     <p id="overview-message" role="status"></p>
+<div>
 
+</div>
     <!-- WEB-2 adds readings and devices here -->
+    <div class="">
+      <h3>Inputs</h3>
+      <ul id="overview-input-list" class="overview-input-list"></ul>
+    </div>
+    <div>
+      <h3>Outputs</h3>
+      <ul id="overview-output-list" class="overview-output-list"></ul>
+    </div>
 
   </section>
 
@@ -110,9 +120,13 @@
 
       <div id="confirm-toast" class="hidden toast-style">Forsæt var trykket...</div>
 
+  <!-- Axios: sends the HTTP requests to the API (like used in the KNP lecture 12) -->
+  <script src="https://unpkg.com/axios@1.7.9/dist/axios.min.js"></script>
+
   <!-- JavaScript for functionality -->
   <script src="/js/pages.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/overview.js"></script>
   <script src="/js/modals.js"></script>
   <script src="/js/preferences.js"></script>
   <script src="/js/main.js"></script> <!-- main.js has to be last because it depends on the other scripts -->
