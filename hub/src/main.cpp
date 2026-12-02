@@ -56,7 +56,7 @@ int main() {
     device_registry registry{};
     serverConnection sC{std::ref(registry)};
 
-    // Test output devices
+    /*// Test output devices
     char id_o_test[16] = "LGHT-J03Z1GIrfc";
     char id_o_test1[16] = "LGHT-1000000001";
     char id_o_test2[16] = "LGHT-1000000002";
@@ -98,7 +98,7 @@ int main() {
     registry.addInputDevice(&i_test1);
     registry.addInputDevice(&i_test2);
 
-    registry.addInputDevice(&i_testhub2);
+    registry.addInputDevice(&i_testhub2);*/
 
     // Start the server connection in a separate thread
     std::thread manageRegistry(printOuputPrefs, std::ref(registry));

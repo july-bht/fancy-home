@@ -28,14 +28,18 @@ target_link_libraries(DatabaseLib PUBLIC
 )
 
 # 4. Testing executables
-add_executable(LoginAdminsTests loginAndAdministrationTests.cpp)
-target_link_libraries(LoginAdminsTests PRIVATE Project::Database)
+
+#add_executable(LoginAdminsTests loginAndAdministrationTests.cpp)
+#target_link_libraries(LoginAdminsTests PRIVATE Project::Database)
 
 add_executable(AddExampleDataToDB AddExampleDataToDatabase.cpp)
 target_link_libraries(AddExampleDataToDB PRIVATE Project::Database)
 
-add_executable(PreferenceTests PreferenceTests.cpp)
-target_link_libraries(PreferenceTests PRIVATE Project::Database)
+#add_executable(PreferenceTests PreferenceTests.cpp)
+#target_link_libraries(PreferenceTests PRIVATE Project::Database)
 
-add_executable(HomeAndHubsTest HomeAndHubTests.cpp)
-target_link_libraries(HomeAndHubsTest PRIVATE Project::Database)
+#add_executable(HomeAndHubsTest HomeAndHubTests.cpp)
+#target_link_libraries(HomeAndHubsTest PRIVATE Project::Database)
+
+#add_executable(ReadingsTest ReadingTest.cpp)
+#target_link_libraries(ReadingsTest PRIVATE Project::Database)

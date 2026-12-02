@@ -1,18 +1,17 @@
 #include "button_device.h"
 #include "device_config.h"
 #include <chrono>
+#include <cstdint>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
-#include <cstdint>
 
 static constexpr uint32_t BUTTON_PRESSED_VALUE = 1;
 
 static constexpr std::chrono::milliseconds POLL_INTERVAL(10);
 
 ButtonDevice::ButtonDevice(const std::string &hubIp, int hubPort)
-    : InputDevice(hubIp, hubPort, "BUTT"),
-      button(config::GPIO_CHIP, config::BUTTON_PIN)
+    : InputDevice(hubIp, hubPort, "BUTN"), button(config::GPIO_CHIP, config::BUTTON_PIN)
 {
     if (!button.isOpen())
     {

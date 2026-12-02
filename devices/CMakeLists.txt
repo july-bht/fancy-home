@@ -15,7 +15,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(DEVICE_CONFIG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../config")
 
 # Shared GPIO wrapper (the gpio target; skipped when libgpiod is missing)
-add_subdirectory(gpio)
+add_subdirectory(lib)
 
 # Device base classes and device ID generation
 add_subdirectory(common)
