@@ -41,6 +41,11 @@ public:
         std::string password;
         int home_id;
     };
+    struct Reading {
+        std::string device_id;
+        double value;
+        std::string timestamp;
+    };
     // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
     bool execute_SQL(std::string sqlcommand);
@@ -71,6 +76,8 @@ public:
     int login(std::string username, std::string password);
     int getHubIDbyHomeID(int home_id);
     std::string getHomeName(int home_id);
+
+    bool getReadingsByHome(int home_id, std::vector<Reading>& out);
 
 
 
