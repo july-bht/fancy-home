@@ -173,17 +173,42 @@ void serverConnection::listen()
                     std::cout << "header command == INPUT_PREFERENCES \n";
                     const InputPreference inputPref = parseInputPreference(header, payload);
                     // clear vector for new prefs
-                    registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.clear();
+                    // registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.clear();
+
+                   
+
+                    // Check if the input device exists in the registry, and add it if it doesn't
+                    Input_device *input = registry_.getInputDeviceById(inputPref.deviceID);
+                    if (input == nullptr)
+                    {
+                        input = registry_.addInputDevice(inputPref.deviceID);
+                    }
+
+                    
+                    input->clearPrefs(); // Clear existing preferences before adding new ones
+
+                     // for (const auto &id : inputPref.output_devices_ids)
+                    // {
+                  
+                    // }
 
                     for (const auto &id : inputPref.output_devices_ids)
                     {
-                        std::cout << "Output id received: " << id << "\n";
-                        auto output_device_id = registry_.getOutputDeviceById(id);
-                        registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
-                        std::cout << "size: "
-                                  << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size()
-                                  << "\n";
+                          //     std::cout << "Output id received: " << id << "\n";
+                    //     auto output_device_id = registry_.getOutputDeviceById(id);
+                    //     registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
+                    //     std::cout << "size: "
+                    //               << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size()
+                    //               << "\n";
+                        Output_device *output = registry_.getOutputDeviceById(id);
+                        if (output == nullptr)
+                        {
+                            output = registry_.addOutputDevice(id);
+                        }
+                        input->addPref(*output);
+                        std::cout << "Preference: " << inputPref.deviceID << " -> " << id << "\n";
                     }
+
                 }
                 else if (header.command == CommandType::OUTPUT_PREFERENCES)
                 {
