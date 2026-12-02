@@ -29,7 +29,7 @@ Input_device* device_registry::getInputDeviceById(std::string id) {
             return i.get(); // Return the raw pointer from the unique_ptr
         }
     }
-    std::cout << "Error device not found" << std::endl;
+    std::cout << "Error input-device not found" << std::endl;
     return nullptr;
 }
 
@@ -41,7 +41,7 @@ Output_device* device_registry::getOutputDeviceById(std::string id) {
             return o.get(); // Return the raw pointer from the unique_ptr
         }
     }
-    std::cout << "Error device not found" << std::endl;
+    std::cout << "Error output-device not found" << std::endl;
     return nullptr;
 }
 

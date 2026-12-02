@@ -102,10 +102,18 @@ void serverConnection::connectToServer()
         printf("connection established SUCCESSFULLY\n");
     }
 
-    // Sending hub ID to the server med null termination
-    // const char* hubID = "HUB_001"; // Example hub ID, should be unique for each hub
-    // send(this->sockfd, hubID, strlen(hubID), 0);
+     // Sending hub ID to the server med null termination
+    HubStartupPayload startup = {
+        "hub--0000000001"
+    };
 
+    MessageHeader header = {
+        CommandType::HUB_STARTUP,
+        sizeof(startup)
+    };
+    
+    sendMessage(this->sockfd, header, payloadToVector(startup));
+ 
     // Start listening for messages in a separate thread
     listenThread = std::thread(&serverConnection::listen, this);
 

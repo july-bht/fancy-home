@@ -3,8 +3,8 @@
 #include <iostream>
 #include <thread>
 
-#include "udp_listener.h"
-#include "server_connection.h"
+#include "../inc/udp_listener.h"
+#include "../inc/server_connection.h"
 
 // Global atomic variable to control the running state of the registry printer
 std::atomic<bool> running = true;
