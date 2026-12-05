@@ -1,9 +1,10 @@
-#pragma once
+#ifndef BUTTON_DEVICE_H
+#define BUTTON_DEVICE_H
 
 #include "input_device.h"
 #include "button.h"
 
-// input device sends button press events to the hub
+// Sends a message to the hub each time the button is pressed
 class ButtonDevice : public InputDevice
 {
 public:
@@ -14,3 +15,5 @@ public:
 private:
     Button button;
 };
+
+#endif // BUTTON_DEVICE_H

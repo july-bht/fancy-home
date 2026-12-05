@@ -1,10 +1,20 @@
+# Done to ignore all executable files
+# ignore all files
+*
+# unignore paths
+!*/
+# unignore files with extensions
+!*.*
+
 # Build output
 build/
+
 
 # Editor and OS files
 .vscode/
 .idea/
 .DS_Store
+.cache/
 
 # Local config with real addresses or passwords
 config/*.local.conf
@@ -12,3 +22,6 @@ config/*.local.conf
 # Database files (contain real data)
 *.db
 /tailwindcss
+*.wal
+*.db-shm
+*.db-wal

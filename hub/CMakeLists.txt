@@ -1,13 +1,20 @@
-cmake_minimum_required(VERSION 3.15...4.11)
+# Builds the server program
+add_executable(hub
 
-project(hub VERSION 1.0
-               DESCRIPTION "Project 3 - Hub"
-               LANGUAGES CXX)
+    # The hub
+    src/main.cpp
+    
+    # .cpp files
+    src/device.cpp
+    src/device_registry.cpp
+    src/server_connection.cpp
+    src/udp_listener.cpp
 
+    # extern files
+    ../../interfaces/net/src/message.cpp
+    ../../config/device_config.h
+    ../interfaces/enh/src/device_message.cpp
+)
 
-set(CMAKE_CXX_FLAGS "-Wall")
-set(CMAKE_CXX_STANDARD 11)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/build/bin")
-
-add_subdirectory(src)
+# std::thread needs the thread library
+find_package(Threads REQUIRED)

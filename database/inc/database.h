@@ -11,13 +11,9 @@
 class Database {
 
 private: // DO NOT TOUCH OR YOU WILL BREAK SOMETHING
-    std::string DatabasePath = "../";
+    std::string DatabasePath = "../"; // TOUCH THIS!!! CHANGE TO ANOTHER DATABASE PATH IF YOU WANT
     std::string DatabaseName = "TestingDatabase"; // CHANGE IF YOU WANT TO CHANGE THE NAME OF THE DATABASE
     sqlite3* DB;
-    int homes = 2;
-    int exit = 0;
-    char* messaggeError;
-    std::string sql = ""; //placeholder for sql
 
 
 
@@ -29,15 +25,26 @@ public:
     };
     struct preference {
         int pref_id;
-        int input_id;
-        int output_id;
+        std::string input_id;
+        std::string output_id;
         std::string timestamp;
     };
     struct device {
-        int device_id;
+        std::string device_id;
         std::string type;
         int hub_id;
         std::string device_name;
+    };
+    struct admin {
+        int admin_id;
+        std::string username;
+        std::string password;
+        int home_id;
+    };
+    struct Reading {
+        std::string device_id;
+        double value;
+        std::string timestamp;
     };
     // needs to be public for main functions to access
     // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
@@ -49,21 +56,28 @@ public:
 
     // regular add/append/update functions
     // all functions including timestamp may be changed so its auto added, left currently for manual control :P
-    void addHome(std::string homename);
-    void addAdmin(std::string username, std::string password, int home_id);
-    void addHub(std::string hub_name, int home_id);
-    void addDevice(std::string type, int hub_id, std::string device_name);
-    void appendReading(int device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
-    void appendPreference(int input_id, int output_id, std::string timestamp); // add NEW preference
-    void updatePreference(int pref_id, int input_id, int, std::string timestamp); // update EXISTING preference
+    bool addHome(std::string homename);
+    bool addAdmin(std::string username, std::string password, int home_id);
+    bool addHub(std::string hub_name, int home_id);
+    bool addDevice(std::string device_id, std::string type, int hub_id, std::string device_name);
+    bool appendReading(std::string device_id, float value, std::string timestamp); // maybe change value type to float or int or something...
+    bool appendPreference(std::string input_id, std::string output_id, std::string timestamp); // add NEW preference
+    bool deletePreference(int pref_id);
 
     // div helper functions:
     std::string getTimestampNow();
     // TODO: getting functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
-    // get measurements by home
-    // get preferences by device by home
+    bool fetchPreferencesByHome(int hub_id, std::vector<preference>& out);
+    bool fetchPreferencesByInput(std::string input_id, std::vector<preference>& out);
+    bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
+    bool fetchAdmin(std::string username, admin& admins);
+    int login(std::string username, std::string password);
+    int getHubIDbyHomeID(int home_id);
+    std::string getHomeName(int home_id);
+
+    bool getReadingsByHome(int home_id, std::vector<Reading>& out);
 
 
 

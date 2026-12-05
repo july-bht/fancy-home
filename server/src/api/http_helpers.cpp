@@ -1,7 +1,6 @@
 // Shared helpers for the HTTP API (see http_helpers.h).
 
 #include "../../inc/api/http_helpers.h"
-
 #include "../../inc/api/api_error.h"
 #include "../../inc/api/token_storage.h"
 

@@ -1,5 +1,3 @@
-# GPIO wrapper: only built where libgpiod is installed (i.e. on the Pi).
-# Lives under devices/ because only the device programs use it.
 find_package(PkgConfig)
 if(PKG_CONFIG_FOUND)
     pkg_check_modules(GPIOD IMPORTED_TARGET libgpiod)
@@ -15,5 +13,5 @@ if(GPIOD_FOUND)
         target_compile_definitions(gpio PUBLIC GPIOD_V2)
     endif()
 else()
-    message(STATUS "libgpiod not found - device programs will not be built")
+    message(STATUS "libgpiod not found - GPIO device programs will not be built")
 endif()
