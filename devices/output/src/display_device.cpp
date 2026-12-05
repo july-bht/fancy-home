@@ -23,12 +23,19 @@ void DisplayDevice::run()
     std::cout << "Display device " << deviceId << " listening on port "
               << config::OUTPUT_UDP_PORT << std::endl;
 
+    // Heartbeat window: if the hub is silent this long it may have
+    // restarted, so the device re-announces itself
+    setReceiveTimeout(30);
+
     while (true)
     {
         uint32_t value = 0;
         if (!receiveFromHub(value))
         {
-            throw std::runtime_error("Failed to receive from hub");
+            // No command arrived within the window (or the hub went away):
+            // say hello again so a restarted hub learns this device
+            announceToHub();
+            continue;
         }
 
         if (value == ACK_VALUE)
