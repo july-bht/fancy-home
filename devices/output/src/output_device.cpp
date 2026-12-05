@@ -25,13 +25,13 @@ void OutputDevice::announceToHub()
         uint32_t value = 0;
         if (receiveFromHub(value) && value == ACK_VALUE)
         {
-            setReceiveTimeout(0); // restore blocking receive
+            setReceiveTimeout(30); // timeout for sending new announcement
             std::cout << deviceId << " registered with hub" << std::endl;
             return;
         }
         // timeout or unexpected datagram, try again
     }
 
-    setReceiveTimeout(0); // restore blocking receive
+    setReceiveTimeout(30); // restore timeout for sending new announcement
     std::cerr << deviceId << ": no ACK from hub, continuing anyway" << std::endl;
 }
