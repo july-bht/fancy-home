@@ -68,4 +68,18 @@ void addWebFileRoutes(router_t &router) {
   router.http_get("/js/main.js", [](auto req, auto) {
     return sendWebFile(req, "js/main.js", "text/javascript; charset=utf-8");
   });
+
+  // GET /icons/knap.svg (and the other icons on the overview)
+  router.http_get("/icons/knap.svg", [](auto req, auto) {
+    return sendWebFile(req, "icons/knap.svg", "image/svg+xml");
+  });
+  router.http_get("/icons/sensor.svg", [](auto req, auto) {
+    return sendWebFile(req, "icons/sensor.svg", "image/svg+xml");
+  });
+  router.http_get("/icons/lys.svg", [](auto req, auto) {
+    return sendWebFile(req, "icons/lys.svg", "image/svg+xml");
+  });
+  router.http_get("/icons/skaerm.svg", [](auto req, auto) {
+    return sendWebFile(req, "icons/skaerm.svg", "image/svg+xml");
+  });
 }
