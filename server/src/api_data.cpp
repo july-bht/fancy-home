@@ -7,6 +7,8 @@
 #include <cctype>
 #include <map>
 #include <string>
+#include <algorithm> // std::sort
+#include <vector>
 
 #include "../inc/db/database_worker.h"
 #include "database.h"
@@ -90,6 +92,36 @@ void savePreference(int homeId, const std::string &input, const std::vector<std:
 bool sendPreferenceToHub(int hubId, const std::string &input, const std::vector<std::string> &outputs) {
   return connectedHubs->sendPreference(hubId, input, outputs);
 }
+
+
+std::vector<Reading> readingsForHome(int homeId, const std::string &from, const std::string &to, int limit){
+  std::vector<Database::Reading> rows;
+  database->getReadingsByHome(homeId, rows);
+
+  std::vector<Reading> result;
+    for (const Database::Reading &row : rows) {
+    // ISO 8601 times can be compared as text: "2026-11-03T08..." < "2026-11-03T09..."
+    if (!from.empty() && row.timestamp < from) {
+      continue; // Older than from
+    }
+    if (!to.empty() && row.timestamp > to) {
+      continue; // Newer than to
+    }
+    result.push_back({row.device_id, row.value, row.timestamp});
+  }
+
+  // Newest first
+  std::sort(result.begin(), result.end(), [](const Reading &a, const Reading &b) {
+    return a.timestamp > b.timestamp;
+  });
+
+  // At most `limit` readings
+  if (static_cast<int>(result.size()) > limit) {
+    result.resize(limit);
+  }
+  return result;
+}
+
 
 // LOGIN
 // Checks the username and password in the database. Returns the home ID if OK, -1 if not.
