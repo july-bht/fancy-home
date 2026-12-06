@@ -136,9 +136,9 @@ async function loadPreferences() {
     // For each device, if it's an input, add it to savedPreferences with an empty array. If it's an output, add it to allOutputs.
     for (const device of devices.data) {
         if (device.type === "input") {
-            savedPreferences[device.deviceId] = [];  // A button with no outputs yet
+            savedPreferences[device.name] = [];  // A button with no outputs yet
         } else if (device.type === "output") {
-            allOutputs.push(device.deviceId);
+            allOutputs.push(device.name); // Add the output to the list of outputs
         }
     }
 
