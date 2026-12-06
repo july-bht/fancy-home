@@ -326,6 +326,7 @@ h1 {
   color: var(--color-text-light);
 }
 h2 {
+  text-align: center;
   font-size: var(--text-2xl);
   line-height: var(--tw-leading, var(--text-2xl--line-height));
   --tw-font-weight: var(--font-weight-semibold);
@@ -405,7 +406,18 @@ nav {
   gap: calc(var(--spacing) * 4);
 }
 #overview-view {
-  background-color: var(--color-slate-100);
+  display: flex;
+  flex-direction: column;
+}
+#home-name {
+  color: var(--color-text);
+}
+#overview-message {
+  color: var(--color-text);
+}
+#overview-container {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
 }
 #preferences-modal {
   background-color: var(--color-slate-100);

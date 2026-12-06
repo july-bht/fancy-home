@@ -29,7 +29,7 @@ h1 {
 }
 
 h2{
-  @apply text-2xl font-semibold text-text;
+  @apply text-2xl font-semibold text-text text-center;
 }
 
 h3{
@@ -76,10 +76,45 @@ nav{
   @apply flex flex-col gap-4 justify-center w-1/2 mx-auto h-75;
 }
 
+
+
+
+
+
+
+
 /* Overview view */
 #overview-view{
-  @apply bg-slate-100;
+  @apply flex flex-col;
 }
+
+#home-name{
+  @apply text-text;
+}
+
+#overview-message{
+  @apply text-text;
+}
+
+#overview-container{
+  @apply flex  gap-4;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* Preference modal */

@@ -15,13 +15,14 @@
     <h1>Fancy Home</h1>
 
     <!-- WEB-4.1: the menu. Only shown when logged in. -->
-    <nav id="menu" aria-label="Hovedmenu" > <!-- hidden -->
+    <nav id="menu" aria-label="Hovedmenu"> <!-- hidden -->
 
       <button type="button" id="logout-button">Log ud</button>
 
       <!-- Opens the preferences in a modal (WEB-3). aria-label is read out, because the icon has no text. -->
-      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer" class="hover:bg-slate-300 bg-amber-200 p-2 rounded"> 
-        instillinger
+      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer"
+        class="hover:bg-slate-300 bg-amber-200 p-2 rounded">
+        Instillinger
       </button>
 
     </nav>
@@ -30,36 +31,34 @@
   <!-- WEB-1.1: the login page. Shown when nobody is logged in. -->
   <section id="login-view" hidden> <!-- hidden -->
     <div class="login-heading">
-    <h3>AMINISTRATOR</h3>
-  <h2>Log ind</h2>
-  </div>
+      <h3>AMINISTRATOR</h3>
+      <h2>Log ind</h2>
+    </div>
 
-  <form id="login-form">
-    <label for="username">Brugernavn</label>
-    <input id="username" name="username" type="text" autocomplete="username" required>
+    <form id="login-form">
+      <label for="username">Brugernavn</label>
+      <input id="username" name="username" type="text" autocomplete="username" required>
 
-    <label for="password">Kodeord</label>
-    <!-- type="password" shows the password as dots -->
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <label for="password">Kodeord</label>
+      <!-- type="password" shows the password as dots -->
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-    <button id="login-button" type="submit" class="bg-slate-200">Log ind</button>
-  </form>
+      <button id="login-button" type="submit" class="bg-slate-200">Log ind</button>
+    </form>
 
-  <!-- WEB-1.3: the error message. role="alert" makes screen readers read it out. -->
-  <p id="login-error" class="error" role="alert"></p>
+    <!-- WEB-1.3: the error message. role="alert" makes screen readers read it out. -->
+    <p id="login-error" class="error" role="alert"></p>
   </section>
 
   <!-- WEB-1.2: the overview. Shown after a successful login. -->
-  <section id="overview-view"> <!-- hidden -->
+  <section id="overview-view" hidden> <!-- hidden -->
     <h2>Oversigt</h2>
-    <p>Hjem: <strong id="home-name"></strong></p> 
+    <p>Hjem: <strong id="home-name"></strong></p>
     <!-- WEB-3.3: "Præferencerne er gemt" after saving -->
-    <p id="overview-message" role="status"></p>
-<div>
-
-</div>
+    <p id="overview-message" role="status">feasf</p>
+   
     <!-- WEB-2 adds readings and devices here -->
-    <div class="">
+    <div id="overview-container">
       <h3>Inputs</h3>
       <ul id="overview-input-list" class="overview-input-list"></ul>
     </div>
@@ -71,8 +70,7 @@
   </section>
 
   <!-- WEB-3: the preferences as a modal. <dialog> blocks the page behind it and closes with Esc. -->
-  <dialog id="preferences-dialog" aria-labelledby="preferences-title"
-   >
+  <dialog id="preferences-dialog" aria-labelledby="preferences-title">
 
     <!-- dialog header -->
     <div class="text-center mb-4">
@@ -121,7 +119,7 @@
   </dialog>
 
 
-      <div id="confirm-toast" class="hidden toast-style">Forsæt var trykket...</div>
+  <div id="confirm-toast" class="hidden toast-style">Forsæt var trykket...</div>
 
   <!-- Axios: sends the HTTP requests to the API (like used in the KNP lecture 12) -->
   <script src="https://unpkg.com/axios@1.7.9/dist/axios.min.js"></script>
