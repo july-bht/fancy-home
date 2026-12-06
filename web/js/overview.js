@@ -1,14 +1,11 @@
 // This file contains the JavaScript code for the dashboard page, which displays the status of all inputs and outputs in the system.
 
-// The icons are SVG files in web/icons (the server sends them, see web_files.cpp)
-const INPUT_ICONS = {
-    "Button": "/icons/button.svg",
-    "Sensor": "/icons/sensor.svg"
-};
-
-const OUTPUT_ICONS = {
-    "Light": "/icons/light.svg",
-    "Screen": "/icons/screen.svg"
+// The first 4 letters say what kind of device it is: BUTN, TEMP, LGHT, DISP
+const ICONS = {
+    "BUTN": "/icons/button.svg",
+    "TEMP": "/icons/sensor.svg",
+    "LGHT": "/icons/light.svg",
+    "DISP": "/icons/screen.svg"
 };
 
 async function loadOverview() {
@@ -29,9 +26,9 @@ async function loadOverview() {
     for (const device of devicesResponse.data) {
         if (device.type === "input") {
             // Look up the icon by the device id, and use the default icon if there is no match
-            inputList.appendChild(createDeviceRow(device.deviceId, INPUT_ICONS[device.deviceId] ?? INPUT_ICONS["Button"]));
+            inputList.appendChild(createDeviceRow(device, INPUT_ICONS[device.deviceId] ?? INPUT_ICONS["Button"]));
         } else if (device.type === "output") {
-            outputList.appendChild(createDeviceRow(device.deviceId, OUTPUT_ICONS[device.deviceId] ?? OUTPUT_ICONS["Light"]));
+            outputList.appendChild(createDeviceRow(device, OUTPUT_ICONS[device.deviceId] ?? OUTPUT_ICONS["Light"]));
         }
     }
 
@@ -44,23 +41,24 @@ async function loadOverview() {
     }
 }
 
-function createDeviceRow(name, iconUrl) {
+function createDeviceRow(device, iconUrl) {
     const row = document.createElement("li");
     const icon = document.createElement("img");
-    const label = document.createElement("span");
+    const name = document.createElement("span");
 
-    row.className = "overview-device-row flex gap-10 bg-slate-50 p-5";
+    row.className = "overview-device-row ";
     icon.className = "overview-device-icon";
-    label.className = "overview-device-name text-text";
+    name.className = "overview-device-name";
 
     icon.src = iconUrl;
     icon.alt = ""; // the name next to the icon already says what it is
     icon.width = 30;
     icon.height = 30;
-    label.textContent = name;
+    name.textContent = device.name;
 
+    text.appendChild(name);
     row.appendChild(icon);
-    row.appendChild(label);
+    row.appendChild(name);
 
     return row;
 }

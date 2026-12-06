@@ -108,11 +108,13 @@ nav{
   @apply flex flex-col gap-4;
 }
 
-/* #overview-device-row{
-  @apply bg-red-500;
-} */
+.overview-device-row{
+  @apply flex gap-10 bg-slate-50 p-5;
+}
 
-
+.overview-device-name{
+  @apply block font-semibold text-text;
+}
 
 
 

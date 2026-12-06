@@ -245,9 +245,6 @@
   .gap-5 {
     gap: calc(var(--spacing) * 5);
   }
-  .gap-10 {
-    gap: calc(var(--spacing) * 10);
-  }
   .gap-20 {
     gap: calc(var(--spacing) * 20);
   }
@@ -273,9 +270,6 @@
   }
   .bg-rose-50 {
     background-color: var(--color-rose-50);
-  }
-  .bg-slate-50 {
-    background-color: var(--color-slate-50);
   }
   .bg-slate-100 {
     background-color: var(--color-slate-100);
@@ -314,9 +308,6 @@
   }
   .text-blue-600 {
     color: var(--color-blue-600);
-  }
-  .text-text {
-    color: var(--color-text);
   }
   .text-white {
     color: var(--color-white);
@@ -448,6 +439,18 @@ nav {
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
+}
+.overview-device-row {
+  display: flex;
+  gap: calc(var(--spacing) * 10);
+  background-color: var(--color-slate-50);
+  padding: calc(var(--spacing) * 5);
+}
+.overview-device-name {
+  display: block;
+  --tw-font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
 }
 #preference-list {
   background-color: var(--color-primary-dark);
