@@ -26,36 +26,32 @@
 h1 {
   @apply font-bold text-2xl text-text-light;
 }
-
 h2{
   @apply text-2xl font-semibold text-text text-center;
 }
-
 h3{
   @apply text-3xl font-light text-text;
 }
-
 p{
   @apply text-text;
+}
+input{
+  @apply bg-text-light text-text px-2 py-1 rounded-lg w-full;
+}
+header{
+  @apply bg-secondary-dark text-text-light p-4 flex justify-between items-center;
+}
+nav{
+  @apply flex gap-4;
 }
 
 .button{
   @apply font-semibold bg-secondary text-text-light px-4 py-2 rounded-lg w-max mx-auto hover:bg-secondary-dark cursor-pointer;
 }
 
-input{
-  @apply bg-text-light text-text px-2 py-1 rounded-lg w-full;
+.settings-icon{
+  @apply w-8 h-8 cursor-pointer hover::w-20 hover:h-20;
 }
-
-header{
-  @apply bg-secondary-dark text-text-light p-4 flex justify-between items-center;
-}
-
-nav{
-  @apply flex gap-4;
-}
-
-
 
 
 
@@ -84,7 +80,7 @@ nav{
 
 /* Overview view */
 #overview-view{
-  @apply flex flex-col;
+  @apply flex flex-col justify-center items-center ;
 }
 
 #home-name{
@@ -108,6 +104,44 @@ nav{
   @apply flex flex-col gap-4;
 }
 
+
+
+
+
+.overview-device-row{
+  @apply flex items-center gap-3 p-3 rounded-lg bg-text-light;
+}
+
+.device-status{
+  @apply ml-auto px-3 py-1 rounded-full text-sm font-semibold;
+}
+
+.status-on{
+  @apply bg-success text-text-light;
+}
+
+.status-off{
+  @apply bg-warning text-text-light;
+}
+
+.status-value{
+  @apply bg-background text-text rounded-md;
+}
+
+.status-unknown{
+  @apply text-text font-normal italic;
+}
+
+
+
+.dropdown-label{
+  @apply bg-text-light mr-10;
+}
+
+.input-dropdown{
+  @apply  bg-white rounded-lg ml-2;
+}
+
 .overview-device-row{
   @apply flex gap-10 bg-slate-50 p-5;
 }
@@ -124,29 +158,51 @@ nav{
 
 
 
-#preference-list {
- @apply bg-primary-dark;
-}
+/* #preference-list {
+ @apply  ;
+} */
 
 #output-list {
-  @apply bg-primary flex flex-col gap-5 ;
+  @apply bg-primary flex gap-5 flex-wrap justify-center py-10;
 }
 
 #dropdown-label {
   @apply bg-text-light;
 }
 
-/* #input-dropdown {
-  @apply bg-text-light m-10 border border-red-500 p-10 rounded-lg w-1/2 mx-auto;
-} */
 
 /* Preference modal */
-#preferences-modal{
+/* #preferences-modal{
   @apply bg-primary-dark;
-}
+} */
 
 /* Preferences dialog */
 #preferences-dialog{
-  @apply bg-primary p-10 rounded-xl open:flex open:flex-col mx-auto w-5/6 backdrop:bg-black/20 m-10;
+  @apply bg-primary-dark p-10 rounded-xl open:flex open:flex-col mx-auto w-5/6 backdrop:bg-black/20 m-10;
 }
+
+
+
+.output-row{
+  @apply flex flex-col gap-5 bg-rose-50 p-5;
+}
+
+.output-name{
+  @apply text-text text-center;
+}
+
+.add-button{
+  @apply cursor-pointer text-text;
+}
+
+
+
+.dropdown-label {
+  @apply text-text;
+}
+
+.input-dropdown {
+  @apply bg-text-light  ml-5 p-1 rounded-lg w-1/3;
+} 
+
 

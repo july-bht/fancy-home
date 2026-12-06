@@ -49,7 +49,7 @@ function createDeviceRow(device, iconUrl) {
     const icon = document.createElement("img");
     const name = document.createElement("span");
 
-    row.className = "overview-device-row ";
+    row.className = "overview-device-row";
     icon.className = "overview-device-icon";
     name.className = "overview-device-name";
 
@@ -61,6 +61,7 @@ function createDeviceRow(device, iconUrl) {
 
     row.appendChild(icon);
     row.appendChild(name);
+    row.appendChild(deviceStatus(device)); // WEB-2.4: Tændt, Slukket or 21.5 °C
 
     return row;
 }
@@ -73,3 +74,20 @@ function createEmptyRow(message) {
     return row;
 }
 
+function deviceStatus(device){
+
+    const status = document.createElement("span");
+    const type = device.deviceId.slice(0, 4); // The first 4 letters say what kind of device it is: BUTN, TEMP, LGHT, DISP
+
+    if (device.value === null) {
+        status.textContent = "Ingen data";
+        status.textContent = (type === "TEMP"|| type === "DISP") ? "Ingen data" : "";
+    }
+    else if (device.type === "LGHT") {
+        const on = device.value === 1;
+        status.className = on ? "device-status status-on" : "device-status device-off";
+        status.textContent = on ? "Tændt" : "Slukket";
+    }
+
+    return status;
+}
