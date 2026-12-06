@@ -3,6 +3,8 @@
 #include <thread>   // std::thread for the HTTP server
 #include <unistd.h> // close
 
+#include "../inc/error_log.h"  // SRV-5.1: logError()
+
 // configs
 #include "../../config/server_config.h"
 #include "../../config/web_server_config.h"
@@ -70,7 +72,7 @@ int main() {
 
     // Error handling for acceptHub
     if (hubSocket < 0) {
-      std::cerr << "Failed to accept hub connection" << std::endl;
+      logError("server", "Kunne ikke tage imod en hub");
       continue;
     }
 

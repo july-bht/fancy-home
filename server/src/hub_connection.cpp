@@ -3,6 +3,8 @@
 #include <cstring> // std::memcpy
 #include <iostream>
 
+#include "../inc/error_log.h" // SRV-5.1: logError()
+
 #include "../../interfaces/net/inc/message.h" // InputPreferencesPayload, payloadToVector(), sendMessage()
 #include "../inc/message_check.h"             // MAX_PAYLOAD_SIZE
 #include "../inc/hub_connection.h"           // ConnectedHubs
@@ -84,6 +86,6 @@ bool ConnectedHubs::sendPreference(int hubID, const std::string &input, const st
       return true; // Successfully sent the message
     }
   }
-  std::cerr << "Hub ID " << hubID << " not found, cannot send message" << std::endl;
+  logError("hub " + std::to_string(hubID), "Ikke forbundet. Præferencen er kun gemt");
   return false;
 }

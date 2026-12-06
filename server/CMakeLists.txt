@@ -7,6 +7,7 @@ add_executable(server
     src/message_check.cpp # SRV-1.2: checks one message from a hub
     src/hub_reader.cpp    # SRV-1.3: reads messages from a hub
     src/hub_connection.cpp
+    src/error_log.cpp      # SRV-5.1: the error log file
 
     # The API handlers, in src/api/
     src/api/http_api.cpp      # API-2 to API-5: the router
