@@ -59,7 +59,7 @@ std::vector<Device> devicesForHome(int homeId) {
 
   // Convert the database rows to the API Device struct
   for (const Database::device &row : rows) {
-    result.push_back({row.device_id, row.type, row.hub_id, row.name}); // SRV-3.2: {row.device_id, row.type}
+    result.push_back({row.device_id, row.type, row.hub_id, row.device_name}); // SRV-3.2: {row.device_id, row.type}
   }
   return result;
 }

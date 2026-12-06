@@ -24,11 +24,14 @@ async function loadOverview() {
     }
 
     for (const device of devicesResponse.data) {
+        // The icon comes from the first 4 letters of the id: BUTN, TEMP, LGHT, DISP
+        const icon = ICONS[device.deviceId.slice(0, 4)] ?? ICONS["BUTN"];
+
+        // Add the device to the right list based on its type
         if (device.type === "input") {
-            // Look up the icon by the device id, and use the default icon if there is no match
-            inputList.appendChild(createDeviceRow(device, INPUT_ICONS[device.deviceId] ?? INPUT_ICONS["Button"]));
+            inputList.appendChild(createDeviceRow(device, icon));
         } else if (device.type === "output") {
-            outputList.appendChild(createDeviceRow(device, OUTPUT_ICONS[device.deviceId] ?? OUTPUT_ICONS["Light"]));
+            outputList.appendChild(createDeviceRow(device, icon));
         }
     }
 
@@ -56,7 +59,6 @@ function createDeviceRow(device, iconUrl) {
     icon.height = 30;
     name.textContent = device.name;
 
-    text.appendChild(name);
     row.appendChild(icon);
     row.appendChild(name);
 
