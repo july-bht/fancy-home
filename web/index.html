@@ -20,8 +20,7 @@
       <button type="button" id="logout-button">Log ud</button>
 
       <!-- Opens the preferences in a modal (WEB-3). aria-label is read out, because the icon has no text. -->
-      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer"
-        class="hover:bg-slate-300 bg-amber-200 p-2 rounded">
+      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer">
         Instillinger
       </button>
 
@@ -60,11 +59,11 @@
     <!-- WEB-2 adds readings and devices here -->
     <div id="overview-container">
       <div  class="overview-list-container">
-      <h3>Inputs</h3>
+      <h4>Inputs</h4>
       <ul id="overview-input-list" class="overview-input-list"></ul>
     </div>
     <div class="overview-list-container">
-      <h3>Outputs</h3>
+      <h4>Outputs</h4>
       <ul id="overview-output-list" class="overview-output-list"></ul>
     </div>
 
@@ -80,10 +79,10 @@
     </div>
 
     <!-- app.js puts one form per button in here (WEB-3.1) -->
-    <div id="preference-list" class="open:flex  bg-amber-50">
+    <div id="preference-list" class="preference-list">
 
       <!-- The list of output devices (lights and other actuators) -->
-      <div id="output-list" class="opne:flex gap-5 bg-amber-600"></div>
+      <div id="output-list" class="output-list"></div>
 
       <!-- select the input device to control the output devices -->
       <!-- <form class="open:flex  gap-2">

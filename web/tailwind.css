@@ -40,7 +40,7 @@ p{
   @apply text-text;
 }
 
-button{
+.button{
   @apply font-semibold bg-secondary text-text-light px-4 py-2 rounded-lg w-max mx-auto hover:bg-secondary-dark cursor-pointer;
 }
 
@@ -93,47 +93,59 @@ nav{
 }
 
 #overview-message{
-  @apply text-text;
+  @apply text-text text-center;
 }
 
 #overview-container{
-  @apply mx-auto bg-primary flex p-10 gap-10;
+  @apply mx-auto  flex p-10 gap-10;
 }
 
 .overview-list-container{
-  @apply flex flex-col gap-4;
+  @apply flex flex-col gap-4 bg-primary p-10;
 }
 
 #overview-input-list,
 #overview-output-list{
-  @apply flex flex-col gap-4 bg-text-light;
+  @apply flex flex-col gap-4;
 }
 
-#overview-device-row{
+/* #overview-device-row{
   @apply bg-red-500;
+} */
+
+
+
+
+
+
+
+
+
+
+
+#preference-list {
+ @apply bg-primary-dark;
 }
 
+#output-list {
+  @apply bg-primary flex flex-col gap-5 ;
+}
 
+#dropdown-label {
+  @apply bg-text-light;
+}
 
-
-
-
-
-
-
-
-
-
-
-
+/* #input-dropdown {
+  @apply bg-text-light m-10 border border-red-500 p-10 rounded-lg w-1/2 mx-auto;
+} */
 
 /* Preference modal */
 #preferences-modal{
-  @apply bg-slate-100;
+  @apply bg-primary-dark;
 }
 
 /* Preferences dialog */
 #preferences-dialog{
-  @apply bg-slate-100 p-10 open:flex open:flex-col m-10 justify-center backdrop:bg-black/20 w-80;
+  @apply bg-primary p-10 rounded-xl open:flex open:flex-col mx-auto w-5/6 backdrop:bg-black/20 m-10;
 }
 

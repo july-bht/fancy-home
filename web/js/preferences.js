@@ -9,7 +9,7 @@ function controllersOf(output) {
 } // Returns an array of buttons that control the output
 
 // Shows every output
-function showOutputs() {
+function showOutputs() { 
 
     // Initialize the div where the outputs are shown, and clear it
     const outputList = document.getElementById("output-list"); // The div where the outputs are shown
@@ -25,9 +25,10 @@ function showOutputs() {
         const plus = document.createElement("button"); // create a new button for adding more controllers
 
         // Set the class names for styling
-        row.className = "output-row";
-        name.className = "output-name";
-        plus.className = "bg-slate-200 px-2 rounded";
+        row.className = "output-row flex flex-col gap-5 bg-rose-50 p-5";
+        name.className = "output-name text-blue-600";
+        name.style.color = "blue-";
+        plus.className = "";
 
         // Set the text content for the output name and the "+" button
         name.textContent = output; // textContent, so a output will always be shown as text
@@ -60,8 +61,8 @@ function makeInputSelect(output, chosen) {
     const select = document.createElement("select"); // The dropdown itself
 
     // Set the class names for styling
-    label.className = "dropdown-label";
-    select.className = "input-dropdown";
+    label.className = "dropdown-label mr-10";
+    select.className = "input-dropdown bg-white rounded-l ml-2";
 
     // Add the default option
     select.add(new Option("Ingen", "")); // new Option(text, value) adds the name as plain text
