@@ -113,7 +113,7 @@ static status_t handleGetDevices(const request_t &req, params_t) {
   json list = json::array();  // [] if the home has no devices
   for (const Device &d : devicesForHome(homeId)) {
     // [{"deviceId": "button-1", "type": "input"}]
-    list.push_back({{"deviceId", d.deviceId}, {"type", d.type}});
+    list.push_back({{"deviceId", d.deviceId}, {"type", d.type},{"name", d.name}});
   }
   return sendJson(req, restinio::status_ok(), list);
 }

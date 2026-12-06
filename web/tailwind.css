@@ -8,18 +8,17 @@
 @theme{
   --color-primary: #f2d1d4;
   --color-primary-dark: #D8959B; 
-  
+
   --color-secondary: #829672;
   --color-secondary-dark: #344C3D;
 
   --color-success: #ADBE9F;
   --color-warning: #CC767E;
   --color-info: #F2D1D4;
-  
+
   --color-text: #1A261E;
   --color-text-light: #FFFFFF;
   --color-background: #FFF6F7;
-
 }
 
 

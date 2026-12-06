@@ -44,23 +44,23 @@ async function loadOverview() {
     }
 }
 
-function createDeviceRow(deviceId, iconUrl) {
+function createDeviceRow(name, iconUrl) {
     const row = document.createElement("li");
     const icon = document.createElement("img");
-    const name = document.createElement("span");
+    const label = document.createElement("span");
 
     row.className = "overview-device-row flex gap-10 bg-slate-50 p-5";
     icon.className = "overview-device-icon";
-    name.className = "overview-device-name text-text";
+    label.className = "overview-device-name text-text";
 
     icon.src = iconUrl;
     icon.alt = ""; // the name next to the icon already says what it is
     icon.width = 30;
     icon.height = 30;
-    name.textContent = deviceId;
+    label.textContent = name;
 
     row.appendChild(icon);
-    row.appendChild(name);
+    row.appendChild(label);
 
     return row;
 }
