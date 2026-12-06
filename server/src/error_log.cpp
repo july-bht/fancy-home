@@ -6,7 +6,7 @@
 #include <mutex>    // std::mutex, std::lock_guard
 #include <string>   // std::string
 
-#include "../../config/server_config.h" // config::ERROR_LOG_FILE
+#include "../../config.h" // config::ERROR_LOG_FILE
 
 static std::mutex logMutex; // The hub threads, the HTTP thread and the database thread all write to the log
 
