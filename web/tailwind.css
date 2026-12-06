@@ -5,60 +5,90 @@
 @source "./index.html";
 @source "./js/";
 
-body {
-  font-family: sans-serif;
-  padding: 2rem;
-  background: #f1f8e9;
+@theme{
+  --color-primary: #f2d1d4;
+  --color-primary-dark: #D8959B; 
+  
+  --color-secondary: #829672;
+  --color-secondary-dark: #344C3D;
+
+  --color-success: #ADBE9F;
+  --color-warning: #CC767E;
+  --color-info: #F2D1D4;
+  
+  --color-text: #1A261E;
+  --color-text-light: #FFFFFF;
+  --color-background: #FFF6F7;
+
 }
+
+
 
 h1 {
-  color: #2e7d32;
+  @apply font-bold text-2xl text-text-light;
 }
 
-@layer components {
-  .button {
-    @apply px-4 py-2 bg-green-700 text-white font-semibold rounded-lg hover:bg-green-800 transition cursor-pointer;
-
-  }
+h2{
+  @apply text-2xl font-semibold text-text;
 }
 
-/* The snackbar - position it at the bottom and in the middle of the screen */
-#toast {
-  visibility: hidden; /* Hidden by default. Visible on click */
-  min-width: 250px; /* Set a default minimum width */
-  margin-left: -125px; /* Divide value of min-width by 2 */
-  background-color: #333; /* Black background color */
-  color: #fff; /* White text color */
-  text-align: center; /* Centered text */
-  border-radius: 2px; /* Rounded borders */
-  padding: 16px; /* Padding */
-  position: fixed; /* Sit on top of the screen */
-  z-index: 1; /* Add a z-index if needed */
-  left: 50%; /* Center the snackbar */
-  bottom: 30px; /* 30px from the bottom */
+h3{
+  @apply text-3xl font-light text-text;
 }
 
-/* Standardudseende for din toast (skjult i bunden) */
-#confirm-toast {
-  visibility: hidden;
-  min-width: 250px;
-  background-color: #333;
-  color: #fff;
-  text-align: center;
-  border-radius: 2px;
-  padding: 16px;
-  position: fixed; /* Gør at den svæver frit */
-  z-index: 100;
-  left: 50%;
-  bottom: 30px;
-  transform: translateX(-50%); /* Centrerer den præcist */
-  opacity: 0;
-  transition: opacity 0.3s, bottom 0.3s; /* Giver en blød animation */
+p{
+  @apply text-text;
 }
 
-/* Når JavaScript tilføjer 'show' klassen */
-#confirm-toast.show {
-  visibility: visible;
-  opacity: 1;
-  bottom: 50px; /* Popper lidt op */
+button{
+  @apply font-semibold bg-secondary text-text-light px-4 py-2 rounded-lg w-max mx-auto hover:bg-secondary-dark cursor-pointer;
 }
+
+input{
+  @apply bg-text-light text-text px-2 py-1 rounded-lg w-full;
+}
+
+header{
+  @apply bg-secondary-dark text-text-light p-4 flex justify-between items-center;
+}
+
+nav{
+  @apply flex gap-4;
+}
+
+
+
+
+
+
+
+/* Login view */
+#login-view{
+  @apply m-10 p-10 bg-primary rounded-lg flex flex-col justify-center w-1/2 mx-auto;
+
+}
+
+.login-heading{
+  @apply text-center mb-4 text-text;
+}
+
+#login-form{
+  @apply flex flex-col gap-4 justify-center w-1/2 mx-auto h-75;
+}
+
+/* Overview view */
+#overview-view{
+  @apply bg-slate-100;
+}
+
+
+/* Preference modal */
+#preferences-modal{
+  @apply bg-slate-100;
+}
+
+/* Preferences dialog */
+#preferences-dialog{
+  @apply bg-slate-100 p-10 open:flex open:flex-col m-10 justify-center backdrop:bg-black/20 w-80;
+}
+
