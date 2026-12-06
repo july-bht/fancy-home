@@ -12,4 +12,7 @@ CMakeLists.txt linguist-detectable=false
 #Hide lib folder and test folder
 lib/** linguist-detectable=false
 devices/lib/** linguist-detectable=false
-tests/** linguist-detectable=false
+
+#Hide web languages
+*.html linguist-detectable=false
+*.css linguist-detectable=false
