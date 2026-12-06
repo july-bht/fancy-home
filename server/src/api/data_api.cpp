@@ -9,7 +9,20 @@
 
 
 
-//============== GET /api/readings ==============
+// ============== GET /api/readings ==============
+
+// True if text is a whole number with only digits
+static bool isWholeNumber(const std::string &text) {
+  if (text.empty() || text.size() > 6) { // 6 digits is more than enough (stoi cannot overflow)
+    return false;
+  }
+  for (char c : text) {
+    if (!std::isdigit(static_cast<unsigned char>(c))) {
+      return false;
+    }
+  }
+  return true;
+}
 
 // True if text looks like an ISO 8601 time: "2026-11-03T10:15:00" (19 characters)
 static bool isTimestamp(const std::string &text) {
