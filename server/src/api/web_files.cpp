@@ -6,7 +6,7 @@
 
 #include <string> // std::string
 
-#include "../../../config/web_server_config.h" // config::WEB_FOLDER, the folder with the files
+#include "../../config.h" 
 #include "../../inc/api/api_error.h"           // errorJson(), the shared error format
 
 // req: the request we are answering

@@ -19,6 +19,8 @@
 #include "../../interfaces/net/inc/message.h" // Event, HubStartupPayload, InputPreferencesPayload, payloadToVector()
 #include "../inc/message_check.h"             // MessageHeader, isHeaderValid(), checkEvent()
 
+#include "../inc/error_log.h"                 // SRV-5.1: logError()
+
 /* bool reciveHubData(int hubSocket, void *buffer, size_t bufferSize) {
   char *bytes = static_cast<char *>(buffer); // Cast the buffer to a char pointer for byte-wise operations
   std::size_t totalBytesReceived = 0;        // Keep track of the total bytes received
@@ -98,17 +100,20 @@ bool sendPreferences(ConnectedHubs &connectedHub, Database &db, int hubID) {
 }
 
 void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, ConnectedHubs &connectedHubs) {
+
+  std::string hubName = "ukendt hub"; // SRV-5.1: "hub 1" after HUB_STARTUP. Used in the error log
+
   while (true) {
     // 1. Read the fixed header
     MessageHeader header; // Create a MessageHeader object to hold the received header
     if (!receiveHeader(hubSocket, header)) {
-      std::cerr << "Failed to receive header, closing connection" << std::endl;
+      logError(hubName, "Forbindelsen er lukket");
       return; // Skip processing this message and close the connection
     }
 
     // 2. Close connection if payload_size is too big
     if (!isHeaderValid(header)) {
-      std::cerr << "Payload too big (" << header.payload_size << " bytes), closing connection" << std::endl;
+      logError(hubName, "Payload for stor (" + std::to_string(header.payload_size) + " bytes). Forbindelsen lukkes");
       return; // Skip processing this message and close the connection
     }
 
@@ -158,16 +163,18 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
 
         connectedHubs.addHub(hubSocket, hubID);
 
+        hubName = "hub " + std::to_string(hubID); // SRV-5.1: from now on the log says which hub
+
         if (!sendPreferences(connectedHubs, db, hubID)) {
           throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));
         }
 
       } else {
-        std::cerr << "Unknown command " << static_cast<uint32_t>(header.command) << std::endl; // Print an error message for unknown commands
+        logError(hubName, "Ukendt kommando " + std::to_string(static_cast<uint32_t>(header.command))); // Print an error message for unknown commands
       }
 
     } catch (const std::exception &e) { // Catch any exceptions thrown during event checking
-      std::cerr << "Error processing message: " << e.what() << std::endl;
+      logError(hubName, std::string("Fejl i besked: ") + e.what());
     }
   }
 }

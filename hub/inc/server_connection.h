@@ -5,7 +5,7 @@
 #include <thread>
 #include "device_registry.h"
 #include "../../interfaces/net/inc/message.h"
-#include "../../config/server_config.h"
+#include "../../config.h"
 #include <atomic>
 #include <mutex>
 #include <iostream>
@@ -46,7 +46,7 @@ class serverConnection {
 
         device_registry& getRegistry();
 
-        // Connects to the server using the specified host and port from the server_config.h file
+        // Connects to the server using the specified host and port from the config.h file
         void connectToServer();
         void listen();
         void manageRespond();

@@ -3,6 +3,8 @@
 #include <iostream>
 #include <algorithm>
 
+#include "../../inc/error_log.h" // SRV-5.1: logError()
+
 // CONSTRUCTOR that takes a reference to a Database object
 DatabaseWorker::DatabaseWorker(Database &db)
     : db(db) {
@@ -50,7 +52,7 @@ void DatabaseWorker::handle(const ReadingData &reading) {
 
   // Append the reading to the database and check if it was successful
   if (!db.appendReading(reading.deviceId, reading.value, timestamp)) {
-    std::cerr << "Failed to append reading for device: " << reading.deviceId << std::endl; // Log an error if the append fails
+    logError("database", "Kunne ikke gemme måling fra " + reading.deviceId + " (findes enheden i DEVICES?)");; // Log an error if the append fails
   }
 }
 
@@ -87,7 +89,7 @@ void DatabaseWorker::handle(const PreferenceData &preference) {
    // 2. Add the links the user wants. appendPreference() only updates the time if the link exists.
   for (const std::string &output : preference.outputs) {
     if (!db.appendPreference(preference.input, output, timestamp)) {
-      std::cerr << "Failed to save preference " << preference.input << " -> " << output << std::endl;
+      logError("database", "Kunne ikke gemme præference " + preference.input + " -> " + output);
     }
   }
 }
