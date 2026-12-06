@@ -14,6 +14,7 @@ Kør fra roden af repoet:
 ```bash
 cmake -S . -B build
 cmake --build build
+./build/database/AddExampleDataToDB
 ./build/server/server
 ```
 
@@ -49,11 +50,8 @@ rm -f ../TestingDatabase.db*
 | `devices/input/` | Inputenhed (knap) |
 | `devices/output/` | Outputenhed (lys) |
 | `interfaces/` | Grænsefladerne: `net`, `enh` og `api` |
-| `lib/` | Fælles kode, fx logning |
 | `web/` | Hjemmesiden |
 | `tests/` | Unit tests |
-| `config/` | Indstillinger |
-| `docs/` | Dokumentation |
 
 ## Git arbejdsgang
 

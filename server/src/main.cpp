@@ -6,8 +6,7 @@
 #include "../inc/error_log.h"  // SRV-5.1: logError()
 
 // configs
-#include "../../config/server_config.h"
-#include "../../config/web_server_config.h"
+#include "../../config.h"
 
 // Server files
 #include "../inc/hub_reader.h" // SRV-1.3

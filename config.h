@@ -1,10 +1,10 @@
 #ifndef SHARED_CONFIG_H
 #define SHARED_CONFIG_H
+
 namespace config {
 // Server
 constexpr int SERVER_PORT = 4400;
-
-constexpr const char *ERROR_LOG_FILE = "server_errors.log";
+constexpr const char *ERROR_LOG_FILE = "server_errors.log"; // (SRV-5.1)
 
 // Hub
 constexpr int HUB_PORT = 4500;
