@@ -97,11 +97,21 @@ nav{
 }
 
 #overview-container{
-  @apply flex  gap-4;
+  @apply mx-auto bg-primary flex p-10 gap-10;
 }
 
+.overview-list-container{
+  @apply flex flex-col gap-4;
+}
 
+#overview-input-list,
+#overview-output-list{
+  @apply flex flex-col gap-4 bg-text-light;
+}
 
+#overview-device-row{
+  @apply bg-red-500;
+}
 
 
 
