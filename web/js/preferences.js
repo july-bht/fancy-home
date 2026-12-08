@@ -30,7 +30,7 @@ function showOutputs() {
         plus.className = "add-button";
 
         // Set the text content for the output name and the "+" button
-        name.textContent = output; // textContent, so a output will always be shown as text
+        name.textContent = nameOf(output); // textContent, so a output will always be shown as text
         plus.textContent = "+";
         plus.type = "button";
 
@@ -102,6 +102,12 @@ function changeController(output, oldButton, newButton) {
 let savedPreferences = {};  // As on the server
 let draftPreferences = {};  // With the changes the user has not saved yet
 let allOutputs = [];         // All output devices in the home
+let deviceNames = {};        // The name of each device, { "LGHT-4hTz81PqWe": "Lys i stuen" }
+
+// The name of a device, or its id if it has no name
+function nameOf(deviceId) {
+    return deviceNames[deviceId] || deviceId;
+}
 
 // Settings: opens the modal and gets fresh data every time (WEB-3.1)
 function openPreferences() {
