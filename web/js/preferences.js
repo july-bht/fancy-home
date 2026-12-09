@@ -68,7 +68,7 @@ function makeInputSelect(output, chosen) {
 
     // Add all the buttons to the dropdown
     for (const button of Object.keys(draftPreferences)) {
-        select.add(new Option(button, button)); // new Option(text, value) adds the name as plain text
+        select.add(new Option(nameOf(button), button)); // new Option(text, value) adds the name as plain text
     }
     // Set the dropdown to the chosen button, or "" if none
     select.value = chosen;
@@ -121,6 +121,7 @@ async function loadPreferences() {
     const errorText = document.getElementById("preferences-error");
     errorText.textContent = ""; // Clear any previous error
     allOutputs = [];            // Nothing to show while loading
+    deviceNames = {}; // Reset the names
     showOutputs();
 
     // Get the devices and preferences from the server at the same time
@@ -139,7 +140,9 @@ async function loadPreferences() {
     allOutputs = []; // Reset the list of outputs
 
     // For each device, if it's an input, add it to savedPreferences with an empty array. If it's an output, add it to allOutputs.
-    for (const device of devices.data) {
+       for (const device of devices.data) {
+        deviceNames[device.deviceId] = device.name; // Used by nameOf()
+
         if (device.type === "input") {
             savedPreferences[device.deviceId] = [];  // A button with no outputs yet
         } else if (device.type === "output") {

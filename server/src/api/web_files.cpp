@@ -82,4 +82,7 @@ void addWebFileRoutes(router_t &router) {
   router.http_get("/icons/screen.svg", [](auto req, auto) {
     return sendWebFile(req, "icons/screen.svg", "image/svg+xml");
   });
+  router.http_get("/icons/settings.svg", [](auto req, auto) {
+    return sendWebFile(req, "icons/settings.svg", "image/svg+xml");
+  });
 }
