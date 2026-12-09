@@ -21,6 +21,7 @@ enum class CommandType : uint8_t {
     // Hub to server
     INPUT_EVENT = 1,
     OUTPUT_EVENT = 2,
+    SENSOR_VALUE = 3,
 
     // Server to Hub
     SET_PREFERENCES = 11

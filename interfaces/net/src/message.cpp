@@ -96,3 +96,10 @@ std::vector<char> payloadToVector(const HubStartupPayload &payload) {
     std::vector<char> buffer(begin, begin + sizeof(payload));
     return buffer;
 }
+
+// Temperature
+std::vector<char> payloadToVector(const SensorValuePayload &payload) {
+    const char* begin = reinterpret_cast<const char*>(&payload);
+    std::vector<char> buffer(begin, begin + sizeof(payload));
+    return buffer;
+}

@@ -379,3 +379,24 @@ void serverConnection::eventToServer(const std::string &deviceId, uint8_t action
     std::lock_guard<std::mutex> lock(sendMutex); // Lock the mutex to ensure thread safety during sending
     sendMessage(this->sockfd, header, payloadToVector(event));
 }
+
+// Sends a measured temperature value to the server
+void serverConnection::sensorToServer(const std::string &deviceId, int32_t hundredths)
+{
+    if (!connected_)
+    {
+        std::cout << "Cannot send sensor value: not connected to server\n";
+        return;
+    }
+
+    SensorValuePayload sensor = {};
+    memcpy(sensor.device_id, deviceId.c_str(), std::min(deviceId.size(), sizeof(sensor.device_id) - 1));
+    sensor.value = hundredths;
+
+    MessageHeader header{};
+    header.command = CommandType::SENSOR_VALUE;
+    header.payload_size = sizeof(sensor);
+
+    std::lock_guard<std::mutex> lock(sendMutex); // Same mutex as eventToServer, so messages are never mixed
+    sendMessage(this->sockfd, header, payloadToVector(sensor));
+}

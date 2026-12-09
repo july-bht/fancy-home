@@ -52,6 +52,9 @@ class serverConnection {
         void manageRespond();
         bool getRunning();
         void eventToServer(const std::string& deviceId, uint8_t action, bool isInput);
+
+        // Temperature
+        void sensorToServer(const std::string& deviceId, int32_t hundredths);
         
         InputPreference parseInputPreference(const MessageHeader &header, std::vector<char> &payload);
         OutputPreference parseOutputPreference(const MessageHeader &header, const std::vector<char> &payload);
