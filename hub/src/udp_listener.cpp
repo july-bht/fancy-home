@@ -220,6 +220,11 @@ void UdpListener::run()
                 device_registry_.addOutputDevice(device_id);
             }
 
+            // The temperature device sends degrees * 100 (2150 = 21.50)
+            if (id.substr(0, 4) == "TEMP"){
+                server_.sensorToServer(device_id, static_cast<int32_t>(value));
+            }
+
             idToIp[device_registry_.getOutputDeviceById(device_id)] = ip_adress;
             std::cout << device_registry_.getOutputDeviceById(device_id)->getId() << " --> " << ip_adress << "\n";
 

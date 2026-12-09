@@ -34,4 +34,13 @@ Event checkEvent(const MessageHeader &header, const std::vector<char> &payload);
 // Check for hub startup message
 int checkStartup(const MessageHeader &header, const std::vector<char> &payload);
 
+// A checked sensor value, e.g. TEMP-87EfA5ZqvJ = 21.5
+struct SensorValue {
+    std::string deviceId;
+    double value; // In degrees, e.g. 21.5
+};
+
+// Checks a SENSOR_VALUE message. Throws if it is wrong
+SensorValue checkSensorValue(const MessageHeader &header, const std::vector<char> &payload);
+
 #endif // MESSAGE_CHECK_H

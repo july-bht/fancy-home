@@ -31,6 +31,7 @@ struct Device {
 
 // A vector of all devices in one home (DB-2.4)
 std::vector<Device> devicesForHome(int homeId);
+
 //================================================
 
 //=====================PREFERENCES=====================

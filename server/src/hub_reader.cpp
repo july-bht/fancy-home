@@ -129,6 +129,13 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
 
         // 5. handle the reading to the database thread
         database.add(event.deviceId, event.action); // Add the event to the database
+
+      } else if (header.command == CommandType::SENSOR_VALUE) {
+        
+        SensorValue sensor = checkSensorValue(header, payload);
+        std::cout << "Received: " << sensor.deviceId << " = " << sensor.value << std::endl;
+        database.add(sensor.deviceId, sensor.value); // Saved in READINGS like the events
+        
       } else if (header.command == CommandType::HUB_STARTUP) {
         // std::cout << "Received HUB_STARTUP message" << std::endl;
 
