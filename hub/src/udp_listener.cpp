@@ -111,7 +111,7 @@ void UdpListener::sendToOutputDevices()
                 if (inet_pton(AF_INET, ip_adress.c_str(), &output_device.sin_addr) <= 0)
                 {
                     std::cerr << "Invalid IP address\n";
-                    return;
+                    continue;
                 }
 
                 std::cout << "from: " << currentInputId << " to " << device->getId() << " ip: " << ip_adress << "\n";
