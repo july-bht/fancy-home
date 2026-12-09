@@ -111,7 +111,7 @@ void UdpListener::sendToOutputDevices()
                 if (inet_pton(AF_INET, ip_adress.c_str(), &output_device.sin_addr) <= 0)
                 {
                     std::cerr << "Invalid IP address\n";
-                    return;
+                    continue;
                 }
 
                 std::cout << "from: " << currentInputId << " to " << device->getId() << " ip: " << ip_adress << "\n";
@@ -203,12 +203,12 @@ void UdpListener::run()
             if (!output_devices.empty())
             {
 
-                // awaken thread
-                currentInputId = device_id;
-                currentInputValue = value;
-
                 {
                     std::unique_lock<std::mutex> lock(mtx);
+                    // awaken thread
+                    currentInputId = device_id;
+                    currentInputValue = value;
+
                     send_ = true;
                 }
                 cv.notify_one();
