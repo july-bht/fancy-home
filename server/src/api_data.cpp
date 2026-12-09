@@ -59,10 +59,29 @@ std::vector<Device> devicesForHome(int homeId) {
 
   // Convert the database rows to the API Device struct
   for (const Database::device &row : rows) {
-    result.push_back({row.device_id, row.type, row.hub_id}); // SRV-3.2: {row.device_id, row.type}
+    result.push_back({row.device_id, row.type, row.hub_id, row.device_name}); // SRV-3.2: {row.device_id, row.type}
   }
   return result;
 }
+
+// DEVICE READINGS
+std::map<std::string, double> latestValues(int homeId) {
+  std::vector<Database::Reading> rows;
+  database->getReadingsByHome(homeId, rows);
+
+  std::map<std::string, std::string> newestTime;
+  std::map<std::string, double> result;
+
+  for (const Database::Reading &row : rows) {
+    // if the device_id is not in the map, or if the timestamp is newer than the one in the map, update the map and the result
+    if (newestTime.count(row.device_id) == 0 || row.timestamp >= newestTime[row.device_id]) {
+      newestTime[row.device_id] = row.timestamp;
+      result[row.device_id] = row.value;
+    }
+  }
+  return result;
+}
+
 
 // PREFERENCES
 std::vector<Preference> preferencesForHome(int homeId) {

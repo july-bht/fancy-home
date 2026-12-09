@@ -12,7 +12,7 @@
 // ==== Message data types ====
 struct ReadingData {    // SRV-1.3: save one reading from a hub
   std::string deviceId; // The device ID of the reading
-  int value = 0;        // The value of the reading(initialized to 0)
+  double value = 0;        // The value of the reading(initialized to 0)
 };
 
 // a new list of lights for one button, from the web page
@@ -56,7 +56,8 @@ public:
   ~DatabaseWorker();                     // Destructor that stops the database thread and joins it
 
 
-  void add(const std::string &deviceId, int value); // Push a message into the queue
+
+  void add(const std::string &deviceId, double value); // Push a message into the queue
   
    // Called from the HTTP thread. Only puts the preference in the queue.
   void addPreference(const std::string &input, const std::vector<std::string> &outputs);

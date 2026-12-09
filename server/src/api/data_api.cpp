@@ -110,12 +110,22 @@ static status_t handleGetDevices(const request_t &req, params_t) {
     return sendError(req, restinio::status_unauthorized(), "Ikke logget ind");
   }
 
+    const std::map<std::string, double> values = latestValues(homeId); // WEB-2.4
+
   json list = json::array();  // [] if the home has no devices
   for (const Device &d : devicesForHome(homeId)) {
-    // [{"deviceId": "button-1", "type": "input"}]
-    list.push_back({{"deviceId", d.deviceId}, {"type", d.type}});
+    json device = {{"deviceId", d.deviceId}, {"type", d.type}, {"name", d.name}};
+
+    // the newest value, or null if the device has never sent anything
+    auto it = values.find(d.deviceId);
+    if (it != values.end()) {
+      device["value"] = it->second;
+    } else {
+      device["value"] = nullptr;
+    }
+    list.push_back(device);
   }
-  return sendJson(req, restinio::status_ok(), list);
+  return sendJson(req, restinio::status_ok(), list);  // <- must be here
 }
 
 //============== Routes ==============

@@ -15,16 +15,16 @@ int main() {
 
         std::cout << "Test insert Homes" << std::endl;
         // test insert of homes | STATUS: WORKS!
-        db.addHome("My Cool Blue Home"); // will get id 1
-        db.addHome("The other stinky Red Home"); // will get id 12
+        db.addHome("Bobs Home"); // will get id 1
+        db.addHome("Alices Home"); // will get id 12
         // test add admin | STATUS: WORKS!
         std::cout << "Test insert admins:" << std::endl;
         db.addAdmin("Bob", "123", 1);
         db.addAdmin("Alice", "123", 2);
         // test add hubs | STATUS: WORKS!
         std::cout << "Test add hubs" << std::endl;
-        db.addHub("My Cool Blue Hub", 1); // will get hub id = 1
-        db.addHub("My ugly Red Hub", 2); // will get hub id = 2
+        db.addHub("Hub 1", 1); // will get hub id = 1
+        db.addHub("Hub 2", 2); // will get hub id = 2
         // test add device | STATUS: WORKS!
         std::cout << "Test add devices" << std::endl;
         
@@ -33,6 +33,7 @@ int main() {
         db.addDevice("BUTN-87EfA5ZqvJ", "input", 1, "Knap i stuen");
         db.addDevice("BUTN-6Hyw1jrugZ", "input", 1, "Knap i gangen");
         db.addDevice("BUTN-J03Z1GIrfc", "input", 1, "Knap i køkkenet");
+        
         // lights
         db.addDevice("LGHT-87EfA5ZqvJ", "output", 1, "Lys i stuen");
         db.addDevice("LGHT-6Hyw1jrugZ", "output", 1, "Lys i gangen");
@@ -41,6 +42,7 @@ int main() {
         db.addDevice("DISP-87EfA5ZqvJ", "output", 1, "Display i stuen");
         db.addDevice("DISP-6Hyw1jrugZ", "output", 1, "Display i gangen");
         db.addDevice("DISP-J03Z1GIrfc", "output", 1, "Display i køkkenet");
+
         // temperature sensors
         db.addDevice("TEMP-87EfA5ZqvJ", "input", 1, "Temperatur sensor i stuen");
         db.addDevice("TEMP-6Hyw1jrugZ", "input", 1, "Temperatur sensor i gangen");

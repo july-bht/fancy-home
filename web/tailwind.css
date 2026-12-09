@@ -1,64 +1,234 @@
-/* Tailwind input file. web/style.css is built from this file. Do not edit style.css by hand. */
+/* Build style.css from this file */
 @import "tailwindcss";
 
-/* The files Tailwind looks in for class names */
 @source "./index.html";
 @source "./js/";
 
+/* Colors */
+@theme {
+  --color-primary: #f2d1d4;
+  --color-primary-dark: #d8959b;
+
+  --color-secondary: #829672;
+  --color-secondary-dark: #344c3d;
+
+  --color-success: #adbe9f;
+  --color-warning: #cc767e;
+  --color-info: #f2d1d4;
+  --color-error: #9b1c2b;
+
+  --color-text: #1a261e;
+  --color-text-light: #ffffff;
+  --color-background: #fff6f7;
+}
+
+/* Page */
 body {
-  font-family: sans-serif;
-  padding: 2rem;
-  background: #f1f8e9;
+  @apply min-h-screen bg-background font-sans text-text;
+}
+
+h2 {
+  @apply text-center text-2xl font-bold;
+}
+
+/* Top bar and menu */
+header {
+  @apply flex min-h-22 items-center justify-between bg-secondary-dark px-8 py-5 text-text-light;
 }
 
 h1 {
-  color: #2e7d32;
+  @apply text-3xl font-bold;
 }
 
-@layer components {
-  .button {
-    @apply px-4 py-2 bg-green-700 text-white font-semibold rounded-lg hover:bg-green-800 transition cursor-pointer;
-
-  }
+#menu {
+  @apply flex items-center gap-4;
 }
 
-/* The snackbar - position it at the bottom and in the middle of the screen */
-#toast {
-  visibility: hidden; /* Hidden by default. Visible on click */
-  min-width: 250px; /* Set a default minimum width */
-  margin-left: -125px; /* Divide value of min-width by 2 */
-  background-color: #333; /* Black background color */
-  color: #fff; /* White text color */
-  text-align: center; /* Centered text */
-  border-radius: 2px; /* Rounded borders */
-  padding: 16px; /* Padding */
-  position: fixed; /* Sit on top of the screen */
-  z-index: 1; /* Add a z-index if needed */
-  left: 50%; /* Center the snackbar */
-  bottom: 30px; /* 30px from the bottom */
+#settings-button {
+  @apply cursor-pointer rounded-lg p-2 hover:bg-secondary;
 }
 
-/* Standardudseende for din toast (skjult i bunden) */
-#confirm-toast {
-  visibility: hidden;
-  min-width: 250px;
-  background-color: #333;
-  color: #fff;
-  text-align: center;
-  border-radius: 2px;
-  padding: 16px;
-  position: fixed; /* Gør at den svæver frit */
-  z-index: 100;
-  left: 50%;
-  bottom: 30px;
-  transform: translateX(-50%); /* Centrerer den præcist */
-  opacity: 0;
-  transition: opacity 0.3s, bottom 0.3s; /* Giver en blød animation */
+.settings-icon {
+  @apply h-8 w-8;
 }
 
-/* Når JavaScript tilføjer 'show' klassen */
-#confirm-toast.show {
-  visibility: visible;
-  opacity: 1;
-  bottom: 50px; /* Popper lidt op */
+/* Buttons */
+.button {
+  @apply cursor-pointer rounded-lg border border-secondary-dark bg-secondary-dark px-5 py-2 font-semibold text-text-light hover:bg-text disabled:opacity-50;
+}
+
+.button-light {
+  @apply cursor-pointer rounded-lg border border-primary-dark bg-white px-5 py-2 font-semibold text-text hover:bg-background;
+}
+
+/* Messages */
+.error {
+  @apply mt-4 text-center font-semibold text-error;
+}
+
+.toast-style {
+  @apply fixed bottom-6 left-1/2 -translate-x-1/2 rounded-lg bg-secondary-dark px-6 py-3 font-semibold text-text-light;
+}
+
+/* Login */
+#login-view {
+  @apply mx-auto mt-16 w-lg rounded-xl border border-primary-dark bg-primary p-10;
+}
+
+.login-heading {
+  @apply mb-6 text-center;
+}
+
+.login-heading h3 {
+  @apply text-2xl tracking-widest;
+}
+
+.login-heading h2 {
+  @apply text-4xl uppercase;
+}
+
+#login-form {
+  @apply mx-auto flex w-xs flex-col;
+}
+
+#login-form label {
+  @apply mb-1 font-semibold;
+}
+
+#login-form input {
+  @apply mb-5 rounded-lg border border-primary-dark bg-white px-3 py-2;
+}
+
+/* Overview */
+#overview-view {
+  @apply mx-auto flex w-5xl flex-col gap-4 p-8;
+}
+
+#overview-view > p {
+  @apply text-center text-lg;
+}
+
+#overview-message {
+  @apply font-semibold text-secondary-dark;
+}
+
+#overview-container {
+  @apply grid gap-6 grid-cols-2;
+}
+
+.overview-list-container {
+  @apply rounded-xl border border-primary-dark bg-primary p-6;
+}
+
+.overview-list-container h4 {
+  @apply mb-4 text-xl font-semibold;
+}
+
+#overview-input-list,
+#overview-output-list {
+  @apply flex flex-col gap-3;
+}
+
+.overview-device-row {
+  @apply flex items-center gap-4 rounded-lg bg-white px-4 py-3;
+}
+
+.overview-device-icon {
+  @apply h-7 w-7;
+}
+
+.overview-device-name {
+  @apply block font-semibold;
+}
+
+.device-status {
+  @apply ml-auto shrink-0 rounded-full px-3 py-1 text-sm font-bold;
+}
+
+.status-on {
+  @apply bg-success text-text;
+}
+
+.status-off {
+  @apply bg-gray-200 text-gray-700;
+}
+
+.status-value {
+  @apply bg-primary text-text;
+}
+
+#readings-container {
+  @apply mt-2 rounded-xl border border-primary-dark bg-primary p-6;
+}
+
+.readings-heading {
+  @apply mb-4 flex items-center justify-between;
+}
+
+.readings-heading h4 {
+  @apply text-xl font-semibold;
+}
+
+#readings-table {
+  @apply w-full overflow-hidden rounded-lg bg-white text-left;
+}
+
+#readings-table th,
+#readings-table td {
+  @apply px-4 py-3;
+}
+
+#readings-table td {
+  @apply border-t border-primary;
+}
+
+/* Dialogs */
+#preferences-dialog,
+#confirm-dialog {
+  @apply m-auto rounded-xl border-8 border-primary-dark bg-primary p-8 text-text;
+}
+
+#preferences-dialog {
+  @apply w-4xl;
+}
+
+#preferences-dialog::backdrop,
+#confirm-dialog::backdrop {
+  @apply bg-black/40;
+}
+
+.dialog-heading {
+  @apply mb-6;
+}
+
+#confirm-question {
+  @apply text-center text-xl;
+}
+
+.dialog-buttons {
+  @apply mt-8 flex justify-center gap-6;
+}
+
+#output-list {
+  @apply grid items-start gap-4 grid-cols-3;
+}
+
+.output-row {
+  @apply flex flex-col gap-3 rounded-lg bg-white p-4;
+}
+
+.output-name {
+  @apply text-center text-lg font-semibold wrap-anywhere;
+}
+
+.dropdown-label {
+  @apply flex items-center gap-3 whitespace-nowrap;
+}
+
+.input-dropdown {
+  @apply min-w-0 flex-1 rounded-lg border border-primary-dark bg-white px-2 py-2;
+}
+
+.add-button {
+  @apply h-10 w-10 cursor-pointer self-end rounded-lg text-2xl font-semibold text-secondary-dark hover:bg-primary;
 }

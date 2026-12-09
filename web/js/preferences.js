@@ -9,7 +9,7 @@ function controllersOf(output) {
 } // Returns an array of buttons that control the output
 
 // Shows every output
-function showOutputs() {
+function showOutputs() { 
 
     // Initialize the div where the outputs are shown, and clear it
     const outputList = document.getElementById("output-list"); // The div where the outputs are shown
@@ -27,10 +27,10 @@ function showOutputs() {
         // Set the class names for styling
         row.className = "output-row";
         name.className = "output-name";
-        plus.className = "bg-slate-200 px-2 rounded";
+        plus.className = "add-button";
 
         // Set the text content for the output name and the "+" button
-        name.textContent = output; // textContent, so a output will always be shown as text
+        name.textContent = nameOf(output); // textContent, so a output will always be shown as text
         plus.textContent = "+";
         plus.type = "button";
 
@@ -68,7 +68,7 @@ function makeInputSelect(output, chosen) {
 
     // Add all the buttons to the dropdown
     for (const button of Object.keys(draftPreferences)) {
-        select.add(new Option(button, button)); // new Option(text, value) adds the name as plain text
+        select.add(new Option(nameOf(button), button)); // new Option(text, value) adds the name as plain text
     }
     // Set the dropdown to the chosen button, or "" if none
     select.value = chosen;
@@ -102,6 +102,12 @@ function changeController(output, oldButton, newButton) {
 let savedPreferences = {};  // As on the server
 let draftPreferences = {};  // With the changes the user has not saved yet
 let allOutputs = [];         // All output devices in the home
+let deviceNames = {};        // The name of each device, { "LGHT-4hTz81PqWe": "Lys i stuen" }
+
+// The name of a device, or its id if it has no name
+function nameOf(deviceId) {
+    return deviceNames[deviceId] || deviceId;
+}
 
 // Settings: opens the modal and gets fresh data every time (WEB-3.1)
 function openPreferences() {
@@ -115,6 +121,7 @@ async function loadPreferences() {
     const errorText = document.getElementById("preferences-error");
     errorText.textContent = ""; // Clear any previous error
     allOutputs = [];            // Nothing to show while loading
+    deviceNames = {}; // Reset the names
     showOutputs();
 
     // Get the devices and preferences from the server at the same time
@@ -133,11 +140,13 @@ async function loadPreferences() {
     allOutputs = []; // Reset the list of outputs
 
     // For each device, if it's an input, add it to savedPreferences with an empty array. If it's an output, add it to allOutputs.
-    for (const device of devices.data) {
+       for (const device of devices.data) {
+        deviceNames[device.deviceId] = device.name; // Used by nameOf()
+
         if (device.type === "input") {
             savedPreferences[device.deviceId] = [];  // A button with no outputs yet
         } else if (device.type === "output") {
-            allOutputs.push(device.deviceId);
+            allOutputs.push(device.deviceId); // Add the output to the list of outputs
         }
     }
 

@@ -27,7 +27,7 @@ DatabaseWorker::~DatabaseWorker() {
 }
 
 // Push a message into the queue
-void DatabaseWorker::add(const std::string &deviceId, int value) {
+void DatabaseWorker::add(const std::string &deviceId, double value) {
 
   // Push a reading data message into the queue
   queue.push(DatabaseMessage{ReadingData{deviceId, value}});

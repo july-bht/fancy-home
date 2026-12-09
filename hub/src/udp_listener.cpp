@@ -193,6 +193,11 @@ void UdpListener::run()
                 server_.eventToServer(device_id, value == 1 ? 1 : 0, true);
             }
 
+            // The temperature device sends degrees * 100 (2150 = 21.50)
+            if (id.substr(0, 4) == "TEMP"){
+                server_.sensorToServer(device_id, static_cast<int32_t>(value));
+            }
+
             auto output_devices = device_registry_.getInputDeviceById(device_id)->getPref().output_devices;
 
             if (!output_devices.empty())

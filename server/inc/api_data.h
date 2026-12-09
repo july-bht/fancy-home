@@ -6,6 +6,7 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
 // Forward declarations to avoid including the full headers
 class Database;       // database/inc/database.h
@@ -27,10 +28,15 @@ struct Device {
   std::string deviceId; // e.g. "light-1"
   std::string type;     // "input" or "output"
   int hubId = 0;        // SRV-3.2: the hub the device is connected to
+  std::string name;
 };
 
 // A vector of all devices in one home (DB-2.4)
 std::vector<Device> devicesForHome(int homeId);
+
+// a device reading, e.g. a button press or a light turning on/off
+std::map<std::string, double> latestValues(int homeId); // deviceId -> value, e.g. {"button-1": 1, "light-1": 0}
+
 //================================================
 
 //=====================PREFERENCES=====================
