@@ -198,12 +198,12 @@ void UdpListener::run()
             if (!output_devices.empty())
             {
 
-                // awaken thread
-                currentInputId = device_id;
-                currentInputValue = value;
-
                 {
                     std::unique_lock<std::mutex> lock(mtx);
+                    // awaken thread
+                    currentInputId = device_id;
+                    currentInputValue = value;
+
                     send_ = true;
                 }
                 cv.notify_one();
