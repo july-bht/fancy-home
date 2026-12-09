@@ -83,6 +83,9 @@ int checkStartup(const MessageHeader &header, const std::vector<char> &payload) 
     throw std::invalid_argument("Hub ID must end with a number from 1");
   }
 
+  return hubId;
+}
+
   // Check a sensor value message (4 checks)
 SensorValue checkSensorValue(const MessageHeader &header, const std::vector<char> &payload) {
 
@@ -111,7 +114,4 @@ SensorValue checkSensorValue(const MessageHeader &header, const std::vector<char
   }
 
   return SensorValue{std::string(sensor.device_id, length), sensor.value / 100.0}; // 2150 -> 21.5
-}
-
-  return hubId;
 }
