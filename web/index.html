@@ -6,8 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fancy Home</title>
   <link rel="stylesheet" href="/style.css">
-  <!-- Tailwind CSS for styling(TEMPORARY) -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
 <body>
@@ -20,7 +18,7 @@
       <button type="button" id="logout-button" class="button">Log ud</button>
 
       <!-- Opens the preferences in a modal (WEB-3). aria-label is read out, because the icon has no text. -->
-      <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer">
+       <button type="button" id="settings-button" aria-label="Præferencer" title="Præferencer">
         <img src="/icons/settings.svg" alt="Præferencer" class="settings-icon">
       </button>
 
@@ -29,8 +27,8 @@
 
   <!-- WEB-1.1: the login page. Shown when nobody is logged in. -->
   <section id="login-view" hidden> <!-- hidden -->
-    <div class="login-heading">
-      <h3>AMINISTRATOR</h3>
+     <div class="login-heading">
+      <h3>Administrator</h3>
       <h2>Log ind</h2>
     </div>
 
@@ -48,80 +46,56 @@
     <!-- WEB-1.3: the error message. role="alert" makes screen readers read it out. -->
     <p id="login-error" class="error" role="alert"></p>
   </section>
-
-  <!-- WEB-1.2: the overview. Shown after a successful login. -->
-  <section id="overview-view" hidden> <!-- hidden -->
-    <h2>Oversigt</h2>
-    
-    <p>Hjem: <strong id="home-name"></strong></p>
+ <!-- WEB-1.2: the overview. Shown after a successful login. -->
+  <section id="overview-view" hidden>
+    <h2 id="home-name"></h2>
     <!-- WEB-3.3: "Præferencerne er gemt" after saving -->
-    <p id="overview-message" role="status">feasf</p>
+    <p id="overview-message" role="status"></p>
 
-    <!-- WEB-2 adds readings and devices here -->
     <div id="overview-container">
-      <div class="overview-list-container">
-        <h4>Inputs</h4>
-        <ul id="overview-input-list" class="overview-input-list"></ul>
+      <!-- Left: the devices. overview.js adds one row per device -->
+      <div class="overview-column">
+        <h3>Enheder i dit hjem:</h3>
+        <ul id="status-device-list" class="overview-box"></ul>
+        <ul id="other-device-list" class="overview-box"></ul>
       </div>
-      <div class="overview-list-container">
-        <h4>Outputs</h4>
-        <ul id="overview-output-list" class="overview-output-list"></ul>
+
+      <!-- Right: usage and the newest readings -->
+      <div class="overview-column">
+        <h3>Forbrug:</h3>
+        <div class="overview-box">
+          <div id="usage-chart">Ingen forbrugsdata endnu</div>
+        </div>
+
+        <div id="readings-container" class="overview-box">
+          <div class="readings-heading">
+            <h4>Seneste målinger</h4>
+            <button type="button" id="refresh-button" class="button-light">Opdater</button>
+          </div>
+          <p id="readings-message" role="status"></p>
+          <ul id="readings-list"></ul>
+        </div>
       </div>
     </div>
-
   </section>
 
   <!-- WEB-3: the preferences as a modal. <dialog> blocks the page behind it and closes with Esc. -->
   <dialog id="preferences-dialog" aria-labelledby="preferences-title">
+    <h2 id="preferences-title">Indstillinger</h2>
 
-    <!-- dialog header -->
-    <div class="text-center mb-4">
-      <h2 id="preferences-title">Præferencer</h2>
-      <p><!-- how to use the preferences --></p>
+    <div id="preference-list">
+      <!-- preferences.js adds one card per output (WEB-3.1) -->
+      <div id="output-list"></div>
+
+      <!-- Shown if the preferences cannot be loaded or saved -->
+      <p id="preferences-error" class="error" role="alert"></p>
+
+      <div class="dialog-buttons">
+        <button type="button" id="close-preferences" class="button-light">Annuller</button>
+        <button type="button" id="save-preferences" class="button">Anvend</button>
+      </div>
     </div>
-
-    <!-- app.js puts one form per button in here (WEB-3.1) -->
-    <div id="preference-list" class="preference-list">
-
-      <!-- The list of output devices (lights and other actuators) -->
-      <div id="output-list" class="output-list"></div>
-
-      <!-- select the input device to control the output devices -->
-      <!-- <form class="open:flex  gap-2">
-        <label for="input">Styres af:</label>
-        <select id="input-select" class="bg-slate-200">
-          <option value="">Vælg...</option>
-        </select>
-      </form> -->
-    </div>
-
-    <!-- The buttons to close and save the preferences -->
-    <div class="dialog-buttons">
-      <button type="button" id="close-preferences" aria-label="Annuller" class="button">Annuller</button>
-      <button type="button" id="save-preferences" aria-label="Gem" class="button">Gem</button>
-    </div>
-
-    <!-- Shown if the preferences cannot be loaded -->
-    <p id="preferences-error" class="error" role="alert"></p>
   </dialog>
-
-
-
-  <!-- Modal to confirm actions -->
-  <dialog id="confirm-dialog" aria-labelledby="confirm-question"
-    class="fixed inset-0 m-auto bg-slate-100 border-10 border-slate-300 p-10 open:flex open:flex-col m-10 justify-center">
-    <p class="text-black text-center text-lg mb-8 ">Er du sikker på at<br> du vil forsætte?</p>
-
-    <div class="open:flex gap-20 justify-center">
-      <!-- Buttons -->
-      <button type="button" id="confirm-no" class="button">Annuller</button>
-      <button type="button" id="confirm-yes" class="button">Forsæt</button>
-    </div>
-
-  </dialog>
-
-
-  <div id="confirm-toast" class="hidden toast-style">Forsæt var trykket...</div>
 
   <!-- Axios: sends the HTTP requests to the API (like used in the KNP lecture 12) -->
   <script src="https://unpkg.com/axios@1.7.9/dist/axios.min.js"></script>

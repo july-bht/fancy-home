@@ -101,44 +101,43 @@ h1 {
 
 /* Overview */
 #overview-view {
-  @apply mx-auto flex w-5xl flex-col gap-4 p-8;
+  @apply mx-auto w-5xl;
 }
 
-#overview-view > p {
-  @apply text-center text-lg;
+#home-name {
+  @apply my-8 text-center text-4xl font-bold text-text;
 }
 
 #overview-message {
-  @apply font-semibold text-secondary-dark;
+  @apply mb-4 text-center font-semibold text-secondary-dark;
 }
 
 #overview-container {
-  @apply grid gap-6 grid-cols-2;
+  @apply grid grid-cols-2 items-start gap-6;
 }
 
-.overview-list-container {
-  @apply rounded-xl border border-primary-dark bg-primary p-6;
+.overview-column {
+  @apply flex flex-col gap-5;
 }
 
-.overview-list-container h4 {
-  @apply mb-4 text-xl font-semibold;
+.overview-column h3 {
+  @apply -mb-2 text-2xl text-text;
 }
 
-#overview-input-list,
-#overview-output-list {
-  @apply flex flex-col gap-3;
+.overview-box {
+  @apply flex flex-col gap-4 bg-primary p-8;
+}
+
+#other-device-list {
+  @apply grid grid-cols-2;
 }
 
 .overview-device-row {
-  @apply flex items-center gap-4 rounded-lg bg-white px-4 py-3;
+  @apply flex items-center gap-4 rounded-md bg-white px-6 py-4 text-lg;
 }
 
 .overview-device-icon {
-  @apply h-7 w-7;
-}
-
-.overview-device-name {
-  @apply block font-semibold;
+  @apply h-7 w-7 shrink-0;
 }
 
 .device-status {
@@ -154,81 +153,88 @@ h1 {
 }
 
 .status-value {
-  @apply bg-primary text-text;
+  @apply rounded-md bg-primary text-text;
 }
 
-#readings-container {
-  @apply mt-2 rounded-xl border border-primary-dark bg-primary p-6;
+#usage-chart {
+  @apply flex h-56 items-center justify-center bg-white text-gray-500;
 }
 
 .readings-heading {
-  @apply mb-4 flex items-center justify-between;
+  @apply flex items-center justify-between;
 }
 
 .readings-heading h4 {
-  @apply text-xl font-semibold;
+  @apply text-lg text-text;
 }
 
-#readings-table {
-  @apply w-full overflow-hidden rounded-lg bg-white text-left;
+#readings-list {
+  @apply flex flex-col gap-3;
 }
 
-#readings-table th,
-#readings-table td {
-  @apply px-4 py-3;
+.reading-row {
+  @apply flex items-center gap-4 bg-white px-5 py-3;
 }
 
-#readings-table td {
-  @apply border-t border-primary;
+.reading-time {
+  @apply w-36 text-sm text-gray-600;
 }
 
 /* Dialogs */
-#preferences-dialog,
-#confirm-dialog {
-  @apply m-auto rounded-xl border-8 border-primary-dark bg-primary p-8 text-text;
-}
 
+/* Preferences */
 #preferences-dialog {
-  @apply w-4xl;
+  @apply m-auto w-5xl bg-primary-dark p-12 text-text;
 }
 
-#preferences-dialog::backdrop,
-#confirm-dialog::backdrop {
-  @apply bg-black/40;
+#preferences-dialog::backdrop {
+  @apply bg-black/50;
 }
 
-.dialog-heading {
-  @apply mb-6;
+#preferences-title {
+  @apply mb-6 text-center text-4xl font-bold;
 }
 
-#confirm-question {
-  @apply text-center text-xl;
-}
-
-.dialog-buttons {
-  @apply mt-8 flex justify-center gap-6;
+#preference-list {
+  @apply flex min-h-128 flex-col bg-primary p-6;
 }
 
 #output-list {
-  @apply grid items-start gap-4 grid-cols-3;
+  @apply grid grid-cols-3 items-start gap-5;
 }
 
 .output-row {
-  @apply flex flex-col gap-3 rounded-lg bg-white p-4;
+  @apply flex flex-col gap-3 bg-white p-6;
 }
 
 .output-name {
-  @apply text-center text-lg font-semibold wrap-anywhere;
+  @apply mb-2 text-center text-3xl;
+}
+
+.controller-line {
+  @apply grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2;
 }
 
 .dropdown-label {
-  @apply flex items-center gap-3 whitespace-nowrap;
+  @apply text-lg;
 }
 
 .input-dropdown {
-  @apply min-w-0 flex-1 rounded-lg border border-primary-dark bg-white px-2 py-2;
+  @apply w-full rounded-md border border-primary-dark bg-white px-2 py-2;
+}
+
+.remove-button {
+  @apply cursor-pointer text-sm underline hover:text-secondary-dark;
 }
 
 .add-button {
-  @apply h-10 w-10 cursor-pointer self-end rounded-lg text-2xl font-semibold text-secondary-dark hover:bg-primary;
+  @apply ml-[6rem] cursor-pointer self-start whitespace-nowrap text-sm font-semibold hover:text-secondary-dark;
+}
+
+.dialog-buttons {
+  @apply mt-auto flex justify-center gap-32 pt-10;
+}
+
+.dialog-buttons button {
+  @apply w-40 text-lg;
 }

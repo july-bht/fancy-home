@@ -1,6 +1,6 @@
-// This file contains the JavaScript code for the dashboard page, which displays the status of all inputs and outputs in the system.
+// This file shows the overview: the devices in the home and the newest readings (WEB-2).
 
-// The first 4 letters say what kind of device it is: BUTN, TEMP, LGHT, DISP
+// The first 4 letters of an id say what kind of device it is: BUTN, TEMP, LGHT or DISP
 const ICONS = {
     "BUTN": "/icons/button.svg",
     "TEMP": "/icons/sensor.svg",
@@ -8,15 +8,15 @@ const ICONS = {
     "DISP": "/icons/screen.svg"
 };
 
+// Gets the devices and readings, and shows them
 async function loadOverview() {
-    const inputList = document.getElementById("overview-input-list");
-    const outputList = document.getElementById("overview-output-list");
+    const statusList = document.getElementById("status-device-list"); // Lights and sensors
+    const otherList = document.getElementById("other-device-list");   // Buttons and displays
 
-    // Clear the lists before loading new data
-    inputList.textContent = "";
-    outputList.textContent = "";
+    statusList.textContent = "";
+    otherList.textContent = "";
 
-    // GET /api/devices 
+    // GET /api/devices
     const devicesResponse = await callApi("GET", "/api/devices");
     if (!devicesResponse.ok) {
         document.getElementById("overview-message").textContent = "Kunne ikke hente enhederne. Prøv igen.";
@@ -24,81 +24,25 @@ async function loadOverview() {
     }
 
     for (const device of devicesResponse.data) {
-        // The icon comes from the first 4 letters of the id: BUTN, TEMP, LGHT, DISP
-        const icon = ICONS[device.deviceId.slice(0, 4)] ?? ICONS["BUTN"];
+        const type = device.deviceId.slice(0, 4);
 
-        // Add the device to the right list based on its type
-        if (device.type === "input") {
-            inputList.appendChild(createDeviceRow(device, icon));
-        } else if (device.type === "output") {
-            outputList.appendChild(createDeviceRow(device, icon));
+        // Devices with a status (Tændt, Slukket, 21,5 °C) go in the first box
+        if (type === "LGHT" || type === "TEMP") {
+            statusList.appendChild(createDeviceRow(device));
+        } else {
+            otherList.appendChild(createDeviceRow(device));
         }
     }
 
-    // tell user if the list is empty
-    if (inputList.childElementCount === 0) {
-        inputList.appendChild(createEmptyRow("Ingen inputs fundet"));
-    }
-    if (outputList.childElementCount === 0) {
-        outputList.appendChild(createEmptyRow("Ingen outputs fundet"));
-    }
+    // Hide a box if it is empty
+    statusList.hidden = statusList.childElementCount === 0;
+    otherList.hidden = otherList.childElementCount === 0;
 
-    // tell user if the list is empty
-    if (inputList.childElementCount === 0) {
-        inputList.appendChild(createEmptyRow("Ingen inputs fundet"));
-    }
-    if (outputList.childElementCount === 0) {
-        outputList.appendChild(createEmptyRow("Ingen outputs fundet"));
-    }
-
-    // Load the readings after the devices, so we can show the names instead of ids
     await loadReadings(devicesResponse.data);
 }
 
-// Shows the newest readings from the home, newest first.
-// devices is the list from /api/devices. It is used to show names instead of ids.
-async function loadReadings(devices) {
-    const table = document.getElementById("readings-table");
-    const list = document.getElementById("readings-list");
-    const message = document.getElementById("readings-message");
-
-    // GET /api/readings. The server sends the newest first
-    const response = await callApi("GET", "/api/readings?limit=10");
-
-    list.textContent = "";
-    message.textContent = "";
-    table.hidden = true;
-
-    if (!response.ok) {
-        message.textContent = "Kunne ikke hente målingerne. Prøv igen.";
-        return;
-    }
-    if (response.data.length === 0) {
-        message.textContent = "Ingen målinger endnu";
-        return;
-    }
-
-    for (const reading of response.data) {
-        const device = devices.find(d => d.deviceId === reading.deviceId);
-        const row = document.createElement("tr");
-
-        row.insertCell().textContent = formatTime(reading.timestamp);
-        row.insertCell().textContent = device ? device.name : reading.deviceId;
-        row.insertCell().appendChild(createStatus(reading.deviceId, reading.value));
-
-        list.appendChild(row);
-    }
-    table.hidden = false;
-}
-
-// "2026-12-08T21:16:30" -> "8. dec., 21.16.30"
-function formatTime(timestamp) {
-    return new Date(timestamp).toLocaleString("da-DK", {
-        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
-    });
-}
-
-function createDeviceRow(device, iconUrl) {
+// One row: icon, name and status
+function createDeviceRow(device) {
     const row = document.createElement("li");
     const icon = document.createElement("img");
     const name = document.createElement("span");
@@ -107,30 +51,20 @@ function createDeviceRow(device, iconUrl) {
     icon.className = "overview-device-icon";
     name.className = "overview-device-name";
 
-    icon.src = iconUrl;
-    icon.alt = ""; // the name next to the icon already says what it is
-    icon.width = 30;
-    icon.height = 30;
-    name.textContent = device.name;
+    icon.src = ICONS[device.deviceId.slice(0, 4)] ?? ICONS["BUTN"];
+    icon.alt = ""; // The name next to the icon already says what it is
+    name.textContent = device.name; // textContent, so the name is never run as HTML
 
     row.appendChild(icon);
     row.appendChild(name);
-    row.appendChild(deviceStatus(device)); // WEB-2.4: Tændt, Slukket or 21.5 °C
+    row.appendChild(deviceStatus(device)); // WEB-2.4
 
     return row;
 }
 
-// Creates a row with a message, used when there are no devices of a certain type
-function createEmptyRow(message) {
-    const row = document.createElement("li");
-    row.className = "overview-device-row";
-    row.textContent = message;
-    return row;
-}
-
-// WEB-2.4: the status to the right in the device row. Buttons and displays have no status.
+// WEB-2.4: the status to the right in the row. Buttons and displays have no status
 function deviceStatus(device) {
-    const type = device.deviceId.slice(0, 4); // BUTN, TEMP, LGHT or DISP
+    const type = device.deviceId.slice(0, 4);
 
     if (type !== "LGHT" && type !== "TEMP") {
         return document.createElement("span");
@@ -144,7 +78,7 @@ function createStatus(deviceId, value) {
     const type = deviceId.slice(0, 4);
     const on = value === 1;
 
-    if (value == null) { // true for both null and undefined
+    if (value == null) { // True for both null and undefined
         status.className = "device-status status-off";
         status.textContent = "Ingen data";
     } else if (type === "LGHT") {
@@ -161,4 +95,57 @@ function createStatus(deviceId, value) {
         status.textContent = value;
     }
     return status;
+}
+
+// Shows the newest readings, newest first. devices is used to show names instead of ids
+async function loadReadings(devices) {
+    const list = document.getElementById("readings-list");
+    const message = document.getElementById("readings-message");
+
+    list.textContent = "";
+    message.textContent = "";
+
+    // GET /api/readings. The server sends the newest first
+    const response = await callApi("GET", "/api/readings?limit=10");
+
+    if (!response.ok) {
+        message.textContent = "Kunne ikke hente målingerne. Prøv igen.";
+        return;
+    }
+    if (response.data.length === 0) {
+        message.textContent = "Ingen målinger endnu";
+        return;
+    }
+
+    for (const reading of response.data) {
+        const device = devices.find(d => d.deviceId === reading.deviceId);
+        const row = document.createElement("li");
+        const time = document.createElement("span");
+        const name = document.createElement("span");
+
+        row.className = "reading-row";
+        time.className = "reading-time";
+        time.textContent = formatTime(reading.timestamp);
+        name.textContent = device ? device.name : reading.deviceId;
+
+        row.appendChild(time);
+        row.appendChild(name);
+        row.appendChild(createStatus(reading.deviceId, reading.value));
+        list.appendChild(row);
+    }
+}
+
+// "2026-12-08T21:16:30" -> "8. dec., 21.16.30"
+function formatTime(timestamp) {
+    return new Date(timestamp).toLocaleString("da-DK", {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+}
+
+// "Opdater": gets the devices and readings again
+async function refreshOverview() {
+    const button = document.getElementById("refresh-button");
+    button.disabled = true; // So the user cannot start two updates at the same time
+    await loadOverview();
+    button.disabled = false;
 }
