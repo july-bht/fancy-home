@@ -1,5 +1,4 @@
 // This file contains functions to show the right page in the browser.
-// ----------------------------------------------------------------
 
 // Shows the login page and hides the overview (WEB-1.1)
 function showLogin() {

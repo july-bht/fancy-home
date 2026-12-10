@@ -51,7 +51,6 @@ bool UdpListener::start()
 
     worker_ = std::thread(&UdpListener::run, this);
     send_worker_ = std::thread(&UdpListener::sendToOutputDevices, this);
-    // std::cout << "joined \n";
 
     return true;
 }
@@ -122,13 +121,6 @@ void UdpListener::sendToOutputDevices()
             {
                 server_.eventToServer(id, message.value == 1 ? 1 : 0, false);
             }
-
-                // get values back
-
-                // uint32_t unpackedTime;
-                // double unpackedValue;
-                // std::memcpy(&unpackedTime, buffer.data() + 16, sizeof(uint32_t));
-                // std::memcpy(&unpackedValue, buffer.data() + 20, sizeof(double));
             }
             else
             {
@@ -145,15 +137,10 @@ void UdpListener::run()
 {
     // recvfrom() blocks here until a UDP datagram arrives or the listener stops.
 
-    // std::unique_lock<std::mutex> lock(mtx);
-    // cv.wait(lock, [this] {return !send_; });
-    // running_
-
     while (running_)
     {
         std::cout << "test \n";
 
-        unsigned char buffer[PACKET_SIZE + 1];
         sockaddr_in client_address{};
         socklen_t address_length = sizeof(client_address);
         std::vector<char> payload(PACKET_SIZE);
@@ -271,7 +258,3 @@ UdpListener::~UdpListener()
     std::cout << "destructor called \n";
     stop();
 }
-
-// bool UdpListener::isHeaderValid(const MessageHeader& header) {
-//     return (header.payload_size <= PACKET_SIZE);
-// }

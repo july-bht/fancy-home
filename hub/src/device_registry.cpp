@@ -4,19 +4,12 @@
 #include <memory> // Include memory for std::unique_ptr
 
 // Function to add an input device to the registry
-// void device_registry::addInputDevice(Input_device* dev) {
-//         input_devices_.emplace_back(dev);
-        
-// }
 Input_device* device_registry::addInputDevice(const std::string& id) {
     input_devices_.push_back(std::make_unique<Input_device>(id));
     return input_devices_.back().get();
 }
 
 // Function to add an output device to the registry
-// void device_registry::addOutputDevice(Output_device* dev) {
-//         output_devices_.emplace_back(dev);
-// }
 Output_device* device_registry::addOutputDevice(const std::string& id) {
     output_devices_.push_back(std::make_unique<Output_device>(id));
     return output_devices_.back().get();

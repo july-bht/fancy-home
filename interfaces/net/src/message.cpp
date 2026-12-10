@@ -50,7 +50,6 @@ bool receiveHeader(int socket, const MessageHeader &header) {
 
 void receivePayload(int socket, const MessageHeader &header, std::vector<char> &payload) {
     // Receive the payload
-    //std::cout << "payload size RECEIVED:" << payload.size() << "\n";
 
         // Bytes received from recv() is stored in bytes_received
         ssize_t bytes_received = recv(socket, payload.data(), header.payload_size, 0);
