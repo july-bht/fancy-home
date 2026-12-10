@@ -7,8 +7,8 @@
 #include <vector>
 
 // structs to store output data from queries
-typedef std::basic_string <unsigned char> ustring; //bitchass type fordi c++ sql er IRRITERENDE MED STOR I
-//
+typedef std::basic_string <unsigned char> ustring; // need custom type for sql
+
 
 bool Database::execute_SQL(std::string sqlcommand) {
     // defined locally in function
@@ -29,12 +29,8 @@ bool Database::execute_SQL(std::string sqlcommand) {
 }
 
 bool Database::init() {
-
     std::cout << "Opening database...";
-
-    // database name
-
-    // beautiful beautiful read write protection already implemented by the sqlite library!! :D safe for multi thread access.
+    // read write protection already implemented by the sqlite library!
     int exit = sqlite3_open_v2((DatabasePath + DatabaseName + ".db").c_str(), &DB, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nullptr);
 
     if (exit != SQLITE_OK) { // error handling
@@ -104,7 +100,7 @@ bool Database::init() {
 ); )";
     execute_SQL(sql); // execute create preferences
 
-    // DO NOT TOUCH THIS WITHOUT TALKING TO EMIL OR I WILL BEAT YOU !!!!!!!!
+
     return true;
 }
 

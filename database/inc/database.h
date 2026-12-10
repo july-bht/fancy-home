@@ -46,16 +46,16 @@ public:
         double value;
         std::string timestamp;
     };
-    // needs to be public for main functions to access
-    // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
+
+    //
+    // CRITICAL CORE FUNCTIONS ---
     bool execute_SQL(std::string sqlcommand);
     bool init();
     void close();
-    // CRITICAL CORE FUNCTIONS --- DO NOT EDIT WITHOUT EXPLICITLY TALKING TO EMIL FIRST!
+    // CRITICAL CORE FUNCTIONS ---
 
 
     // regular add/append/update functions
-    // all functions including timestamp may be changed so its auto added, left currently for manual control :P
     bool addHome(std::string homename);
     bool addAdmin(std::string username, std::string password, int home_id);
     bool addHub(std::string hub_name, int home_id);
@@ -66,24 +66,17 @@ public:
 
     // div helper functions:
     std::string getTimestampNow();
-    // TODO: getting functions
+    int login(std::string username, std::string password);
+    // fetch functions
     bool fetchHubByID(int hub_id, hub& hub); // lookup hub 1
     bool fetchPreferencesByHub(int hub_id, std::vector<preference>& out);
     bool fetchPreferencesByHome(int hub_id, std::vector<preference>& out);
     bool fetchPreferencesByInput(std::string input_id, std::vector<preference>& out);
     bool fetchDevicesByHomeID(int home_id, std::vector<device>& out);
     bool fetchAdmin(std::string username, admin& admins);
-    int login(std::string username, std::string password);
     int getHubIDbyHomeID(int home_id);
     std::string getHomeName(int home_id);
-
     bool getReadingsByHome(int home_id, std::vector<Reading>& out);
-
-
-
-
-
-
 };
 
 #endif //DATABASE_TESTING_DATABASE_H
