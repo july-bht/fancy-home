@@ -96,7 +96,6 @@ int main() {
   for (const auto &pref : i_one->getPref().output_devices) {
     std::cout << "output_device_id: " << pref->getId() << "\n";
     std::cout << "activation time: " << pref->getPref().activationTime << "\n";
-    // std::cout << "value: " << pref->getPref().value << "\n";
   }
 
   // check if preferences has been applied (only for activation time here)
@@ -104,8 +103,6 @@ int main() {
   for (auto pref : sC.getRegistry().getInputDeviceById(id_i)->getPref().output_devices) {
     std::cout << pref->getPref().activationTime << "\n";
   }
-
-  // std::cout << "INPUT PREFERENCES WORKS! \n";
 
   return 0;
 }

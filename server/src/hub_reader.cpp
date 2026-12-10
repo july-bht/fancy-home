@@ -21,31 +21,6 @@
 
 #include "../inc/error_log.h"                 // SRV-5.1: logError()
 
-/* bool reciveHubData(int hubSocket, void *buffer, size_t bufferSize) {
-  char *bytes = static_cast<char *>(buffer); // Cast the buffer to a char pointer for byte-wise operations
-  std::size_t totalBytesReceived = 0;        // Keep track of the total bytes received
-
-  // Loop until the expected number of bytes is received
-  while (totalBytesReceived < bufferSize) {
-    ssize_t n = recv(hubSocket, bytes + totalBytesReceived, bufferSize - totalBytesReceived, 0); // Receive data from the hub socket
-
-    // Error handling for recv
-    if (n == 0) {
-      return false; // The hub has disconnected
-    }
-    if (n < 0) {
-      if (errno == EINTR) {
-        continue; // If interrupted by a signal, retry receiving
-      } else {
-        perror("recv"); // Print the error message
-        return false;   // An error occurred
-      }
-    }
-    totalBytesReceived += static_cast<std::size_t>(n); // Update the total bytes received
-  }
-  return true; // Successfully received the expected number of bytes
-} */
-
 bool sendPreferences(ConnectedHubs &connectedHub, Database &db, int hubID) {
   Database::hub hub{};
 
@@ -64,32 +39,6 @@ bool sendPreferences(ConnectedHubs &connectedHub, Database &db, int hubID) {
   }
 
   for (const auto &[inputId, outputIds] : preferencesByInput) {
-    // InputPreferencesPayload preferencePayload{};
-    // if (inputId.empty() ||
-    //     inputId.size() >= sizeof(preferencePayload.device_id)) {
-    //   throw std::runtime_error("Input device ID does not fit the protocol payload");
-    // }
-    // for (const std::string &outputId : outputIds) {
-    //   if (outputId.empty() ||
-    //       outputId.size() >= sizeof(preferencePayload.device_id)) {
-    //     throw std::runtime_error("Output device ID does not fit the protocol payload");
-    //   }
-    // }
-
-    // std::fill(std::begin(preferencePayload.device_id),
-    //           std::end(preferencePayload.device_id), '\0');
-    // std::memcpy(preferencePayload.device_id, inputId.data(), inputId.size());
-    // preferencePayload.output_device_ids = outputIds;
-
-    // std::vector<char> responsePayload = payloadToVector(preferencePayload);
-    // if (responsePayload.size() > MAX_PAYLOAD_SIZE) {
-    //   throw std::runtime_error("Preferences payload exceeds the protocol limit");
-    // }
-    // const MessageHeader responseHeader{
-    //     CommandType::INPUT_PREFERENCES,
-    //     static_cast<std::uint32_t>(responsePayload.size())};
-    // sendMessage(hubSocket, responseHeader, responsePayload);
-
     // Send the preferences to the hub using the ConnectedHubs class
     if (!connectedHub.sendPreference(hubID, inputId, outputIds)) {
       return false;
@@ -137,32 +86,6 @@ void handleHubData(int hubSocket, DatabaseWorker &database, Database &db, Connec
         database.add(sensor.deviceId, sensor.value); // Saved in READINGS like the events
         
       } else if (header.command == CommandType::HUB_STARTUP) {
-        // std::cout << "Received HUB_STARTUP message" << std::endl;
-
-        // if (payload.size() != sizeof(HubStartupPayload)) {
-        //   throw std::invalid_argument("Wrong HUB_STARTUP payload size");
-        // }
-
-        // HubStartupPayload startup{};
-        // std::memcpy(&startup, payload.data(), sizeof(startup));
-        // // check if the hub_id is null-terminated
-        // const char *idEnd = std::find(std::begin(startup.hub_id), std::end(startup.hub_id), '\0');
-        // if (idEnd == std::end(startup.hub_id)) {
-        //   throw std::invalid_argument("Hub ID is not null-terminated");
-        // }
-
-        // // id == "hub--0000000001" -> hubId == 1
-        // int hubID = std::strtoll(startup.hub_id + 5, nullptr, 10);
-        // if (hubID <= 0) {
-        //   throw std::invalid_argument("Hub ID must be a positive decimal integer");
-        // }
-
-        // connectedHubs.addHub(hubSocket, hubID);
-
-        // if (!sendPreferences(hubSocket, db, hubID)) {
-        //   throw std::runtime_error("Failed to send preferences for hub " + std::to_string(hubID));
-        // }
-
         std::cout << "Received HUB_STARTUP message" << std::endl;
 
         // The 5 checks are in message_check.cpp. "hub--0000000001" -> 1

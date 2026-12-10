@@ -49,8 +49,6 @@ class serverConnection {
         // Connects to the server using the specified host and port from the config.h file
         void connectToServer();
         void listen();
-        void manageRespond();
-        bool getRunning();
         void eventToServer(const std::string& deviceId, uint8_t action, bool isInput);
 
         // Temperature
@@ -66,7 +64,6 @@ class serverConnection {
         std::thread listenThread;
         bool isHeaderValid(const MessageHeader& header);
         std::thread sendThread;
-        //bool turn{false};
         std::atomic<bool> running{true};
         std::condition_variable cv;
         std::mutex mut;

@@ -54,7 +54,6 @@ int main() {
   // runHttpServer() never returns, so it cannot run in main's thread together with the hub loop.
   std::thread httpThread(runHttpServer, config::HTTP_PORT);
 
-  // TcpServer server = TcpServer(SERVER_PORT);
   TcpServer server(config::SERVER_PORT);
 
   // Start the server
@@ -74,10 +73,6 @@ int main() {
       logError("server", "Kunne ikke tage imod en hub");
       continue;
     }
-
-    // Handle the hub connection 
-    // handleHubData(hubSocket, database, db, connectedHubs);
-    //close(hubSocket); // Close the hub socket after handling the data
 
     // Run the hub handling in a separate thread
       std::thread(runHub, hubSocket, std::ref(database), std::ref(db), std::ref(connectedHubs)).detach();

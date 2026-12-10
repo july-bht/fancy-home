@@ -17,7 +17,6 @@ class UdpListener
     UdpListener(device_registry &device_registry, serverConnection &server);
 
     void sendToOutputDevices();
-    // bool isHeaderValid(const MessageHeader& header);
     bool start();
     void stop();
 

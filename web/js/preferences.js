@@ -1,7 +1,6 @@
 // This file contains the JavaScript functions for the preferences dialog (WEB-3).
-// ----------------------------------------------------------------
 
-// ---------- WEB-3: preferences ----------
+//  WEB-3: preferences 
 
 // Current preferences
 function controllersOf(output) {
@@ -123,7 +122,7 @@ function openPreferences() {
     loadPreferences(); // Get the current preferences from the server 
 }
 
-// ---------- WEB-3.1: Get the devices and preferences ----------
+//  WEB-3.1: Get the devices and preferences ----------
 async function loadPreferences() {
     const errorText = document.getElementById("preferences-error");
     errorText.textContent = ""; // Clear any previous error
@@ -169,7 +168,7 @@ async function loadPreferences() {
     showOutputs();
 }
 
-// ---------- WEB-3.2: save the preferences ----------
+//  WEB-3.2: save the preferences 
 
 // True if two lists have the same outputs, in any order
 function sameOutputs(a, b) {

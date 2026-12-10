@@ -20,16 +20,13 @@
 InputPreference::InputPreference(CommandType header_, std::string deviceID_, std::vector<std::string> devices)
 {
     header = header_;
-    // std::cout << "copy header success \n";
     deviceID = deviceID_;
-    // std::cout << "copy id success \n";
 
     for (auto &device : devices)
     {
         output_devices_ids.push_back(device);
     }
 
-    // std::cout << "copy array success (InputPreference) \n";
 }
 
 // Constructor for the serverConnection class, initializes the device registry and sets up the server address
@@ -53,17 +50,6 @@ serverConnection::~serverConnection()
     { // check Hvis thread er aktiv
         listenThread.join();
     }
-}
-
-// Function to manage responses from the server (currently empty)
-void serverConnection::manageRespond()
-{
-}
-
-// Function to check if the server connection is running
-bool serverConnection::getRunning()
-{
-    return running;
 }
 
 // Function to connect to the server, create a socket, and start listening for messages
@@ -136,8 +122,6 @@ void serverConnection::listen()
 
     printf("Listening for messages...\n\n");
 
-    int numberOfInputdevices = 0;
-    int numberOfOutputdevices = 0;
 
     while (running)
     {
@@ -153,24 +137,6 @@ void serverConnection::listen()
             std::cout << "sockfd = " << sockfd << "\n";
             return;
         }
-
-        // Sender kun devices en gang 
-
-        //implementer registry.GetOutputdevices() og input --> returner output_devices_ og input_devices_
-
-       // if (numberOfOutputdevices < registry_ /*.get output devices.size()*/) {
-            
-            /*auto id = registry.getOutputdevices()[numberOfOutputdevices]->getId()*/
-            /*send id*/
-       //     numberOfOutputdevices++;
-       // }
-        
-      //  if (numberOfInputdevices < registry_ /*.get input devices.size()*/) {
-            
-            /*auto id = registry.getOutputdevices()[numberOfInputdevices]->getId()*/
-            /*send id*/
-        //    numberOfInputdevices++;
-        //} 
 
         // headersize = 8
         headerIsReceived = receiveHeader(this->sockfd, header);
@@ -196,10 +162,6 @@ void serverConnection::listen()
                 {
                     std::cout << "header command == INPUT_PREFERENCES \n";
                     const InputPreference inputPref = parseInputPreference(header, payload);
-                    // clear vector for new prefs
-                    // registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.clear();
-
-                   
 
                     // Check if the input device exists in the registry, and add it if it doesn't
                     Input_device *input = registry_.getInputDeviceById(inputPref.deviceID);
@@ -211,19 +173,9 @@ void serverConnection::listen()
                     
                     input->clearPrefs(); // Clear existing preferences before adding new ones
 
-                     // for (const auto &id : inputPref.output_devices_ids)
-                    // {
-                  
-                    // }
 
                     for (const auto &id : inputPref.output_devices_ids)
                     {
-                          //     std::cout << "Output id received: " << id << "\n";
-                    //     auto output_device_id = registry_.getOutputDeviceById(id);
-                    //     registry_.getInputDeviceById(inputPref.deviceID)->addPref(*output_device_id);
-                    //     std::cout << "size: "
-                    //               << registry_.getInputDeviceById(inputPref.deviceID)->getPref().output_devices.size()
-                    //               << "\n";
                         Output_device *output = registry_.getOutputDeviceById(id);
                         if (output == nullptr)
                         {
@@ -299,12 +251,6 @@ InputPreference serverConnection::parseInputPreference(const MessageHeader &head
             inputPref.output_device_ids.emplace_back(outputId, length); // Copy each output device ID from the payload
         }
     }
-
-    // Debugging output to verify the copied data
-    // std::cout << "device_id after memcpy: " << inputPref.device_id << "\n";
-    // std::cout << "payload data: " << payload.data() << "\n";
-    // std::cout << "payload size: " << payload.size() << "\n";
-    // std::cout << "inputPref size: " << sizeof(inputPref) << "\n";
 
     // Validate the device ID
     std::size_t length = strnlen(inputPref.device_id, sizeof(inputPref.device_id));
