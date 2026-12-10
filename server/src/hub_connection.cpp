@@ -9,18 +9,6 @@
 #include "../inc/message_check.h"             // MAX_PAYLOAD_SIZE
 #include "../inc/hub_connection.h"           // ConnectedHubs
 
-int ConnectedHubs::getHubSocket(const int hubID) {
-
-    std::lock_guard<std::mutex> lock(mutex); // Lock the mutex to ensure thread safety when accessing the hubs vector
-
-  for (const auto &hub : hubs) {
-    if (hub.hubID == hubID) {
-      return hub.socket;
-    }
-  }
-  return -1; // Return -1 if the hubID is not found
-}
-
 void ConnectedHubs::addHub(int socket, const int hubID) {
 
     std::lock_guard<std::mutex> lock(mutex);
