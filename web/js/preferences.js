@@ -8,74 +8,81 @@ function controllersOf(output) {
     return Object.keys(draftPreferences).filter(button => draftPreferences[button].includes(output));
 } // Returns an array of buttons that control the output
 
-// Shows every output
-function showOutputs() { 
+// Shows one card per output, with one dropdown per button that controls it
+function showOutputs() {
+    const outputList = document.getElementById("output-list");
+    outputList.textContent = "";
 
-    // Initialize the div where the outputs are shown, and clear it
-    const outputList = document.getElementById("output-list"); // The div where the outputs are shown
-    outputList.textContent = ""; // Clear the list of outputs
-
-    // Dynamically create a row for each output, with one dropdown per button that controls it, and a "+" button to add more buttons.
     for (const output of allOutputs) {
+        const card = document.createElement("div");
+        const name = document.createElement("h3");
+        const plus = document.createElement("button");
+        const controllers = controllersOf(output); // The buttons that control this output
 
-        // creating the HTML elements for each output row
-        const row = document.createElement("div"); // create a new div for each output
-        const name = document.createElement("p"); // create a new paragraph for the output name
-        const controllers = controllersOf(output); // get the buttons that control this output
-        const plus = document.createElement("button"); // create a new button for adding more controllers
-
-        // Set the class names for styling
-        row.className = "output-row";
+        card.className = "output-row";
         name.className = "output-name";
         plus.className = "add-button";
 
-        // Set the text content for the output name and the "+" button
-        name.textContent = nameOf(output); // textContent, so a output will always be shown as text
-        plus.textContent = "+";
-        plus.type = "button";
+        name.textContent = nameOf(output); // textContent, so the name is always shown as text
+        card.appendChild(name);
 
-        row.appendChild(name); // Add the output name to the row
-        // If there are no controllers, add an empty string to the array
+        // An output with no buttons still gets one empty dropdown
         if (controllers.length === 0) {
             controllers.push("");
         }
-        // Adding the elements to the row and the row to the output list
-        for (const button of controllers) { // For each controller, create a dropdown and add it to the row
-            row.appendChild(makeInputSelect(output, button));
-        }
-        plus.setAttribute("aria-label", "Tilføj en styre-enhed til " + output);
-        plus.addEventListener("click", () => {
-            row.insertBefore(makeInputSelect(output, ""), plus); // New empty dropdown above "+"
+        controllers.forEach((button, index) => {
+            card.appendChild(makeInputSelect(output, button, index === 0));
         });
-        row.appendChild(plus); // Add the "+" button to the row
-        outputList.appendChild(row); // Add the row to the output list
+
+        plus.type = "button";
+        plus.textContent = "+ Tilføj flere enheder";
+        plus.addEventListener("click", () => {
+            card.insertBefore(makeInputSelect(output, "", false), plus); // New empty dropdown above the button
+        });
+        card.appendChild(plus);
+
+        outputList.appendChild(card);
     }
 }
 
-// Makes a dropdown for selecting a controller for an output
-function makeInputSelect(output, chosen) {
+// One line: "Styres af:" (only on the first line), the dropdown, and "fjern" (not on the first line)
+function makeInputSelect(output, chosen, isFirst) {
+    const line = document.createElement("div");
+    const label = document.createElement("span");
+    const select = document.createElement("select");
 
-    // Create the label and the select elements
-    const label = document.createElement("label"); // The label for the dropdown
-    const select = document.createElement("select"); // The dropdown itself
-
-    // Set the class names for styling
+    line.className = "controller-line";
     label.className = "dropdown-label";
     select.className = "input-dropdown";
 
-    // Add the default option
-    select.add(new Option("Ingen", "")); // new Option(text, value) adds the name as plain text
+    label.textContent = isFirst ? "Styres af:" : "";
+    select.setAttribute("aria-label", "Styres af, " + nameOf(output));
 
-    // Add all the buttons to the dropdown
+    select.add(new Option("Ingen", "")); // new Option(text, value) adds the text as plain text
     for (const button of Object.keys(draftPreferences)) {
-        select.add(new Option(nameOf(button), button)); // new Option(text, value) adds the name as plain text
+        select.add(new Option(nameOf(button), button)); // Shows the name, but the value is the id
     }
-    // Set the dropdown to the chosen button, or "" if none
     select.value = chosen;
     select.addEventListener("change", () => changeController(output, chosen, select.value));
 
-    label.append("Styres af:", select); // Add the text and the dropdown to the label
-    return label; // Return the label, which contains the dropdown
+    line.appendChild(label);
+    line.appendChild(select);
+
+    if (!isFirst) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-button";
+        remove.textContent = "fjern";
+        remove.addEventListener("click", () => {
+            if (chosen === "") {
+                line.remove(); // An empty line is not in the draft, so just remove it
+            } else {
+                changeController(output, chosen, ""); // Removes the button from the draft and draws again
+            }
+        });
+        line.appendChild(remove);
+    }
+    return line;
 }
 
 // Moves the output from the old button to the new one in the draft, then draws the list again
@@ -179,13 +186,13 @@ function changedButtons() {
     );
 }
 
-// "Gem": nothing changed -> just close. Otherwise ask "Er du sikker?" first.
+// "Anvend": nothing changed -> just close. Otherwise save the changes.
 function onSavePressed() {
     if (changedButtons().length === 0) {
         closeDialog("preferences-dialog");
         return;
     }
-    askForConfirmation(savePreferences);
+    savePreferences();
 }
 
 // Sends every changed button to the server: one PUT per button (API-5.2)

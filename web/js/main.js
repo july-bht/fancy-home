@@ -14,6 +14,9 @@ if (sessionStorage.getItem("token")) {
 // Set up the event listener for the logout button
 document.getElementById("logout-button").addEventListener("click", logout);
 
+// "Opdater" gets the devices and readings again
+document.getElementById("refresh-button").addEventListener("click", refreshOverview);
+
 // WEB-3.1: the settings button opens the preferences, and the dropdown shows the outputs
 document.getElementById("settings-button").addEventListener("click", openPreferences);
 
